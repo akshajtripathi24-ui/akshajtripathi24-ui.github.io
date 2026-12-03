@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akshaj Tech · Projects</title>
+<meta name="description" content="Arduino, ESP32 and Raspberry Pi projects by Akshaj Tech: finished projects and what's coming next.">
+<meta property="og:title" content="Akshaj Tech · Projects">
+<meta property="og:description" content="Arduino, ESP32 and Raspberry Pi projects: built, running, and coming next.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='14' width='48' height='40' rx='10' fill='%2306101f' stroke='%2322d3ee' stroke-width='4'/%3E%3Ccircle cx='24' cy='34' r='5' fill='%2322d3ee'/%3E%3Ccircle cx='40' cy='34' r='5' fill='%2322d3ee'/%3E%3Cpath d='M32 4v10' stroke='%2322d3ee' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #02050c; --card: #06101f; --card2: #0a1830; --line: #123049; --line2: #1d4a6b;
+  --text: #dbe8f5; --muted: #8aa3bd; --accent: #22d3ee; --good: #4ade80; --warn: #fbbf24; --bad: #fb7185;
+  --done: #00c875; --running: #579bfc; --progress: #fdab3d; --planned: #9d50dd;
+  --disp: "Orbitron", "JetBrains Mono", monospace; --mono: "JetBrains Mono", ui-monospace, monospace;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--sans); overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 211, 238, .14), transparent 70%),
+    linear-gradient(rgba(34, 211, 238, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, .045) 1px, transparent 1px);
+  background-size: auto, 40px 40px, 40px 40px; background-attachment: fixed;
+}
+a { color: var(--accent); }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+.hidden { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- boot intro ---------- */
+#boot { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; place-items: center; cursor: pointer;
+  transition: opacity .45s ease; }
+#boot.fade { opacity: 0; pointer-events: none; }
+#boot pre { font: 600 15px/1.9 var(--mono); color: var(--accent); margin: 0; padding: 16px; min-width: min(420px, 90vw);
+  text-shadow: 0 0 12px rgba(34, 211, 238, .6); white-space: pre-wrap; }
+#boot pre .ok { color: var(--good); }
+#boot small { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; font: 12px var(--mono); color: var(--muted); letter-spacing: .2em; }
+
+/* ---------- header ---------- */
+header { padding: 56px 0 28px; }
+.kicker { font: 600 12px var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); box-shadow: 0 0 10px var(--good); animation: pulse 1.6s ease-in-out infinite; flex: none; }
+h1 { font: 800 clamp(40px, 9vw, 84px)/1 var(--disp); letter-spacing: .08em; margin: 18px 0 12px; color: var(--accent);
+  text-shadow: 0 0 28px rgba(34, 211, 238, .55); overflow-wrap: anywhere; }
+.sub { font-size: clamp(16px, 2.4vw, 20px); color: var(--muted); margin: 0 0 26px; max-width: 640px; }
+.counters { display: flex; flex-wrap: wrap; gap: 12px; }
+.counter { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border: 1px solid var(--line2); border-radius: 12px;
+  background: rgba(6, 16, 31, .8); box-shadow: 0 0 22px rgba(34, 211, 238, .08); }
+.counter b { font: 800 34px var(--disp); color: var(--accent); text-shadow: 0 0 14px rgba(34, 211, 238, .6); }
+.counter span { font: 600 11px/1.3 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- buttons, chips, pills ---------- */
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 9px; border: 1px solid var(--line2);
+  background: var(--card2); color: var(--text); text-decoration: none; font: 600 13px var(--mono); letter-spacing: .04em; cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, transform .15s; }
+.btn:hover { border-color: var(--accent); box-shadow: 0 0 16px rgba(34, 211, 238, .25); }
+.btn.primary { background: var(--accent); color: #02121a; border-color: var(--accent); }
+.chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line2); background: transparent; color: var(--muted);
+  font: 600 12px var(--mono); cursor: pointer; transition: all .15s; }
+.chip:hover { color: var(--text); border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: rgba(34, 211, 238, .15); color: var(--accent); border-color: var(--accent); box-shadow: 0 0 12px rgba(34, 211, 238, .25); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font: 700 11px var(--mono);
+  letter-spacing: .06em; text-transform: uppercase; border: 1px solid currentColor; white-space: nowrap; }
+.badge { padding: 3px 9px; border-radius: 6px; background: #0d2238; border: 1px solid var(--line); font: 600 11px var(--mono); color: #b8cde2; white-space: nowrap; }
+.tag { padding: 2px 9px; border-radius: 999px; border: 1px dashed var(--line2); background: transparent; color: var(--muted);
+  font: 500 11px var(--mono); cursor: pointer; }
+.tag:hover { color: var(--accent); border-color: var(--accent); }
+.live { color: var(--good); }
+.live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 8px var(--good); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.75); } }
+
+/* ---------- panels ---------- */
+.panel { position: relative; background: linear-gradient(180deg, rgba(10, 24, 48, .9), rgba(6, 16, 31, .9)); border: 1px solid var(--line);
+  border-radius: 14px; padding: 20px; }
+.panel::before, .panel::after { content: ""; position: absolute; width: 14px; height: 14px; border-color: var(--accent); border-style: solid; opacity: .8; }
+.panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 14px; }
+.panel::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 14px; }
+h2 { font: 700 clamp(17px, 2.6vw, 22px) var(--disp); letter-spacing: .14em; text-transform: uppercase; margin: 0; display: flex; align-items: center; gap: 14px; }
+h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--accent), transparent); opacity: .6; }
+.label { font: 600 11px var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+section { margin: 0 0 48px; }
+section > h2 { margin-bottom: 20px; }
+
+/* ---------- controls ---------- */
+.controls { display: grid; gap: 14px; }
+.search { position: relative; }
+.search input { width: 100%; padding: 13px 16px 13px 42px; border-radius: 11px; border: 1px solid var(--line2); background: #040b17; font: 500 15px var(--mono); }
+.search input::placeholder { color: #5f7894; }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chips .label { margin: 0 6px 0 0; width: 64px; flex: none; }
+.result { font: 500 13px var(--mono); color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* ---------- stats ---------- */
+.stats { display: grid; grid-template-columns: 200px 1fr 1fr; gap: 18px; }
+.big { font: 800 56px/1 var(--disp); color: var(--accent); text-shadow: 0 0 20px rgba(34, 211, 238, .55); }
+.bars { display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 120px 1fr 26px; gap: 10px; align-items: center; font: 500 12px var(--mono); color: #b8cde2; }
+.bar .track { height: 12px; border-radius: 6px; background: #0b1c31; overflow: hidden; border: 1px solid var(--line); }
+.bar .fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, #0e7490, var(--accent)); box-shadow: 0 0 12px rgba(34, 211, 238, .5);
+  transform-origin: left; animation: grow .9s ease-out both; }
+.bar b { color: var(--accent); text-align: right; }
+@keyframes grow { from { transform: scaleX(0); } }
+
+/* ---------- journey ---------- */
+.journey-box { overflow-x: auto; padding: 8px 4px 16px; scrollbar-color: var(--line2) transparent; }
+.journey { display: flex; align-items: flex-start; min-width: max-content; padding: 6px 8px; }
+.stop { position: relative; display: flex; flex-direction: column; align-items: center; width: 132px; flex: none; text-align: center;
+  background: none; border: 0; padding: 0; cursor: pointer; }
+.stop .node { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: var(--card2);
+  border: 2px solid var(--accent); box-shadow: 0 0 18px rgba(34, 211, 238, .35); position: relative; z-index: 1; transition: transform .15s; }
+.stop:hover .node { transform: scale(1.08); }
+.stop .num { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #02121a;
+  font: 800 11px/22px var(--mono); text-align: center; }
+.stop .txt { display: flex; flex-direction: column; align-items: center; }
+.stop .name { margin-top: 10px; font: 600 12px/1.3 var(--sans); color: var(--text); padding: 0 6px; }
+.stop .board { margin-top: 4px; font: 500 10px var(--mono); color: var(--muted); }
+.stop.next .node { border-style: dashed; border-color: var(--progress); box-shadow: 0 0 18px rgba(253, 171, 61, .3); }
+.stop.next .num { background: var(--progress); }
+.link { flex: none; width: 44px; height: 2px; margin-top: 31px; background: linear-gradient(90deg, var(--accent), #0e7490); position: relative; }
+.link.dash { background: repeating-linear-gradient(90deg, var(--progress) 0 6px, transparent 6px 11px); }
+.link.has-switch { width: 120px; }
+.link .switch { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); white-space: nowrap; font: 700 10px var(--mono);
+  color: var(--warn); background: #1a1405; border: 1px solid #5a4510; border-radius: 6px; padding: 2px 7px; }
+.journey-path { margin-top: 10px; font: 600 12px var(--mono); color: var(--muted); letter-spacing: .04em; }
+.journey-path b { color: var(--accent); }
+
+/* ---------- cards ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px; }
+.card { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 14px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(10, 24, 48, .95), rgba(6, 16, 31, .95)); cursor: pointer;
+  transition: border-color .2s, box-shadow .2s, transform .2s; scroll-margin-top: 20px; }
+.card:hover { border-color: var(--line2); box-shadow: 0 0 26px rgba(34, 211, 238, .14); transform: translateY(-2px); }
+.card.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0%, 40% { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(34, 211, 238, .45), 0 0 40px rgba(34, 211, 238, .5); } }
+.card .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.card .icon { font-size: 42px; line-height: 1; filter: drop-shadow(0 0 10px rgba(34, 211, 238, .35)); }
+.card .pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.card h3 { margin: 0; font: 700 17px/1.3 var(--disp); letter-spacing: .03em; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; }
+.what { margin: 0; color: var(--text); }
+.hl { margin: 0; font-size: 14px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.grew { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 600 12px var(--mono); color: var(--muted); }
+.grew button { padding: 3px 9px; border-radius: 6px; border: 1px solid #3b2a63; background: #160f2b; color: #c4b5fd; font: 600 11px var(--mono); cursor: pointer; }
+.grew button:hover { border-color: #a78bfa; }
+.progress { display: grid; gap: 6px; }
+.progress .meter { height: 10px; border-radius: 5px; background: #1a1405; border: 1px solid #5a4510; overflow: hidden; }
+.progress .meter i { display: block; height: 100%; background: linear-gradient(90deg, #b45309, var(--progress)); box-shadow: 0 0 12px rgba(253, 171, 61, .6);
+  transform-origin: left; animation: grow 1s ease-out both; }
+.progress .txt { font: 600 12px var(--mono); color: var(--progress); }
+.miles { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 13px; }
+.miles li { display: flex; gap: 9px; align-items: center; color: var(--muted); }
+.miles li.done { color: var(--text); }
+.mark { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 2px solid var(--line2); display: grid; place-items: center; font-size: 10px; }
+.done .mark { border-color: var(--done); background: var(--done); color: #02121a; font-weight: 800; }
+.doing .mark { border-color: var(--progress); box-shadow: 0 0 10px var(--progress); animation: pulse 1.2s infinite; }
+.nextstep { border: 1px solid #5a4510; background: #1a1405; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.nextstep b { display: block; font: 700 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--progress); margin-bottom: 3px; }
+.card .actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.empty { border: 1px dashed var(--line2); border-radius: 14px; padding: 36px 16px; text-align: center; font: 600 14px var(--mono); color: var(--accent); letter-spacing: .12em; }
+
+/* ---------- details window ---------- */
+dialog { width: min(720px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--line2); border-radius: 16px;
+  background: var(--card); color: var(--text); box-shadow: 0 0 60px rgba(34, 211, 238, .2); }
+dialog::backdrop { background: rgba(1, 4, 10, .78); backdrop-filter: blur(3px); }
+.dlg { padding: 26px; display: grid; gap: 16px; }
+.dlg .head { display: flex; gap: 16px; align-items: center; padding-right: 40px; }
+.dlg .icon { font-size: 54px; line-height: 1; }
+.dlg h3 { margin: 0 0 8px; font: 700 clamp(18px, 3vw, 24px)/1.25 var(--disp); }
+.dlg .close { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line2);
+  background: var(--card2); cursor: pointer; font-size: 18px; }
+.dlg .close:hover { border-color: var(--accent); }
+.dlg p { margin: 0; }
+.dlg .hl { -webkit-line-clamp: unset; display: block; font-size: 15px; }
+
+footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font: 500 13px var(--mono); text-align: center; line-height: 1.9; }
+footer b { color: var(--accent); font-family: var(--disp); letter-spacing: .1em; }
+
+@media (max-width: 860px) {
+  .stats { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  header { padding-top: 36px; }
+  .chips .label { width: 100%; }
+  .bar { grid-template-columns: 100px 1fr 22px; }
+  .journey-box { overflow: visible; padding: 0; }
+  .journey { flex-direction: column; min-width: 0; padding: 0 0 0 4px; }
+  .stop { flex-direction: row; width: 100%; text-align: left; gap: 14px; }
+  .stop .node { width: 52px; height: 52px; font-size: 24px; flex: none; }
+  .stop .txt { align-items: flex-start; }
+  .stop .name { margin: 0; padding: 0; font-size: 14px; }
+  .link, .link.has-switch { width: 2px; height: 26px; margin: 0 0 0 25px; background: linear-gradient(180deg, var(--accent), #0e7490); }
+  .link.dash { background: repeating-linear-gradient(180deg, var(--progress) 0 6px, transparent 6px 11px); }
+  .link .switch { left: 18px; top: 50%; transform: translateY(-50%); }
+  .dlg { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div id="boot" role="status" aria-label="Loading">
+  <pre id="bootlog"></pre>
+  <small>CLICK TO SKIP</small>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="kicker"><span class="dot"></span>System online</div>
+    <h1>AKSHAJ TECH</h1>
+    <p class="sub">My projects: built, running, and coming next. Arduino, ESP32 and Raspberry Pi, from my first trash can to AI on a Pi 5.</p>
+    <div class="counters" id="counters"></div>
+    <div class="links" id="links"></div>
+  </header>
+
+  <section aria-label="Search and filters">
+    <div class="panel controls">
+      <label class="search">
+        <span class="sr">Search projects</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search projects, like “AI” or “servo”…" autocomplete="off">
+      </label>
+      <div class="chips" id="boardChips" role="group" aria-label="Filter by board"></div>
+      <div class="chips" id="skillChips" role="group" aria-label="Filter by skill"></div>
+      <div class="result" id="result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="statsTitle">
+    <h2 id="statsTitle">System stats</h2>
+    <div class="panel stats" id="stats"></div>
+  </section>
+
+  <section aria-labelledby="journeyTitle">
+    <h2 id="journeyTitle">My maker journey</h2>
+    <div class="panel">
+      <div class="journey-box"><div class="journey" id="journey"></div></div>
+      <div class="journey-path" id="journeyPath"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="finTitle">
+    <h2 id="finTitle">✅ Finished projects</h2>
+    <div class="grid" id="finished"></div>
+  </section>
+
+  <section aria-labelledby="upTitle">
+    <h2 id="upTitle">🚀 Upcoming projects</h2>
+    <div class="grid" id="upcoming"></div>
+  </section>
+</div>
+
+<footer>
+  <div><b>AKSHAJ TECH</b></div>
+  <div>Built by Akshaj Tech · Arduino, ESP32 and Raspberry Pi projects</div>
+  <div id="updated"></div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const slug = (s) => "p-" + String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const STATUS = { "Done": "var(--done)", "Running 24/7": "var(--running)", "In progress": "var(--progress)", "Planned": "var(--planned)" };
+const BOARD_ORDER = ["Arduino Uno", "ESP32-S3", "Raspberry Pi 4", "Raspberry Pi 5"];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let DATA = null;
+const state = { q: "", board: null, skill: null };
+
+// ---------- boot intro ----------
+function boot() {
+  const box = $("boot");
+  const done = () => { box.classList.add("fade"); setTimeout(() => box.remove(), 500); };
+  if (reduced) { box.remove(); return; }
+  const lines = ["> BOOTING AKSHAJ TECH...", "> LOADING PROJECTS... <span class='ok'>OK</span>", "> CHECKING SENSORS... <span class='ok'>OK</span>", "> SYSTEMS ONLINE"];
+  let i = 0;
+  const tick = setInterval(() => {
+    $("bootlog").innerHTML = lines.slice(0, ++i).join("\n");
+    if (i >= lines.length) { clearInterval(tick); setTimeout(done, 380); }
+  }, 300);
+  const skip = () => { clearInterval(tick); done(); };
+  box.addEventListener("click", skip);
+  addEventListener("keydown", skip, { once: true });
+}
+
+// ---------- helpers ----------
+const statusPill = (s) => s === "Running 24/7"
+  ? `<span class="pill live" title="Running 24/7">LIVE</span>`
+  : `<span class="pill" style="color:${STATUS[s] || "var(--muted)"}">${esc(s)}</span>`;
+const boards = (p) => p.boards.map((b) => `<span class="badge">${esc(b)}</span>`).join("");
+const skillTags = (p) => p.skills.map((s) => `<button class="tag" type="button" data-skill="${esc(s)}" aria-label="Show projects using ${esc(s)}">#${esc(s)}</button>`).join("");
+const links = (p) => [
+  p.github ? `<a class="btn" href="${esc(p.github)}" target="_blank" rel="noopener">GitHub ↗</a>` : "",
+  p.page ? `<a class="btn" href="${esc(p.page)}" target="_blank" rel="noopener">Project page ↗</a>` : "",
+].join("");
+function progress(p) {
+  if (!p.milestones.length) return "";
+  const done = p.milestones.filter((m) => m.status === "Done").length;
+  const pct = Math.round(100 * done / p.milestones.length);
+  return `<div class="progress"><div class="txt">${done} of ${p.milestones.length} milestones done · ${pct}%</div>
+    <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Progress"><i style="width:${pct}%"></i></div></div>`;
+}
+function milestones(p) {
+  return `<ol class="miles">${p.milestones.map((m) => {
+    const cls = m.status === "Done" ? "done" : m.status === "Working on it" ? "doing" : "";
+    return `<li class="${cls}"><span class="mark" aria-hidden="true">${cls === "done" ? "✓" : ""}</span><span>${esc(m.name)}${cls === "done" ? '<span class="sr"> (done)</span>' : ""}</span></li>`;
+  }).join("")}</ol>`;
+}
+const grew = (p) => p.grewOutOf.length
+  ? `<div class="grew">🧬 Grew out of: ${p.grewOutOf.map((n) => `<button type="button" data-goto="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : "";
+const nextStep = (p) => p.nextStep ? `<div class="nextstep"><b>Next step</b>${esc(p.nextStep)}</div>` : "";
+
+// ---------- filtering ----------
+function matches(p) {
+  if (state.board && !p.boards.includes(state.board)) return false;
+  if (state.skill && !p.skills.includes(state.skill)) return false;
+  if (state.q) {
+    const hay = [p.name, p.what, p.highlights, p.skills.join(" "), p.boards.join(" ")].join(" ").toLowerCase();
+    return state.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+  }
+  return true;
+}
+
+// ---------- rendering ----------
+function card(p) {
+  return `<article class="card" id="${slug(p.name)}" data-name="${esc(p.name)}">
+    <div class="top"><div class="icon" aria-hidden="true">${esc(p.icon)}</div><div class="pills">${statusPill(p.status)}</div></div>
+    <h3>${esc(p.name)}</h3>
+    <div class="row">${boards(p)}</div>
+    <p class="what">${esc(p.what)}</p>
+    <p class="hl">${esc(p.highlights)}</p>
+    ${grew(p)}
+    ${p.group === "upcoming" ? progress(p) + nextStep(p) : ""}
+    <div class="row">${skillTags(p)}</div>
+    <div class="actions"><button class="btn primary" type="button" data-open="${esc(p.name)}">Details</button>${links(p)}</div>
+  </article>`;
+}
+
+function renderStatic() {
+  const all = DATA.projects;
+  const fin = all.filter((p) => p.group === "finished"), up = all.filter((p) => p.group === "upcoming");
+  const skillCount = {};
+  all.forEach((p) => p.skills.forEach((s) => (skillCount[s] = (skillCount[s] || 0) + 1)));
+  $("counters").innerHTML = [[fin.length, "Finished<br>projects"], [up.length, "Upcoming<br>projects"], [Object.keys(skillCount).length, "Skills<br>used"]]
+    .map(([n, l]) => `<div class="counter"><b>${String(n).padStart(2, "0")}</b><span>${l}</span></div>`).join("");
+  $("links").innerHTML = `<a class="btn" href="${esc(DATA.githubProfile)}" target="_blank" rel="noopener">All my code on GitHub ↗</a>`;
+
+  // filter chips
+  const boardsUsed = BOARD_ORDER.filter((b) => all.some((p) => p.boards.includes(b)));
+  $("boardChips").innerHTML = `<span class="label">Board</span>` + [null, ...boardsUsed]
+    .map((b) => `<button class="chip" type="button" data-board="${esc(b ?? "")}" aria-pressed="false">${esc(b ?? "All")}</button>`).join("");
+  const skills = Object.keys(skillCount).sort((a, b) => skillCount[b] - skillCount[a] || a.localeCompare(b));
+  $("skillChips").innerHTML = `<span class="label">Skill</span>` + [null, ...skills]
+    .map((s) => `<button class="chip" type="button" data-skillchip="${esc(s ?? "")}" aria-pressed="false">${esc(s ?? "All")}</button>`).join("");
+
+  // stats
+  const perBoard = boardsUsed.map((b) => [b, all.filter((p) => p.boards.includes(b)).length]);
+  const maxB = Math.max(...perBoard.map((x) => x[1]));
+  const top = skills.slice(0, 5).map((s) => [s, skillCount[s]]);
+  const maxS = top.length ? top[0][1] : 1;
+  const bar = ([name, n], max) => `<div class="bar"><span>${esc(name)}</span><div class="track"><div class="fill" style="width:${(100 * n / max).toFixed(0)}%"></div></div><b>${n}</b></div>`;
+  $("stats").innerHTML = `
+    <div><p class="label">Total projects</p><div class="big">${all.length}</div><p class="label" style="margin-top:12px">${fin.length} built · ${up.length} coming</p></div>
+    <div><p class="label">Projects per board</p><div class="bars">${perBoard.map((x) => bar(x, maxB)).join("")}</div></div>
+    <div><p class="label">Top skills</p><div class="bars">${top.map((x) => bar(x, maxS)).join("")}</div></div>`;
+
+  // journey
+  const seq = [...fin.sort((a, b) => a.order - b.order), ...up.sort((a, b) => a.order - b.order)];
+  let html = "", prev = null;
+  seq.forEach((p, i) => {
+    const b = p.boards[0];
+    if (i) {
+      const dash = p.group === "upcoming";
+      const sw = prev && b !== prev && !dash ? `<span class="switch">→ ${esc(b)}</span>` : "";
+      html += `<div class="link${dash ? " dash" : ""}${sw ? " has-switch" : ""}" aria-hidden="true">${sw}</div>`;
+    }
+    const next = p.group === "upcoming";
+    html += `<button class="stop${next ? " next" : ""}" type="button" data-goto="${esc(p.name)}" aria-label="${esc((next ? "Next: " : "Stop " + (i + 1) + ": ") + p.name)}">
+      <span class="node">${esc(p.icon)}<span class="num">${next ? "▶" : i + 1}</span></span>
+      <span class="txt"><span class="name">${next ? "NEXT: " : ""}${esc(p.name)}</span><span class="board">${esc(p.boards.join(" + "))}</span></span></button>`;
+    if (!next) prev = b;
+  });
+  $("journey").innerHTML = html;
+  const path = [];
+  fin.forEach((p) => { if (path[path.length - 1] !== p.boards[0]) path.push(p.boards[0]); });
+  $("journeyPath").innerHTML = "Path so far: " + path.map((b) => `<b>${esc(b)}</b>`).join(" → ");
+  $("updated").textContent = "This page comes from my project board · last updated " + new Date(DATA.updated + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+}
+
+function render() {
+  const all = DATA.projects.filter(matches);
+  const fin = all.filter((p) => p.group === "finished").sort((a, b) => a.order - b.order);
+  const up = all.filter((p) => p.group === "upcoming").sort((a, b) => a.order - b.order);
+  const filtering = state.q || state.board || state.skill;
+  const none = `<div class="empty">No projects match.</div>`;
+  $("finished").innerHTML = fin.length ? fin.map(card).join("") : (filtering ? none : `<div class="empty">No finished projects yet.</div>`);
+  $("upcoming").innerHTML = up.length ? up.map(card).join("") : (filtering ? none : `<div class="empty">More projects coming soon!</div>`);
+  document.querySelectorAll("[data-board]").forEach((c) => c.setAttribute("aria-pressed", String((c.dataset.board || null) === state.board)));
+  document.querySelectorAll("[data-skillchip]").forEach((c) => c.setAttribute("aria-pressed", String((c.dataset.skillchip || null) === state.skill)));
+  $("result").innerHTML = filtering
+    ? `Showing ${all.length} of ${DATA.projects.length} projects <button class="btn" type="button" id="clear">Clear filters</button>` : "";
+}
+
+function goTo(name) {
+  let el = $(slug(name));
+  if (!el) { state.q = ""; state.board = null; state.skill = null; $("q").value = ""; render(); el = $(slug(name)); }
+  if (!el) return;
+  el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+
+function openDetails(name, opener) {
+  const p = DATA.projects.find((x) => x.name === name);
+  if (!p) return;
+  const d = $("dlg");
+  d.innerHTML = `<div class="dlg">
+    <button class="close" type="button" aria-label="Close" data-close>✕</button>
+    <div class="head"><div class="icon" aria-hidden="true">${esc(p.icon)}</div>
+      <div><h3 id="dlgTitle">${esc(p.name)}</h3><div class="row">${statusPill(p.status)}${boards(p)}</div></div></div>
+    <p class="what" style="font-size:17px">${esc(p.what)}</p>
+    <p class="hl">${esc(p.highlights)}</p>
+    ${grew(p)}
+    ${p.milestones.length ? progress(p) + milestones(p) : ""}
+    ${nextStep(p)}
+    <div><p class="label">Skills</p><div class="row">${skillTags(p)}</div></div>
+    <div class="row">${links(p)}</div>
+  </div>`;
+  d._opener = opener;
+  d.showModal();
+  d.querySelector("[data-close]").focus();
+}
+
+// ---------- events ----------
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  const dlg = $("dlg");
+  if (t === dlg || t.closest("[data-close]")) { dlg.close(); return; }
+  const skill = t.closest("[data-skill]");
+  if (skill) { e.stopPropagation(); if (dlg.open) dlg.close(); state.skill = skill.dataset.skill; render(); $("finTitle").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }); return; }
+  const go = t.closest("[data-goto]");
+  if (go) { if (dlg.open) dlg.close(); goTo(go.dataset.goto); return; }
+  const chip = t.closest("[data-board]");
+  if (chip) { state.board = chip.dataset.board || null; render(); return; }
+  const sc = t.closest("[data-skillchip]");
+  if (sc) { state.skill = sc.dataset.skillchip || null; render(); return; }
+  if (t.closest("#clear")) { state.q = ""; state.board = null; state.skill = null; $("q").value = ""; render(); return; }
+  const open = t.closest("[data-open]");
+  if (open) { openDetails(open.dataset.open, open); return; }
+  const c = t.closest(".card");
+  if (c && !t.closest("a, button")) openDetails(c.dataset.name, c.querySelector("[data-open]"));
+});
+$("dlg").addEventListener("close", () => { const o = $("dlg")._opener; if (o && document.contains(o)) o.focus(); });
+$("q").addEventListener("input", (e) => { state.q = e.target.value.trim(); render(); });
+
+// ---------- start ----------
+boot();
+fetch("projects.json", { cache: "no-cache" })
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((d) => { DATA = d; renderStatic(); render(); })
+  .catch(() => { $("finished").innerHTML = `<div class="empty">Couldn't load the projects. Try refreshing the page.</div>`; });
+</script>
+</body>
+</html>
