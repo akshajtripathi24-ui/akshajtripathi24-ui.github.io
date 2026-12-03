@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pi Self-Learning AI · Akshaj Tech</title>
+<meta name="description" content="An AI that teaches itself on a Raspberry Pi 5: a tiny GPT that learns math from its own quizzes, a chatbot that keeps a notebook of its mistakes, private chat, and a model-collapse experiment.">
+<meta property="og:title" content="Pi Self-Learning AI · Akshaj Tech">
+<meta property="og:description" content="A tiny GPT that starts knowing nothing and teaches itself math, on a Raspberry Pi. Try a live version in your browser.">
+<meta property="og:image" content="https://akshajtripathi24-ui.github.io/pi-self-learning-ai/images/math.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E🧠%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/project.css">
+<style>
+/* ---------- hero quiz card ---------- */
+.quizcard { position: absolute; left: -18px; bottom: -24px; width: min(330px, 76%); padding: 12px 14px; border-radius: 12px; background: #01040a; border: 1px solid var(--line2);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .55); font: 600 13px/1.7 var(--mono); }
+.quizcard .ttl { font: 700 10px var(--mono); letter-spacing: .2em; color: var(--accent); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.quizcard ol { list-style: none; margin: 0; padding: 0; min-height: 5.1em; }
+.quizcard li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #c8f2fb; }
+.ok { color: var(--good); } .no { color: var(--bad); }
+
+/* ---------- the live lab ---------- */
+.lab { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; }
+.labtop { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.lvl { font: 800 15px var(--disp); letter-spacing: .06em; color: var(--accent); }
+.lvl small { display: block; font: 600 12px var(--mono); color: var(--muted); letter-spacing: 0; margin-top: 2px; }
+.counts { font: 600 12px var(--mono); color: var(--muted); text-align: right; }
+.counts b { color: var(--text); }
+.scores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.score { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #040b17; }
+.score b { display: block; font: 800 30px/1.1 var(--disp); color: var(--accent); text-shadow: 0 0 14px rgba(34, 211, 238, .45); }
+.score span { font: 600 11px var(--mono); color: var(--muted); letter-spacing: .06em; }
+.score.thinks b { color: var(--warn); text-shadow: 0 0 14px rgba(251, 191, 36, .4); }
+.score.thinks[hidden] { display: none; }
+.chart { width: 100%; height: 170px; display: block; border-radius: 12px; border: 1px solid var(--line); background: #01040a; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.switch { display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line2); background: var(--card2); color: var(--text);
+  font: 700 12px var(--mono); cursor: pointer; }
+.switch i { width: 34px; height: 18px; border-radius: 9px; background: #23344b; position: relative; flex: none; transition: background .2s; }
+.switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.switch[aria-pressed="true"] i { background: var(--good); }
+.switch[aria-pressed="true"] i::after { transform: translateX(16px); }
+.switch.danger[aria-pressed="false"] { border-color: rgba(251, 113, 133, .6); }
+.box { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #040b17; margin-bottom: 12px; }
+.box .lbl { font: 700 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+.feed { list-style: none; margin: 0; padding: 0; font: 600 13px/1.75 var(--mono); height: 8.75em; overflow: hidden; }
+.feed li { display: flex; gap: 10px; white-space: nowrap; }
+.feed .why { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 11px; }
+.feed .fix { color: var(--muted); font-weight: 500; }
+.bars { display: grid; gap: 7px; }
+.bar { display: grid; grid-template-columns: 112px 1fr 40px; gap: 8px; align-items: center; font: 600 12px var(--mono); }
+.bar .tr { height: 9px; border-radius: 5px; background: #0b1c31; overflow: hidden; }
+.bar .tr i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #0e7490, var(--accent)); transition: width .3s; }
+.bar .tr i.low { background: linear-gradient(90deg, #9f1239, var(--bad)); }
+.bar span:last-child { text-align: right; color: var(--muted); }
+.nb { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
+.nb span { padding: 2px 8px; border-radius: 6px; background: rgba(251, 113, 133, .1); border: 1px solid rgba(251, 113, 133, .35); font: 600 12px var(--mono); color: #fecdd3; }
+.nb em { font: 500 12px var(--mono); color: var(--muted); font-style: normal; }
+.ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ask select { padding: 7px 8px; border-radius: 8px; border: 1px solid var(--line2); background: #01040a; color: var(--text); font: 700 14px var(--mono); }
+.guess { margin-top: 10px; display: grid; gap: 5px; }
+.guess .g { display: grid; grid-template-columns: 70px 1fr 44px; gap: 8px; align-items: center; font: 600 12px var(--mono); }
+.guess .g .tr { height: 12px; border-radius: 4px; background: #0b1c31; overflow: hidden; }
+.guess .g .tr i { display: block; height: 100%; background: var(--accent2); }
+.guess .say { font: 600 13px var(--mono); }
+.verdict { margin-top: 12px; padding: 10px 14px; border-radius: 10px; font: 600 13px var(--mono); border: 1px solid var(--line); background: #040b17; color: var(--muted); }
+.verdict.good { border-color: #14532d; background: #04190d; color: #bbf7d0; }
+.verdict.bad { border-color: #7f1d1d; background: #1f0709; color: #fecdd3; }
+
+/* ---------- collapse lab ---------- */
+.clab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+.range { display: flex; align-items: center; gap: 10px; font: 600 12px var(--mono); color: var(--muted); }
+.range input { accent-color: var(--accent); width: 130px; }
+.rounds { width: 100%; border-collapse: collapse; font: 600 12px var(--mono); }
+.rounds th { text-align: left; color: var(--muted); font-weight: 700; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.rounds td { padding: 5px 6px; border-bottom: 1px solid rgba(18, 48, 73, .5); }
+.rounds tr.now td { color: var(--accent); }
+.tablewrap { max-height: 250px; overflow: auto; }
+.says { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font: 500 13px/1.5 var(--mono); min-height: 8em; }
+.says li { padding: 6px 10px; border-radius: 8px; background: #01040a; border: 1px solid var(--line); color: #c8f2fb; overflow-wrap: anywhere; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font: 600 12px var(--mono); color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+/* ---------- how it works ---------- */
+.loop { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; counter-reset: lp; }
+.loop .st { position: relative; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(6, 16, 31, .9); }
+.loop .st b { display: block; font: 800 13px var(--disp); color: var(--accent); margin-bottom: 6px; }
+.loop .st b::before { counter-increment: lp; content: counter(lp) ". "; }
+.loop .st p { margin: 0; color: var(--muted); font-size: 14px; }
+.loop .st .em { font-size: 26px; display: block; margin-bottom: 6px; }
+.loop .st:not(:last-child)::after { content: "→"; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); color: var(--accent); font: 800 16px var(--mono); }
+.loopback { margin-top: 10px; text-align: center; font: 600 12px var(--mono); color: var(--muted); }
+.ltable { width: 100%; border-collapse: collapse; font-size: 15px; }
+.ltable th, .ltable td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+.ltable th { font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ltable td:nth-child(2), .ltable td:nth-child(3) { font-family: var(--mono); font-size: 14px; color: #c8f2fb; }
+.ltable td:last-child { font: 600 13px var(--mono); color: var(--accent); white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.back { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; font: 800 20px var(--mono); }
+.back span { padding: 4px 8px; border-radius: 6px; background: #0d2238; border: 1px solid var(--line2); }
+.back span.ans { background: rgba(74, 222, 128, .12); border-color: rgba(74, 222, 128, .5); color: var(--good); }
+
+/* ---------- experiment results ---------- */
+.exps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.exp h3 { margin-bottom: 4px; }
+.exp .set { font: 500 13px var(--mono); color: var(--muted); margin: 0 0 12px; }
+.pair { display: grid; gap: 8px; }
+.pair .row { display: grid; grid-template-columns: 112px 1fr 48px; gap: 8px; align-items: center; font: 600 12px var(--mono); }
+.pair .tr { height: 16px; border-radius: 5px; background: #0b1c31; overflow: hidden; }
+.pair .tr i { display: block; height: 100%; }
+.pair .with i { background: linear-gradient(90deg, #6d28d9, var(--accent2)); }
+.pair .without i { background: linear-gradient(90deg, #0e7490, var(--accent)); }
+.exp .vd { margin: 12px 0 0; font: 600 13px var(--mono); }
+.models { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.model { padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(6, 16, 31, .9); }
+.model b { font: 800 26px var(--disp); color: var(--accent); }
+.model .sub { font: 600 12px var(--mono); color: var(--muted); display: block; margin: 2px 0 8px; }
+.model p { margin: 0; font-size: 14px; color: #c2d3e4; }
+.model.star { border-color: var(--accent); box-shadow: 0 0 22px rgba(34, 211, 238, .15); }
+@media (max-width: 960px) { .loop { grid-template-columns: 1fr 1fr; } .loop .st::after { display: none; } }
+@media (max-width: 900px) { .lab, .clab { grid-template-columns: minmax(0, 1fr); } .quizcard { left: 8px; bottom: -20px; } }
+@media (max-width: 520px) { .loop { grid-template-columns: 1fr; } .bar { grid-template-columns: 100px 1fr 36px; } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Page">
+  <div class="wrap">
+    <a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="40" rx="10" fill="#06101f" stroke="#22d3ee" stroke-width="4"/><circle cx="24" cy="34" r="5" fill="#22d3ee"/><circle cx="40" cy="34" r="5" fill="#22d3ee"/><path d="M32 4v10" stroke="#22d3ee" stroke-width="4"/></svg><span>AKSHAJ TECH</span></a>
+    <div class="navlinks">
+      <a href="#features">Features</a><a href="#try">Try it</a><a href="#collapse">Collapse lab</a><a href="#how">How it works</a>
+      <a href="#experiments">Experiments</a><a href="#pi5">Pi 5</a><a href="#screens">Screens</a><a href="#log">Build log</a><a href="#start">Get started</a>
+    </div>
+    <a class="btn small gh" href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <div class="kicker"><span class="dot"></span>Open source · Running 24/7 · Raspberry Pi 5</div>
+      <h1>Pi <span class="grad">Self-Learning</span> AI</h1>
+      <p class="lead">An AI that teaches itself. A tiny GPT starts knowing nothing, not even what a digit is, and learns math by writing its own quizzes. A chatbot practices and keeps a notebook of its mistakes. And you can chat with it, privately, on a Raspberry Pi.</p>
+      <div class="badges"><span class="badge">Raspberry Pi 5 · 16 GB</span><span class="badge">Python + numpy</span><span class="badge">No PyTorch</span><span class="badge">llama.cpp</span><span class="badge">Qwen 2.5 3B</span></div>
+      <div class="btns">
+        <a class="btn primary" href="#try">▶ Train a brain in your browser</a>
+        <a class="btn" href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai" target="_blank" rel="noopener">View on GitHub ↗</a>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div class="frame"><img src="images/math.jpg" data-zoom alt="The Math AI tab: the AI quizzing itself, its test scores, weak spots and notebook of mistakes" width="1280" height="811"></div>
+      <div class="quizcard" aria-hidden="true"><div class="ttl"><span class="dot"></span>SELF-QUIZ · LIVE</div><ol id="heroQuiz"></ol></div>
+    </div>
+  </header>
+
+  <div class="stats reveal">
+    <div class="stat"><b>102,670</b><span>numbers in its first brain</span></div>
+    <div class="stat"><b>21</b><span>levels in 3 math courses</span></div>
+    <div class="stat"><b>53</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>3B</b><span>chat model on the Pi 5</span></div>
+  </div>
+
+  <section id="features" class="reveal">
+    <div class="head"><p class="label">Features</p><h2>Three ways an AI can teach itself</h2>
+      <p>The big idea: <b>an AI can only teach itself if something checks its work.</b> The math AI and the chatbot have a checker. The collapse experiment shows what happens without one.</p></div>
+    <div class="cards">
+      <div class="card"><span class="ico">🧮</span><h3>A self-taught math AI</h3><p>A tiny GPT, the same kind of AI as ChatGPT but a million times smaller. Course 1: adding and subtracting up to 999. Course 2: multiplying, algebra and derivatives. Course 3: decimals, quadratics and integrals.</p></div>
+      <div class="card"><span class="ico">🎯</span><h3>It practices its weak spots</h3><p>It scores itself on each kind of question (like "adding with 2 carries") and writes more of the kinds it's worst at. A fifth of every quiz reviews earlier levels, so it doesn't forget.</p></div>
+      <div class="card"><span class="ico">📒</span><h3>A notebook of mistakes</h3><p>Wrong answers go into a notebook and come back in later quizzes. A question leaves the notebook when it gets it right.</p></div>
+      <div class="card"><span class="ico">🙋</span><h3>Ask it, and see its attention</h3><p>Type a question and watch which digits it "looked at" while writing each digit of the answer. Nobody taught it to look at the matching digits. It worked that out.</p></div>
+      <div class="card"><span class="ico">💬</span><h3>A self-quizzing chatbot</h3><p>A real language model (Qwen 2.5) writes its own word problems, a math engine checks them, then it answers them. Experiments test whether its notebook helps, with real statistics.</p></div>
+      <div class="card"><span class="ico">🗨️</span><h3>Chat with it</h3><p>Saved chats with AI-written titles. It fixes your spelling, answers each question, and a math engine works out arithmetic, decimals, algebra and calculus exactly.</p></div>
+      <div class="card"><span class="ico">🔐</span><h3>Private accounts</h3><p>Sign in with a code sent to your email (it never asks for your email password), plus optional two-step verification. Passwords are hashed with scrypt and chats are locked with AES-GCM.</p></div>
+      <div class="card"><span class="ico">👻</span><h3>Guest mode</h3><p>Use it without an account. Nothing is saved, and your chats are deleted the moment you close the website.</p></div>
+      <div class="card"><span class="ico">🔬</span><h3>The collapse experiment</h3><p>What happens when an AI learns only from its own writing? Round after round, it gets stranger and more repetitive, unless real writing stays in the mix.</p></div>
+      <div class="card"><span class="ico">🌡️</span><h3>Built from scratch, built to last</h3><p>Plain Python and numpy, so you can read every step. It saves its progress, rests at 78 °C, and starts by itself when the Pi turns on.</p></div>
+    </div>
+  </section>
+
+  <section id="try" class="reveal">
+    <div class="head"><p class="label">Try it</p><h2>Train a brain in your browser</h2>
+      <p>This is a real neural network, running on your device right now. It starts out knowing nothing. Press <b>▶ Start</b> and it teaches itself, the same way the Pi's math AI does: it writes its own quiz, mostly about its weak spots, a calculator checks every answer, and it learns from its mistakes. Then switch the checker off and see what happens.</p></div>
+    <div class="panel lab" id="lab">
+      <div>
+        <div class="labtop">
+          <div class="lvl" id="labLevel">LEVEL 1 OF 3<small>Adding 1-digit numbers, like 7 + 5</small></div>
+          <div class="counts">Round <b id="labRound">0</b><br><b id="labQs">0</b> questions answered</div>
+        </div>
+        <div class="scores">
+          <div class="score"><b id="labScore">–</b><span>REAL TEST SCORE (a calculator marks it)</span></div>
+          <div class="score thinks" id="thinksBox" hidden><b id="labThinks">100%</b><span>WHAT IT THINKS IT SCORES</span></div>
+          <div class="score" id="goalBox"><b>97%</b><span>NEEDED TO MOVE UP A LEVEL</span></div>
+        </div>
+        <svg class="chart" id="labChart" viewBox="0 0 600 170" role="img" aria-label="Test scores over time"></svg>
+        <div class="ctrl">
+          <button class="btn primary" type="button" id="labGo">▶ Start</button>
+          <button class="btn" type="button" id="labSpeed" aria-pressed="false">🐢 Watching speed</button>
+          <button class="btn" type="button" id="labReset">↺ New brain</button>
+          <button class="switch danger" type="button" id="labChecker" aria-pressed="true"><i></i><span>Checker ON</span></button>
+        </div>
+        <div class="verdict" id="labVerdict" aria-live="polite">Press ▶ Start. Its brain is random numbers right now, so its first answers are guesses.</div>
+      </div>
+      <div>
+        <div class="box"><p class="lbl"><span>Its quiz, live</span><span id="labNbCount2"></span></p><ul class="feed" id="labFeed"><li><span class="fix">Waiting to start…</span></li></ul></div>
+        <div class="box"><p class="lbl"><span>🎯 Its weak spots</span><span>it practices the red ones more</span></p><div class="bars" id="labKinds"></div></div>
+        <div class="box"><p class="lbl"><span>📒 Notebook of mistakes</span><span id="labNbCount">0 questions</span></p><div class="nb" id="labNb"><em>Empty</em></div></div>
+        <div class="box"><p class="lbl"><span>🙋 Ask it a question</span></p>
+          <div class="ask"><select id="askA" aria-label="First number"></select><select id="askOp" aria-label="Add or subtract"><option value="0">+</option><option value="1">−</option></select><select id="askB" aria-label="Second number"></select>
+            <button class="btn small" type="button" id="askGo">Ask</button></div>
+          <div class="guess" id="askOut" aria-live="polite"></div></div>
+      </div>
+    </div>
+    <p class="note" style="font:500 13px var(--mono);color:var(--muted);margin-top:14px">This brain has <b style="color:var(--text)">2,035 numbers</b> and learns 1-digit questions, so it can finish in about a minute. The Pi's first brain has 102,670 numbers and learns everything up to 999 + 999 (about an hour on a Pi 4). Every 25 rounds it takes a test it doesn't learn from (every 100 on the Pi).</p>
+  </section>
+
+  <section id="collapse" class="reveal">
+    <div class="head"><p class="label">Collapse lab</p><h2>What if an AI only learns from itself?</h2>
+      <p>More and more of the internet is written by AI. Here, a tiny writer learns from 100 real space and robot facts, then writes 150 sentences. The next round's writer learns <b>only from those sentences</b>, and so on. Nothing checks its writing. Run it, then tick <b>keep the real facts</b> and run it again.</p></div>
+    <div class="panel clab">
+      <div>
+        <div class="ctrl" style="margin-top:0">
+          <button class="switch" type="button" id="colKeep" aria-pressed="false"><i></i><span>Keep the real facts: OFF</span></button>
+          <label class="range">Creativity <input type="range" id="colTemp" min="0.5" max="1.2" step="0.1" value="0.8"> <b id="colTempOut">0.8</b></label>
+          <button class="btn primary" type="button" id="colGo">▶ Run 10 rounds</button>
+        </div>
+        <svg class="chart" id="colChart" viewBox="0 0 600 170" role="img" aria-label="Different words used in each round" style="margin-top:14px"></svg>
+        <div class="legend"><span><i style="background:var(--bad)"></i>Only its own writing</span><span><i style="background:var(--good)"></i>Real facts kept</span><span>↕ different words it used</span></div>
+        <div class="tablewrap" style="margin-top:12px"><table class="rounds"><thead><tr><th>Round</th><th>Words</th><th>Different sentences</th><th>Surprise at real facts</th></tr></thead><tbody id="colRows"></tbody></table></div>
+      </div>
+      <div>
+        <div class="box"><p class="lbl"><span id="colSaysTitle">What it writes</span></p><ul class="says" id="colSays"><li>Press ▶ Run to start.</li></ul></div>
+        <div class="verdict" id="colVerdict" aria-live="polite">The Pi's version uses a tiny GPT. This one guesses each letter from the 3 letters before it, so it runs in a second, but it collapses the same way.</div>
+      </div>
+    </div>
+    <p class="note" style="font:500 13px var(--mono);color:var(--muted);margin-top:14px">On the Pi, after 5 rounds of learning only from itself, the tiny GPT went from 244 different words to <b style="color:var(--bad)">84</b> and wrote things like <i>"the tars yepthesphes gaell tfown y suar fom stake dof w."</i> With the real facts kept, it used 277. Researchers call this <b style="color:var(--text)">model collapse</b>.</p>
+  </section>
+
+  <section id="how" class="reveal">
+    <div class="head"><p class="label">How it works</p><h2>The self-teaching loop</h2>
+      <p>The Pi's math AI does this over and over, all day. A quiz is 48 new questions plus 16 from its notebook.</p></div>
+    <div class="loop">
+      <div class="st"><span class="em">✍️</span><b>Write a quiz</b><p>Mostly the kinds of question it's worst at, a quarter random, a fifth reviewing earlier levels.</p></div>
+      <div class="st"><span class="em">🤔</span><b>Answer it</b><p>One digit at a time, just like ChatGPT writes one word at a time.</p></div>
+      <div class="st"><span class="em">✅</span><b>Check it</b><p>A calculator marks every answer. Without this, it could teach itself wrong answers and never know.</p></div>
+      <div class="st"><span class="em">🧠</span><b>Learn</b><p>Backpropagation nudges all 102,670 numbers a tiny bit toward the right answers.</p></div>
+      <div class="st"><span class="em">📈</span><b>Take a test</b><p>Every 100 rounds: 300 brand-new questions. 97% moves it up a level.</p></div>
+    </div>
+    <p class="loopback">↺ then back to step 1</p>
+
+    <div class="head" style="margin-top:40px"><h3 style="font-size:22px">Three courses, three brains</h3>
+      <p>Each course has its own brain, because each needs new symbols. These are the real times from a test on a fast computer.</p></div>
+    <div class="tabs" role="tablist" aria-label="Courses">
+      <button role="tab" id="t-c1" aria-controls="p-c1" aria-selected="true">Course 1 · Adding</button>
+      <button role="tab" id="t-c2" aria-controls="p-c2" aria-selected="false" tabindex="-1">Course 2 · Algebra & calculus</button>
+      <button role="tab" id="t-c3" aria-controls="p-c3" aria-selected="false" tabindex="-1">Course 3 · Decimals & more</button>
+    </div>
+    <div class="panel">
+      <div role="tabpanel" id="p-c1" aria-labelledby="t-c1" class="scroll">
+        <table class="ltable"><thead><tr><th>Level</th><th>Example</th><th>Answer</th></tr></thead><tbody>
+          <tr><td>1. Adding 1-digit numbers</td><td>7 + 5</td><td>12</td></tr><tr><td>2. 2-digit + 1-digit</td><td>47 + 8</td><td>55</td></tr>
+          <tr><td>3. 2-digit + 2-digit</td><td>47 + 38</td><td>85</td></tr><tr><td>4. 3-digit + 3-digit</td><td>472 + 389</td><td>861</td></tr>
+          <tr><td>5. Subtracting 2-digit numbers</td><td>92 − 47</td><td>45</td></tr><tr><td>6. Subtracting 3-digit numbers</td><td>702 − 389</td><td>313</td></tr>
+          <tr><td>7. Adding and subtracting</td><td>both, up to 999</td><td></td></tr></tbody></table>
+        <p class="note" style="color:var(--muted);margin:14px 0 0">Brain: 102,670 numbers. All 7 levels in about 4 minutes on a fast computer, and about an hour on a Pi 4.</p>
+      </div>
+      <div role="tabpanel" id="p-c2" aria-labelledby="t-c2" class="scroll" hidden>
+        <table class="ltable"><thead><tr><th>Level</th><th>Example</th><th>Answer</th><th>Passed after</th></tr></thead><tbody>
+          <tr><td>1. Multiplying 1-digit numbers</td><td>7 × 8</td><td>56</td><td>200 rounds</td></tr>
+          <tr><td>2. 2-digit × 1-digit</td><td>47 × 8</td><td>376</td><td>2,200 rounds</td></tr>
+          <tr><td>3. Solve x + b = c</td><td>x + 7 = 15</td><td>x = 8</td><td>5,200 rounds</td></tr>
+          <tr><td>4. Solve ax + b = c</td><td>3x + 5 = 20</td><td>x = 5</td><td>8,500 rounds</td></tr>
+          <tr><td>5. Derivative of one term</td><td>d/dx 4x³</td><td>12x²</td><td>8,600 rounds</td></tr>
+          <tr><td>6. Derivative of two terms</td><td>d/dx 3x² − 5x</td><td>6x − 5</td><td>9,300 rounds</td></tr>
+          <tr><td>7. Mixed</td><td>any of the above</td><td></td><td>10,800 rounds</td></tr></tbody></table>
+        <p class="note" style="color:var(--muted);margin:14px 0 0">Brain: 104,404 numbers, about 12½ minutes on a fast computer. Derivatives were <i>easier</i> for it than solving ax + b = c: the rule is one simple pattern, but solving needs division.</p>
+      </div>
+      <div role="tabpanel" id="p-c3" aria-labelledby="t-c3" class="scroll" hidden>
+        <table class="ltable"><thead><tr><th>Level</th><th>Example</th><th>Answer</th><th>Passed after</th></tr></thead><tbody>
+          <tr><td>1. Decimals: adding</td><td>2.5 + 1.7</td><td>4.2</td><td>1,000 rounds</td></tr>
+          <tr><td>2. Decimals: subtracting</td><td>38.6 − 12.9</td><td>25.7</td><td>1,800 rounds</td></tr>
+          <tr><td>3. Decimals × a whole number</td><td>4.5 × 6</td><td>27</td><td>5,100 rounds</td></tr>
+          <tr><td>4. Quadratic equations</td><td>x² − 5x + 6 = 0</td><td>x = 2 or 3</td><td>6,400 rounds</td></tr>
+          <tr><td>5. Integrals</td><td>∫ 6x² dx</td><td>2x³ + C</td><td>6,500 rounds</td></tr>
+          <tr><td>6. Derivatives of three terms</td><td>d/dx x³ − 4x² + 7x</td><td>3x² − 8x + 7</td><td>8,500 rounds</td></tr>
+          <tr><td>7. Mixed</td><td>any of the above</td><td></td><td>11,800 rounds</td></tr></tbody></table>
+        <p class="note" style="color:var(--muted);margin:14px 0 0">Brain: 105,559 numbers, about 29 minutes on a fast computer (roughly 4 to 7 hours on a Pi 4: one to leave running overnight).</p>
+      </div>
+    </div>
+    <div class="callouts">
+      <div class="callout info"><b>ℹ️ The trick: it writes answers backward.</b> Inside, 47 + 38 = 85 is written ones digit first, because that's how you add on paper: start with the ones, then carry.
+        <div class="back" aria-label="047 plus 038 equals 5 8 0 0 backward"><span>0</span><span>4</span><span>7</span><span>+</span><span>0</span><span>3</span><span>8</span><span>=</span><span class="ans">5</span><span class="ans">8</span><span class="ans">0</span><span class="ans">0</span><span>.</span></div>
+        The website shows it the normal way: 85.</div>
+      <div class="callout good"><b>✅ Honest limits.</b> A brain this tiny can learn these exact kinds of question, not "all of math". It learns the <i>patterns</i>, like "multiply by the power, then take 1 off the power".</div>
+    </div>
+  </section>
+
+  <section id="experiments" class="reveal">
+    <div class="head"><p class="label">Experiments</p><h2>Does a notebook of mistakes help a chatbot?</h2>
+      <p>The chatbot writes its own word problems, a checker works out the answers, and then it answers them. Half the time it reads 3 notebook pages first. A statistics check (Fisher's exact test) says how likely each gap is to be just luck. The answer surprised us.</p></div>
+    <div class="exps">
+      <div class="panel exp"><h3>Experiment 1</h3><p class="set">0.5B model · 3 pages · normal checker</p>
+        <div class="pair"><div class="row with"><span>📒 With notebook</span><div class="tr"><i style="width:27%"></i></div><b>27%</b></div><div class="row without"><span>Without</span><div class="tr"><i style="width:46%"></i></div><b>46%</b></div></div>
+        <p class="vd no">The notebook made it worse (2.3% chance it's luck)</p></div>
+      <div class="panel exp"><h3>Experiment 2</h3><p class="set">The same again, by accident</p>
+        <div class="pair"><div class="row with"><span>📒 With notebook</span><div class="tr"><i style="width:18%"></i></div><b>18%</b></div><div class="row without"><span>Without</span><div class="tr"><i style="width:45%"></i></div><b>45%</b></div></div>
+        <p class="vd no">Worse again. Both runs together: 1 in 2,500 chance it's luck</p></div>
+      <div class="panel exp"><h3>Experiment 3</h3><p class="set">0.5B model · 3 pages · <b style="color:var(--accent)">strict checker</b></p>
+        <div class="pair"><div class="row with"><span>📒 With notebook</span><div class="tr"><i style="width:37%"></i></div><b>37%</b></div><div class="row without"><span>Without</span><div class="tr"><i style="width:43%"></i></div><b>43%</b></div></div>
+        <p class="vd" style="color:var(--warn)">No clear difference (79% chance it's luck)</p></div>
+    </div>
+    <div class="callouts">
+      <div class="callout"><b>🗑️ Garbage in, garbage out.</b> The teacher sometimes wrote the wrong math ("a message every 5 seconds, how many in 3 minutes?" with <code>5 * 3</code>). Those wrong "right answers" went into the notebook. The strict checker kept them out, and the gap closed.</div>
+      <div class="callout info"><b>🔁 Replication.</b> Experiment 2 was an accident: a bug unticked the strict checker. But getting the same result twice is how scientists check a result is real.</div>
+    </div>
+  </section>
+
+  <section id="pi5" class="reveal">
+    <div class="head"><p class="label">Raspberry Pi 5</p><h2>Moved to a Pi 5, with bigger brains</h2>
+      <p>The AI moved from the Pi 4 to a new Raspberry Pi 5 with 16 GB of memory, and brought everything it learned with it: three math brains, the accounts, the chats and the notebook. The other projects stayed on the Pi 4, which got faster too.</p></div>
+    <div class="models">
+      <div class="model"><b>0.5B</b><span class="sub">Qwen 2.5 · about 400 MB</span><p>The first chat model, on the Pi 4: 4.9 tokens a second once the Docking AI was paused (it was 0.9 before).</p></div>
+      <div class="model"><b>1.5B</b><span class="sub">3 times bigger · 1.1 GB</span><p>Too slow to use all day on the Pi 4. On the Pi 5: 10.9 tokens a second.</p></div>
+      <div class="model star"><b>3B</b><span class="sub">6 times bigger · the smartest</span><p>With a 0.5B helper that guesses the next words for it to check ("speculative decoding"): about 19% faster, word for word the same answers.</p></div>
+    </div>
+    <div class="callouts">
+      <div class="callout"><b>🌡️ It hit 83 °C.</b> The real cause: the case lid. The fan was stirring hot air inside a closed box. Lid off, and it cooled straight away. Now practice also rests at 78 °C and starts again under 70 °C.</div>
+      <div class="callout info"><b>⚡ Two traps in llama.cpp.</b> <code>--draft-max</code> was removed (it stops the model from starting), and a helper given with <code>-md</code> alone is loaded but never used. It also needs <code>--spec-type draft-simple</code>.</div>
+      <div class="callout good"><b>📧 Sign-in codes by email.</b> <code>python3 setup-email.py</code> sends a test email first and saves nothing unless it works. It uses a Gmail app password, never your real password.</div>
+    </div>
+  </section>
+
+  <section id="screens" class="reveal">
+    <div class="head"><p class="label">The website</p><h2>A robot control panel</h2>
+      <p>The real website, at <code>http://pi5.local:8100</code>. Click any picture to see it bigger.</p></div>
+    <div class="gallery">
+      <figure><img src="images/math.jpg" data-zoom alt="The Math AI tab on the real Pi: the self-quiz, test scores, weak spots and notebook" loading="lazy" width="1280" height="811"><figcaption>🧮 The Math AI quizzing itself</figcaption></figure>
+      <figure><img src="images/collapse.jpg" data-zoom alt="The collapse experiment's charts" loading="lazy" width="1280" height="960"><figcaption>🔬 The collapse experiment</figcaption></figure>
+      <figure><img src="images/shot-math.jpg" data-zoom alt="A brand-new copy of the math AI, 4 minutes after starting: course 1 done, now on algebra" loading="lazy" width="1280" height="900"><figcaption>📈 A fresh copy, 4 minutes in: course 1 done, now algebra</figcaption></figure>
+      <figure><img src="images/shot-chatbot.jpg" data-zoom alt="The Chatbot tab with its experiment settings" loading="lazy" width="1280" height="900"><figcaption>💬 The chatbot's practice and experiments</figcaption></figure>
+      <figure><img src="images/shot-signin.jpg" data-zoom alt="Signing in with an email code, or as a guest" loading="lazy" width="1280" height="900"><figcaption>🔐 Sign in with an email code, or as a guest</figcaption></figure>
+      <figure><img src="images/shot-phone.jpg" data-zoom alt="The website on a phone" loading="lazy" width="390" height="844"><figcaption>📱 It works on a phone too</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="log" class="reveal">
+    <div class="head"><p class="label">Build log</p><h2>53 problems, and how they got fixed</h2>
+      <p>Here are 16 favorites. Click one to open it. The other 37 are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
+    <div class="log">
+      <details><summary><span class="n">01</span><span class="t">The gradient check failed everywhere</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A "nudge test" of the hand-written learning code disagreed on every single number, even the simplest layer.</p><p class="fx">The loss used log(probability + 0.000000001), and that tiny extra took over. Switched to log-softmax: now they agree to within 0.0000002.</p></div></details>
+      <details><summary><span class="n">02</span><span class="t">"Subtracting, 2 borrows: 0%"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">It kept trying to practice a weak spot that can't exist: with 2-digit numbers you can only borrow once.</p><p class="fx">Each level now tries 4,000 random questions to find which kinds are possible, and only tracks those.</p></div></details>
+      <details><summary><span class="n">03</span><span class="t">It forgot how to add while learning to subtract</span><span class="chev">▶</span></summary><div class="body"><p class="pb">47 + 38 = 84. Practicing one thing all the time made it forget others ("catastrophic forgetting").</p><p class="fx">A fifth of every quiz now reviews earlier levels.</p></div></details>
+      <details><summary><span class="n">08</span><span class="t">The Pi was half 64-bit and half 32-bit</span><span class="chev">▶</span></summary><div class="body"><p class="pb"><code>uname -m</code> said 64-bit, but <code>getconf LONG_BIT</code> said 32. Ollama only comes as a 64-bit program.</p><p class="fx">llama.cpp, built from source as a 32-bit program, tested first by cross-compiling and in an ARM emulator. It worked on the real Pi the first time.</p></div></details>
+      <details><summary><span class="n">13</span><span class="t">Three out of four questions were thrown away</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The model wrote <code>MATH: 12 * 5 = 60</code>, or added units and bold text, and the checker only accepted pure math.</p><p class="fx">It now keeps just the math part, and still refuses anything that isn't safe, simple math. Thrown away went from 77% to 27%.</p></div></details>
+      <details><summary><span class="n">14</span><span class="t">0.9 tokens a second</span><span class="chev">▶</span></summary><div class="body"><p class="pb">After a restart, the Docking AI started by itself and took 3 of the 4 cores.</p><p class="fx">The page now warns when the Pi is busy. Pausing the Docking AI: 4.9 tokens a second, more than 5 times faster.</p></div></details>
+      <details><summary><span class="n">16</span><span class="t">The teacher got its own math wrong</span><span class="chev">▶</span></summary><div class="body"><p class="pb">"A message every 5 seconds: how many in 3 minutes?" with the math 5 × 3 = 15. The answer is 36.</p><p class="fx">No easy fix: a checker can check that math adds up, not that it matches the words. A real AI research problem ("checking the checker").</p></div></details>
+      <details><summary><span class="n">17</span><span class="t">The notebook made it worse</span><span class="chev">▶</span></summary><div class="body"><p class="pb">27% right with the notebook, 45% without, with a 4% chance of luck.</p><p class="fx">Two guesses: wrong examples in the notebook, and a small model copying numbers from what it just read. Three experiments tested them.</p></div></details>
+      <details><summary><span class="n">20</span><span class="t">An experiment repeated itself by accident</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The page refreshed every 3 seconds and quietly unticked the strict checker box.</p><p class="fx">Settings you change are left alone until you start. And the accident replicated experiment 1: 1 in 2,500 chance it's luck.</p></div></details>
+      <details><summary><span class="n">21</span><span class="t">The AI answered instead of fixing</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Asked to fix "wat is the bigest planet", it replied "The biggest planet is Jupiter."</p><p class="fx">A safety check keeps what you typed if the "fix" added sentences that aren't questions, or lots of new words.</p></div></details>
+      <details><summary><span class="n">27</span><span class="t">"−5 + 3" said 8</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The math finder skipped the minus at the start. And 10 ÷ 4 came out as 5/2.</p><p class="fx">A starting minus counts now, and answers that end are shown as decimals: 0.1 + 0.2 is exactly 0.3.</p></div></details>
+      <details><summary><span class="n">28</span><span class="t">"I'm sorry, but I can't assist with that."</span><span class="chev">▶</span></summary><div class="body"><p class="pb">One refusal caused more: it was saved, shown to the AI again, and copied.</p><p class="fx">A refusal gets one retry with short, simple instructions, and refusals are never used as memories or titles.</p></div></details>
+      <details><summary><span class="n">37</span><span class="t">"Is a 2-3 hour drive long?" = −1</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Every "number-number" looked like a subtraction: "open 24/7" became 3.43.</p><p class="fx"><code>-</code>, <code>/</code> and <code>x</code> only count as math in a clearly mathy question. Tested on 7 tricky questions and 11 real ones.</p></div></details>
+      <details><summary><span class="n">43</span><span class="t">Accounts, without ever asking for an email password</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Typing your email password into a website is exactly what scam websites ask for.</p><p class="fx">A code is sent to your email instead. Passwords: scrypt. Chats: AES-GCM. 28 of 28 steps passed.</p></div></details>
+      <details><summary><span class="n">52</span><span class="t">The Pi 5 got to 83 °C</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Even with the Active Cooler, and the chatbot's practice had no heat rest.</p><p class="fx">Practice now rests at 78 °C. The real cause was the case lid: a fan needs somewhere to send the heat.</p></div></details>
+      <details><summary><span class="n">53</span><span class="t">A faster 3B, without changing the model</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The 3B gave the best answers, but slowly.</p><p class="fx">A 0.5B helper guesses 3 words and the 3B checks them all at once: 11.4 → 13.6 tokens a second on the test computer, with 8 of 8 answers word for word the same.</p></div></details>
+    </div>
+  </section>
+
+  <section id="start" class="reveal">
+    <div class="head"><p class="label">Get started</p><h2>Up and running in five steps</h2>
+      <p>On a Raspberry Pi (a Pi 5 with 8 GB or more for the 3B model). Every command has a copy button.</p></div>
+    <div class="steps">
+      <div class="step"><h3>Install it</h3><p>It starts by itself whenever the Pi turns on.</p>
+        <div class="code"><pre>sudo apt update && sudo apt install -y git python3-numpy</pre></div>
+        <div class="code"><pre>git clone https://github.com/akshajtripathi24-ui/pi-self-learning-ai ~/selflearning</pre></div>
+        <div class="code"><pre>cd ~/selflearning && bash setup-autostart.sh</pre></div></div>
+      <div class="step"><h3>Watch it learn</h3><p>Open <code>http://pi5.local:8100</code> (or your Pi's address). The math AI is already teaching itself.</p></div>
+      <div class="step"><h3>Give the chatbot a brain</h3><p>Builds llama.cpp for your Pi and downloads the model. Use <code>0.5b</code> or <code>1.5b</code> on smaller Pis.</p>
+        <div class="code"><pre>cd ~/selflearning && bash setup-llamacpp.sh 3b</pre></div></div>
+      <div class="step"><h3>Turn on email sign-in codes</h3><p>Needs a Gmail app password (not your real password).</p>
+        <div class="code"><pre>cd ~/selflearning && python3 setup-email.py</pre></div></div>
+      <div class="step"><h3>Update it later</h3>
+        <div class="code"><pre>cd ~/selflearning && git pull && sudo systemctl restart selflearning</pre></div></div>
+    </div>
+    <div class="callouts">
+      <div class="callout good"><b>🔐 Keep it at home.</b> No accounts or internet needed for the math AI and the collapse experiment. Don't forward ports on your router.</div>
+      <div class="callout info"><b>📖 All the guides</b> (install, the math AI, the chatbot, chat, accounts, the Pi 5 move) are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/tree/main/docs" target="_blank" rel="noopener">docs folder</a>.</div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="cta">
+      <h2>Build your own</h2>
+      <p>Every line of the tiny GPT, the chatbot, the math engine and the website is on GitHub. MIT licensed.</p>
+      <div class="btns"><a class="btn primary" href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai" target="_blank" rel="noopener">akshajtripathi24-ui/pi-self-learning-ai ↗</a><a class="btn" href="../">See all my projects</a></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="head"><p class="label">More projects</p><h2>Every project page</h2></div>
+    <div class="more" data-more><a href="../"><span>🤖</span>All my projects</a></div>
+  </section>
+</main>
+
+<footer><div><b>AKSHAJ TECH</b></div><div>Pi Self-Learning AI · MIT License · <span id="year">2026</span></div></footer>
+<script src="../assets/project.js"></script>
+<script src="brain.js"></script>
+<script src="facts.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

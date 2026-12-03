@@ -94,6 +94,25 @@
     update();
   });
 
+  // "Every project page": built from the projects list, so a new page shows up on all the others by itself
+  document.querySelectorAll("[data-more]").forEach((box) => {
+    fetch("../projects.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d) => {
+        const here = location.pathname.replace(/index\.html$/, "");
+        d.projects.filter((p) => p.page).forEach((p) => {
+          const u = new URL(p.page);
+          if (u.pathname === here) return;
+          const a = document.createElement("a");
+          a.href = u.hostname === location.hostname ? u.pathname : p.page;
+          const ico = document.createElement("span"); ico.textContent = p.icon;
+          a.append(ico, p.name.replace(/\s*\(.*\)$/, ""));
+          box.appendChild(a);
+        });
+      })
+      .catch(() => { /* the "All my projects" link is still there */ });
+  });
+
   const y = document.getElementById("year");
   if (y) y.textContent = new Date().getFullYear();
 })();

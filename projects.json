@@ -182,7 +182,7 @@
       "what": "An AI that teaches itself. A tiny GPT starts knowing nothing and learns math by writing its own quizzes, a chatbot practices and keeps a notebook of its mistakes, and you can chat with it.",
       "highlights": "Now on the Raspberry Pi 5 (16 GB): a 3B AI model with a smaller helper model that makes it write faster, encrypted accounts with email sign-in codes, a guest mode that forgets everything, heat safety, and a model-collapse experiment.",
       "github": "https://github.com/akshajtripathi24-ui/pi-self-learning-ai",
-      "page": null,
+      "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/",
       "nextStep": "",
       "grewOutOf": [],
       "milestones": []
