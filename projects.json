@@ -3,82 +3,257 @@
   "githubProfile": "https://github.com/akshajtripathi24-ui",
   "projects": [
     {
-      "group": "finished", "order": 1, "icon": "🗑️", "name": "Automatic Trash Can", "status": "Done",
-      "boards": ["Arduino Uno"], "skills": ["Arduino C++", "Sensors", "Motors & servos"],
+      "group": "finished",
+      "order": 1,
+      "icon": "🗑️",
+      "name": "Automatic Trash Can",
+      "status": "Done",
+      "boards": [
+        "Arduino Uno"
+      ],
+      "skills": [
+        "Arduino C++",
+        "Sensors",
+        "Motors & servos"
+      ],
       "what": "My very first project: the OG! The lid opens by itself when your hand gets close, so you never touch a germy lid.",
       "highlights": "An Arduino Uno, an ultrasonic sensor and a servo motor. A hand within 5 cm opens the lid to 150°, and it closes again after 5 seconds. It's on my YouTube channel: \"DIY Automatic Trash Can! Using Arduino & Ultrasonic Sensor\".",
-      "github": null, "page": null, "nextStep": "", "grewOutOf": [], "milestones": []
+      "github": null,
+      "page": null,
+      "nextStep": "",
+      "grewOutOf": [],
+      "milestones": []
     },
     {
-      "group": "finished", "order": 2, "icon": "🚨", "name": "Arduino Keypad Security System", "status": "Done",
-      "boards": ["Arduino Uno"], "skills": ["Arduino C++", "Sensors", "Motors & servos", "Security"],
+      "group": "finished",
+      "order": 2,
+      "icon": "🚨",
+      "name": "Arduino Keypad Security System",
+      "status": "Done",
+      "boards": [
+        "Arduino Uno"
+      ],
+      "skills": [
+        "Arduino C++",
+        "Sensors",
+        "Motors & servos",
+        "Security"
+      ],
       "what": "A small alarm system. An ultrasonic sensor watches a doorway, and you have 10 seconds to type your code before the siren goes off.",
       "highlights": "Exit and entry delays, a sweeping 600–1600 Hz siren, lockouts after wrong codes (10 s, then 30 s, then 60 s), a servo lock, and a code you can change from the keypad that survives power cuts.",
       "github": "https://github.com/akshajtripathi24-ui/arduino-security-system",
-      "page": "https://akshajtripathi24-ui.github.io/arduino-security-system/", "nextStep": "", "grewOutOf": [], "milestones": []
+      "page": "https://akshajtripathi24-ui.github.io/arduino-security-system/",
+      "nextStep": "",
+      "grewOutOf": [],
+      "milestones": []
     },
     {
-      "group": "finished", "order": 3, "icon": "🌦️", "name": "ESP32-S3 IoT Weather Station", "status": "Done",
-      "boards": ["ESP32-S3"], "skills": ["Arduino C++", "Sensors", "Wi-Fi & IoT", "Websites & dashboards", "Data & charts"],
+      "group": "finished",
+      "order": 3,
+      "icon": "🌦️",
+      "name": "ESP32-S3 IoT Weather Station",
+      "status": "Done",
+      "boards": [
+        "ESP32-S3"
+      ],
+      "skills": [
+        "Arduino C++",
+        "Sensors",
+        "Wi-Fi & IoT",
+        "Websites & dashboards",
+        "Data & charts"
+      ],
       "what": "A Wi-Fi weather and air-quality station that streams live readings to its own dashboard. No cloud, app or account needed.",
       "highlights": "Temperature, humidity, air pressure, gas level and fine dust (PM1.0, PM2.5, PM10), sent once a second over a WebSocket, with live charts and alerts. The code never uses delay(), so nothing ever freezes.",
       "github": "https://github.com/akshajtripathi24-ui/esp32-s3-weather-station",
-      "page": "https://akshajtripathi24-ui.github.io/esp32-s3-weather-station/", "nextStep": "", "grewOutOf": [], "milestones": []
+      "page": "https://akshajtripathi24-ui.github.io/esp32-s3-weather-station/",
+      "nextStep": "",
+      "grewOutOf": [],
+      "milestones": []
     },
     {
-      "group": "finished", "order": 4, "icon": "🛠️", "name": "Pi AutoFix", "status": "Done",
-      "boards": ["Raspberry Pi 4"], "skills": ["Python", "AI", "Testing & debugging", "Websites & dashboards"],
+      "group": "finished",
+      "order": 4,
+      "icon": "🛠️",
+      "name": "Pi AutoFix",
+      "status": "Done",
+      "boards": [
+        "Raspberry Pi 4"
+      ],
+      "skills": [
+        "Python",
+        "AI",
+        "Testing & debugging",
+        "Websites & dashboards"
+      ],
       "what": "An AI coding helper that tests its own code and keeps fixing it until every test passes.",
       "highlights": "It writes the code and its tests, turns your own examples into locked tests, runs everything in a locked-down sandbox on the Pi, and plants small bugs to check the tests are good enough to catch them.",
-      "github": "https://github.com/akshajtripathi24-ui/pi-autofix", "page": null, "nextStep": "", "grewOutOf": [], "milestones": []
+      "github": "https://github.com/akshajtripathi24-ui/pi-autofix",
+      "page": null,
+      "nextStep": "",
+      "grewOutOf": [],
+      "milestones": []
     },
     {
-      "group": "finished", "order": 5, "icon": "🛰️", "name": "Pi Space Station Tracker", "status": "Done",
-      "boards": ["Raspberry Pi 4"], "skills": ["Python", "Space", "Websites & dashboards", "Phone alerts"],
+      "group": "finished",
+      "order": 5,
+      "icon": "🛰️",
+      "name": "Pi Space Station Tracker",
+      "status": "Done",
+      "boards": [
+        "Raspberry Pi 4"
+      ],
+      "skills": [
+        "Python",
+        "Space",
+        "Websites & dashboards",
+        "Phone alerts"
+      ],
       "what": "Tracks the International Space Station live, plus China's Tiangong, the Hubble Space Telescope and the newest Starlink train, on a world map.",
       "highlights": "It predicts when they'll fly over your town, checks the cloud forecast, and sends a phone alert a few minutes before a pass you can see. Thanks to it, I saw the ISS fly over my house!",
-      "github": "https://github.com/akshajtripathi24-ui/pi-space-station-tracker", "page": null, "nextStep": "", "grewOutOf": [], "milestones": []
+      "github": "https://github.com/akshajtripathi24-ui/pi-space-station-tracker",
+      "page": null,
+      "nextStep": "",
+      "grewOutOf": [],
+      "milestones": []
     },
     {
-      "group": "finished", "order": 6, "icon": "🛸", "name": "Pi Docking AI", "status": "Done",
-      "boards": ["Raspberry Pi 4"], "skills": ["Python", "AI", "Space", "Websites & dashboards", "Phone alerts"],
+      "group": "finished",
+      "order": 6,
+      "icon": "🛸",
+      "name": "Pi Docking AI",
+      "status": "Done",
+      "boards": [
+        "Raspberry Pi 4"
+      ],
+      "skills": [
+        "Python",
+        "AI",
+        "Space",
+        "Websites & dashboards",
+        "Phone alerts"
+      ],
       "what": "A Raspberry Pi that teaches itself to dock a space capsule with a space station, with no human help and no training data.",
       "highlights": "It uses evolution and tiny neural networks, written from scratch in plain Python. You watch it learn in your browser, from spinning wildly and crashing to gliding into the docking port.",
-      "github": "https://github.com/akshajtripathi24-ui/pi-docking-ai", "page": null, "nextStep": "", "grewOutOf": [], "milestones": []
+      "github": "https://github.com/akshajtripathi24-ui/pi-docking-ai",
+      "page": null,
+      "nextStep": "",
+      "grewOutOf": [],
+      "milestones": []
     },
     {
-      "group": "finished", "order": 7, "icon": "📈", "name": "Pi Stock Tracker", "status": "Done",
-      "boards": ["Raspberry Pi 4"], "skills": ["Python", "Data & charts", "Websites & dashboards", "Phone alerts"],
+      "group": "finished",
+      "order": 7,
+      "icon": "📈",
+      "name": "Pi Stock Tracker",
+      "status": "Done",
+      "boards": [
+        "Raspberry Pi 4"
+      ],
+      "skills": [
+        "Python",
+        "Data & charts",
+        "Websites & dashboards",
+        "Phone alerts"
+      ],
       "what": "Tracks every US-listed stock (about 7,000) with live prices, charts, a stock screener and price alerts on your phone.",
       "highlights": "It only needs the Pi, no extra hardware. Open it on any phone, tablet or computer at home, or anywhere with Tailscale.",
-      "github": "https://github.com/akshajtripathi24-ui/pi-stock-tracker", "page": null, "nextStep": "", "grewOutOf": [], "milestones": []
+      "github": "https://github.com/akshajtripathi24-ui/pi-stock-tracker",
+      "page": null,
+      "nextStep": "",
+      "grewOutOf": [],
+      "milestones": []
     },
     {
-      "group": "finished", "order": 8, "icon": "🧠", "name": "Pi Self-Learning AI (FILE 02)", "status": "Running 24/7",
-      "boards": ["Raspberry Pi 5"], "skills": ["Python", "AI", "Websites & dashboards", "Security"],
+      "group": "finished",
+      "order": 8,
+      "icon": "🧠",
+      "name": "Pi Self-Learning AI (FILE 02)",
+      "status": "Running 24/7",
+      "boards": [
+        "Raspberry Pi 5"
+      ],
+      "skills": [
+        "Python",
+        "AI",
+        "Websites & dashboards",
+        "Security"
+      ],
       "what": "An AI that teaches itself. A tiny GPT starts knowing nothing and learns math by writing its own quizzes, a chatbot practices and keeps a notebook of its mistakes, and you can chat with it.",
       "highlights": "Now on the Raspberry Pi 5 (16 GB): a 3B AI model with a smaller helper model that makes it write faster, encrypted accounts with email sign-in codes, a guest mode that forgets everything, heat safety, and a model-collapse experiment.",
-      "github": "https://github.com/akshajtripathi24-ui/pi-self-learning-ai", "page": null, "nextStep": "", "grewOutOf": [], "milestones": []
+      "github": "https://github.com/akshajtripathi24-ui/pi-self-learning-ai",
+      "page": null,
+      "nextStep": "",
+      "grewOutOf": [],
+      "milestones": []
     },
     {
-      "group": "upcoming", "order": 1, "icon": "🏠", "name": "Pi Smart Home", "status": "In progress",
-      "boards": ["Raspberry Pi 5", "Arduino Uno"],
-      "skills": ["Python", "Arduino C++", "AI", "Sensors", "Motors & servos", "Security", "Websites & dashboards", "Phone alerts"],
+      "group": "upcoming",
+      "order": 1,
+      "icon": "🏠",
+      "name": "Pi Smart Home",
+      "status": "In progress",
+      "boards": [
+        "Raspberry Pi 5",
+        "Arduino Uno"
+      ],
+      "skills": [
+        "Python",
+        "Arduino C++",
+        "AI",
+        "Sensors",
+        "Motors & servos",
+        "Security",
+        "Websites & dashboards",
+        "Phone alerts"
+      ],
       "what": "A smart home on the Raspberry Pi 5: an automatic trash can, a security system with face recognition, a servo door lock, a weather and air station, color-changing lights and a joystick game, all controlled from one website.",
       "highlights": "It combines my trash can, security system and weather station. DeepFace face recognition (encrypted, and only with everyone's permission), an Arduino Uno as the Pi's helper, and a test mode that runs everything with pretend parts.",
-      "github": "https://github.com/akshajtripathi24-ui/pi-smart-home", "page": null,
+      "github": "https://github.com/akshajtripathi24-ui/pi-smart-home",
+      "page": "https://akshajtripathi24-ui.github.io/pi-smart-home/",
       "nextStep": "Wire the parts to the T-Cobbler and the Arduino, then test each part.",
-      "grewOutOf": ["Automatic Trash Can", "Arduino Keypad Security System", "ESP32-S3 IoT Weather Station"],
+      "grewOutOf": [
+        "Automatic Trash Can",
+        "Arduino Keypad Security System",
+        "ESP32-S3 IoT Weather Station"
+      ],
       "milestones": [
-        {"name": "Plan the parts", "status": "Done"},
-        {"name": "Write the code and the website", "status": "Done"},
-        {"name": "Test everything with pretend parts", "status": "Done"},
-        {"name": "Install it on the Pi 5", "status": ""},
-        {"name": "Put the helper program on the Arduino", "status": ""},
-        {"name": "Wire the parts to the T-Cobbler and the Arduino", "status": ""},
-        {"name": "Test each real part", "status": ""},
-        {"name": "Add safe faces", "status": ""},
-        {"name": "Film the video", "status": ""}
+        {
+          "name": "Plan the parts",
+          "status": "Done"
+        },
+        {
+          "name": "Write the code and the website",
+          "status": "Done"
+        },
+        {
+          "name": "Test everything with pretend parts",
+          "status": "Done"
+        },
+        {
+          "name": "Install it on the Pi 5",
+          "status": ""
+        },
+        {
+          "name": "Put the helper program on the Arduino",
+          "status": ""
+        },
+        {
+          "name": "Wire the parts to the T-Cobbler and the Arduino",
+          "status": ""
+        },
+        {
+          "name": "Test each real part",
+          "status": ""
+        },
+        {
+          "name": "Add safe faces",
+          "status": ""
+        },
+        {
+          "name": "Film the video",
+          "status": ""
+        }
       ]
     }
   ]

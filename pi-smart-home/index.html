@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pi Smart Home · Akshaj Tech</title>
+<meta name="description" content="A smart home on a Raspberry Pi 5: an automatic trash can, face-recognition security, a servo door lock, a weather and air station, color lights and a joystick game, all from one website.">
+<meta property="og:title" content="Pi Smart Home · Akshaj Tech">
+<meta property="og:description" content="A Raspberry Pi 5 smart home with face recognition, an automatic trash can, a joystick secret code and a robot control-panel website.">
+<meta property="og:image" content="https://akshajtripathi24-ui.github.io/pi-smart-home/images/website-home.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E🏠%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/project.css">
+<style>
+/* ---------- the simulator ---------- */
+.sim { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.sim:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.simtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.state { font: 800 22px var(--disp); letter-spacing: .08em; }
+.state.disarmed { color: #9fb3c8; } .state.leaving { color: var(--warn); } .state.armed { color: var(--good); }
+.state.checking { color: #fb923c; } .state.alarm { color: var(--bad); animation: pulse .8s infinite; }
+.timer { font: 700 13px var(--mono); color: var(--muted); }
+.lcd { padding: 14px; border-radius: 12px; background: #0f1d33; border: 1px solid #22406b; }
+.lcd .screen { border-radius: 6px; padding: 10px 8px; background: linear-gradient(180deg, #3466e6, #1c3fae); display: grid; gap: 6px; box-shadow: inset 0 0 18px rgba(0, 0, 0, .35); }
+.lcd .row { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; }
+.lcd .row span { aspect-ratio: 11 / 16; display: grid; place-items: center; background: rgba(255, 255, 255, .07); border-radius: 1px;
+  font: 700 clamp(11px, 2.2vw, 20px) var(--mono); color: #f0f6ff; text-shadow: 0 0 6px rgba(255, 255, 255, .5); }
+.joy { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 6px; justify-content: center; margin: 18px 0 8px; }
+.joy button { border-radius: 12px; border: 1px solid var(--line2); background: var(--card2); font: 800 20px var(--mono); cursor: pointer; transition: transform .08s, border-color .15s; }
+.joy button:hover { border-color: var(--accent); }
+.joy button:active { transform: scale(.92); }
+.joy .press { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2b4a6e, #0a1830); font-size: 13px; }
+.joy [data-dir="up"] { grid-column: 2; } .joy [data-dir="left"] { grid-column: 1; grid-row: 2; } .joy .press { grid-column: 2; grid-row: 2; }
+.joy [data-dir="right"] { grid-column: 3; grid-row: 2; } .joy [data-dir="down"] { grid-column: 2; grid-row: 3; }
+.hint { font: 500 12px var(--mono); color: var(--muted); text-align: center; }
+.group { margin-bottom: 14px; }
+.group .lbl { font: 700 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.group .btns { gap: 8px; }
+.sees { display: flex; flex-wrap: wrap; gap: 6px; }
+.sees button { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line2); background: transparent; color: var(--muted); font: 600 12px var(--mono); cursor: pointer; }
+.sees button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: rgba(34, 211, 238, .12); }
+.outs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.out { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #040b17; font: 600 12px var(--mono); }
+.out small { display: block; font: 700 9px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.led { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #1b2b3f; margin-right: 6px; vertical-align: -1px; border: 1px solid #2a4260; }
+.radar { position: relative; height: 22px; border-radius: 6px; border: 1px solid var(--line); margin-top: 4px;
+  background: linear-gradient(90deg, rgba(251, 113, 133, .45), rgba(251, 191, 36, .35) 22%, rgba(74, 222, 128, .25) 50%, rgba(2, 8, 18, .6)); }
+.radar i { position: absolute; top: -4px; width: 4px; height: 28px; background: #fff; box-shadow: 0 0 10px #fff; border-radius: 2px; transition: left .12s linear; }
+.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 500 12px var(--mono); color: #b8cde2; max-height: 132px; overflow: hidden; }
+.events li { padding: 5px 8px; border-radius: 7px; background: #040b17; border: 1px solid var(--line); }
+.events li b { color: var(--accent); margin-right: 6px; }
+.note { margin-top: 16px; font: 500 13px var(--mono); color: var(--muted); }
+.note b { color: var(--warn); }
+.hero-lcd { position: absolute; left: -18px; bottom: -22px; width: min(320px, 70%); box-shadow: 0 18px 40px rgba(0, 0, 0, .55); }
+.hero-lcd .lcd { padding: 9px; }
+.hero-lcd .row span { font-size: clamp(9px, 1.4vw, 13px); }
+.figs { display: grid; gap: 22px; }
+@media (max-width: 900px) { .sim { grid-template-columns: 1fr; } .hero-lcd { left: 8px; bottom: -18px; } }
+@media (max-width: 480px) { .outs { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Page">
+  <div class="wrap">
+    <a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="40" rx="10" fill="#06101f" stroke="#22d3ee" stroke-width="4"/><circle cx="24" cy="34" r="5" fill="#22d3ee"/><circle cx="40" cy="34" r="5" fill="#22d3ee"/><path d="M32 4v10" stroke="#22d3ee" stroke-width="4"/></svg><span>AKSHAJ TECH</span></a>
+    <div class="navlinks">
+      <a href="#features">Features</a><a href="#try">Try it</a><a href="#how">How it works</a><a href="#parts">Parts</a>
+      <a href="#wiring">Wiring</a><a href="#screens">Screens</a><a href="#log">Build log</a><a href="#start">Get started</a>
+    </div>
+    <a class="btn small gh" href="https://github.com/akshajtripathi24-ui/pi-smart-home" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <div class="kicker"><span class="dot"></span>Open source · In progress · Raspberry Pi 5</div>
+      <h1>Pi <span class="grad">Smart Home</span></h1>
+      <p class="lead">A whole smart home on a Raspberry Pi 5: a trash can that opens by itself, a security system that recognizes safe faces, a servo door lock, a weather and air station, color lights and a joystick game. All controlled from one website.</p>
+      <div class="badges"><span class="badge">Raspberry Pi 5</span><span class="badge">Arduino Uno helper</span><span class="badge">Python</span><span class="badge">DeepFace</span><span class="badge">Arduino C++</span></div>
+      <div class="btns">
+        <a class="btn primary" href="#try">▶ Try the simulator</a>
+        <a class="btn" href="https://github.com/akshajtripathi24-ui/pi-smart-home" target="_blank" rel="noopener">View on GitHub ↗</a>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div class="frame"><img src="images/website-home.jpg" data-zoom alt="The Smart Home website: the alarm, a live copy of the LCD, every sensor and every part" width="1280" height="860"></div>
+      <div class="hero-lcd" aria-hidden="true"><div class="lcd"><div class="screen" id="heroLcd"></div></div></div>
+    </div>
+  </header>
+
+  <div class="stats reveal">
+    <div class="stat"><b>3 → 1</b><span>earlier projects combined</span></div>
+    <div class="stat"><b>10</b><span>features, one website</span></div>
+    <div class="stat"><b>99</b><span>automated checks passed</span></div>
+    <div class="stat"><b>16</b><span>problems solved (build log)</span></div>
+  </div>
+
+  <section id="features" class="reveal">
+    <div class="head"><p class="label">Features</p><h2>Everything in one house</h2>
+      <p>It grew out of my first project, the automatic trash can, plus my Arduino security system and my ESP32-S3 weather station. Then a lot more got added.</p></div>
+    <div class="cards">
+      <div class="card"><span class="ico">🗑️</span><h3>Automatic trash can</h3><p>A hand within 15 cm opens the lid to 150°, like my original trash can. It closes 5 seconds after your hand is gone, and the website counts every use.</p></div>
+      <div class="card"><span class="ico">🚨</span><h3>Security system</h3><p>Arm it, and the PIR watches for motion. You get time to type your code, or: a 600–1600 Hz siren, a floodlight, "INTRUDER" on the LCD and a phone alert.</p></div>
+      <div class="card"><span class="ico">🙂</span><h3>Face recognition</h3><p>DeepFace (Facenet512), with OpenCV YuNet + SFace as a backup. A safe face stops the alarm. Face fingerprints are encrypted, only added with permission, and never leave the Pi.</p></div>
+      <div class="card"><span class="ico">🚪</span><h3>Door lock</h3><p>A servo locks the door when you arm. A safe face stops the alarm, but the door still needs your code: two steps, like real security systems.</p></div>
+      <div class="card"><span class="ico">🌦️</span><h3>Weather and air</h3><p>Temperature and humidity (DHT22), air quality (MQ-135) and how dark it is (LDR), with 24-hour charts on the website.</p></div>
+      <div class="card"><span class="ico">💡</span><h3>Lights</h3><p>A night light for when it's dark, a 12 V RGBW floodlight for the alarm, and an RGB light you can set to any color and brightness from the website.</p></div>
+      <div class="card"><span class="ico">🕹️</span><h3>Joystick</h3><p>Flick through the LCD's pages, type a secret code like a game cheat code, or play Robo Dodge on the LCD.</p></div>
+      <div class="card"><span class="ico">📟</span><h3>16×2 LCD</h3><p>The time, the alarm state, the weather, the countdown and "!! INTRUDER !!". The Arduino only redraws the letters that change.</p></div>
+      <div class="card"><span class="ico">📱</span><h3>Phone alerts</h3><p>Through the free ntfy app. Text only: pictures of people at home never leave the Pi.</p></div>
+      <div class="card"><span class="ico">🧪</span><h3>Test mode</h3><p><code>python3 server.py --test</code> runs everything with pretend parts on any computer, with a test panel to wave a hand, walk up to the door, or show the camera a face.</p></div>
+    </div>
+  </section>
+
+  <section id="try" class="reveal">
+    <div class="head"><p class="label">Try it</p><h2>Play with the house's brain</h2>
+      <p>This works like the real thing, with the same LCD messages. Flick the joystick to change pages, press it to type the secret code <b>↑ ↑ ↓ ↓ ← →</b>, then press again. Or press it on the Robo Dodge page to play.</p></div>
+    <div class="panel sim" id="sim" tabindex="0" aria-label="Smart home simulator. When it's selected, use the arrow keys for the joystick and Enter to press it.">
+      <div>
+        <div class="simtop"><div class="state disarmed" id="simState">DISARMED</div><div class="timer" id="simTimer"></div></div>
+        <div class="lcd"><div class="screen" id="simLcd" role="img" aria-label="LCD"></div></div>
+        <div class="joy" role="group" aria-label="Joystick">
+          <button type="button" data-dir="up" aria-label="Joystick up">↑</button>
+          <button type="button" data-dir="left" aria-label="Joystick left">←</button>
+          <button type="button" class="press" data-press aria-label="Press the joystick">PRESS</button>
+          <button type="button" data-dir="right" aria-label="Joystick right">→</button>
+          <button type="button" data-dir="down" aria-label="Joystick down">↓</button>
+        </div>
+        <p class="hint">Keyboard: click here, then use the arrow keys and Enter</p>
+      </div>
+      <div>
+        <div class="group"><p class="lbl">The website</p><div class="btns">
+          <button class="btn small" type="button" data-act="arm">🔒 Arm</button><button class="btn small" type="button" data-act="disarm">🔓 Disarm</button>
+          <button class="btn small" type="button" data-act="unlock">🚪 Unlock door</button><button class="btn small" type="button" id="soundBtn" aria-pressed="false">🔇 Sound off</button></div></div>
+        <div class="group"><p class="lbl">Things happen</p><div class="btns">
+          <button class="btn small" type="button" data-act="hand">✋ Wave at the trash can</button><button class="btn small" type="button" data-act="person">🚶 Someone walks up</button>
+          <button class="btn small" type="button" data-act="dark">🌙 Day / night</button></div></div>
+        <div class="group"><p class="lbl">The camera will see</p><div class="sees" role="group" aria-label="What the camera sees">
+          <button type="button" data-sees="stranger" aria-pressed="true">🕵️ a stranger</button><button type="button" data-sees="safe" aria-pressed="false">🙂 a safe face</button>
+          <button type="button" data-sees="nobody" aria-pressed="false">🚫 nobody</button></div></div>
+        <div class="group"><p class="lbl">What every part is doing</p><div class="outs" id="outs"></div>
+          <div class="out" style="margin-top:8px"><small>Ultrasonic: how close</small><span id="dist">150 cm</span><div class="radar"><i id="radar"></i></div></div></div>
+        <div class="group"><p class="lbl">Event log</p><ul class="events" id="events"></ul></div>
+      </div>
+    </div>
+    <p class="note"><b>Sped up for the demo:</b> 6 seconds to leave and 8 seconds to type the code (15 each in the real house). Turn the sound on to hear the beeps and the siren.</p>
+  </section>
+
+  <section id="how" class="reveal">
+    <div class="head"><p class="label">How it works</p><h2>Two boards, one brain</h2>
+      <p>The Raspberry Pi 5 runs the website and makes every decision, 20 times a second. An Arduino Uno, plugged in with its USB cable, measures the analog sensors, reads the DHT22 and runs the LCD.</p></div>
+    <div class="tabs" role="tablist" aria-label="Diagrams">
+      <button role="tab" id="t-con" aria-controls="p-con" aria-selected="true">How it connects</button>
+      <button role="tab" id="t-sec" aria-controls="p-sec" aria-selected="false" tabindex="-1">The security system</button>
+      <button role="tab" id="t-lcd" aria-controls="p-lcd" aria-selected="false" tabindex="-1">The LCD's screens</button>
+    </div>
+    <div class="panel">
+      <figure role="tabpanel" id="p-con" aria-labelledby="t-con"><img src="images/how-it-works.svg" data-zoom alt="How it connects: the Pi 5 is the brain, the Arduino Uno is its helper on USB, and the other parts connect through the T-Cobbler" loading="lazy" width="1200" height="730"><figcaption>Click any diagram to see it bigger.</figcaption></figure>
+      <figure role="tabpanel" id="p-sec" aria-labelledby="t-sec" hidden><img src="images/security-flow.svg" data-zoom alt="Disarmed, leaving, armed, checking, then a safe face or the alarm" loading="lazy" width="1200" height="612"><figcaption>Each box is a state. The LEDs, the RGB light and the LCD show which one it's in.</figcaption></figure>
+      <figure role="tabpanel" id="p-lcd" aria-labelledby="t-lcd" hidden><img src="images/lcd-screens.svg" data-zoom alt="Ten real LCD screens" loading="lazy" width="1000" height="1140"><figcaption>Real screens, recorded from the smart home's own code.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="parts" class="reveal">
+    <div class="head"><p class="label">Parts</p><h2>What you need</h2>
+      <p>Tick the parts off as you collect them: this page remembers your list. The Arduino Uno does the jobs that would otherwise need extra chips (an analog-to-digital converter and a level converter).</p></div>
+    <div class="panel">
+      <div class="parts-top"><b id="sh-parts-count">0 of 18 parts ready</b><div class="meter"><i id="sh-parts-bar"></i></div></div>
+      <ul class="parts" data-checklist="sh-parts">
+        <li><label><input type="checkbox"><span><span class="nm">Raspberry Pi 5</span><span class="ds">The brain: the website, face recognition and every decision</span></span><span class="pin">64-bit OS</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">T-Cobbler + breadboard</span><span class="ds">Brings the Pi's 40 pins onto the breadboard</span></span><span class="pin">ribbon cable</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Arduino Uno + USB cable</span><span class="ds">The helper: analog sensors, DHT22 and the LCD</span></span><span class="pin">Pi USB</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">USB webcam</span><span class="ds">Face recognition (a Logitech one here)</span></span><span class="pin">Pi USB</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">HC-SR04 ultrasonic + 10 kΩ & 20 kΩ</span><span class="ds">Trash can and "how close" radar, with a divider on Echo</span></span><span class="pin">GPIO23/24</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">HC-SR501 PIR sensor</span><span class="ds">Notices motion while armed</span></span><span class="pin">GPIO17</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">2 × SG90 servos</span><span class="ds">The trash lid and the door lock</span></span><span class="pin">GPIO12/13</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">HW-131 power module + USB charger</span><span class="ds">Separate 5 V for the servos, so the Pi doesn't crash</span></span><span class="pin">servo rail</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">16×2 I2C LCD</span><span class="ds">Messages, menus and Robo Dodge</span></span><span class="pin">A4/A5</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">DHT22</span><span class="ds">Temperature and humidity</span></span><span class="pin">D2</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">MQ-135</span><span class="ds">Air quality (its heater uses the Pi's 5V)</span></span><span class="pin">A1</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">LDR + 10 kΩ</span><span class="ds">How bright or dark it is</span></span><span class="pin">A0</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Joystick module</span><span class="ds">Pages, the secret code and the game</span></span><span class="pin">A2 A3 D3</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Passive buzzer</span><span class="ds">The siren and the beeps</span></span><span class="pin">GPIO26</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Green, red and white LEDs + 220 Ω</span><span class="ds">Armed, alarm and the night light</span></span><span class="pin">GPIO5/6/25</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">RGB LED + 3 × 220 Ω</span><span class="ds">The color light you control from the website</span></span><span class="pin">GPIO16/20/7</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Relay with a 12 V coil</span><span class="ds">Switches the floodlight. Jumper on H!</span></span><span class="pin">GPIO22</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">RGBW LED strip + 12 V battery pack</span><span class="ds">The floodlight: a short piece, white channel only</span></span><span class="pin">relay NO</span></label></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="wiring" class="reveal">
+    <div class="head"><p class="label">Wiring</p><h2>Wire it up</h2>
+      <p>Every part has a card: each wire's color, where it goes, and every resistor. The pin numbers match the T-Cobbler's labels and the code.</p></div>
+    <div class="tabs" role="tablist" aria-label="Wiring">
+      <button role="tab" id="t-wpi" aria-controls="p-wpi" aria-selected="true">The T-Cobbler (Pi 5)</button>
+      <button role="tab" id="t-war" aria-controls="p-war" aria-selected="false" tabindex="-1">The Arduino Uno</button>
+    </div>
+    <div class="panel">
+      <figure role="tabpanel" id="p-wpi" aria-labelledby="t-wpi"><img src="images/wiring-pi.svg" data-zoom alt="Wiring cards for every part on the T-Cobbler" loading="lazy" width="1208" height="986"></figure>
+      <figure role="tabpanel" id="p-war" aria-labelledby="t-war" hidden><img src="images/wiring-arduino.svg" data-zoom alt="Wiring cards for every part on the Arduino Uno" loading="lazy" width="1208" height="688"></figure>
+    </div>
+    <div class="callouts">
+      <div class="callout"><b>⚠️ 12 V never touches a Pi or Arduino pin.</b> Only the grounds join. Do the relay and the LED strip with a parent, and set the relay's jumper to H first.</div>
+      <div class="callout"><b>⚠️ Never join the Arduino's 5V to the Pi's 5V.</b> Two power supplies would fight. Join their GNDs only.</div>
+      <div class="callout info"><b>ℹ️ Why the 10 kΩ + 20 kΩ?</b> The HC-SR04 sends back 5 V, but Pi pins take 3.3 V. The divider turns 5 V into 5 × 20 / 30 = 3.3 V.</div>
+    </div>
+    <p class="note">Full step-by-step guide: <a href="https://github.com/akshajtripathi24-ui/pi-smart-home/blob/main/docs/01-wiring.md" target="_blank" rel="noopener">docs/01-wiring.md</a></p>
+  </section>
+
+  <section id="screens" class="reveal">
+    <div class="head"><p class="label">The website</p><h2>A robot control panel</h2>
+      <p>Behind a house password, on a computer or a phone. These are from test mode, with pretend parts, so the readings are made up.</p></div>
+    <div class="gallery">
+      <figure><img src="images/website-alarm.jpg" data-zoom alt="The Home tab during an alarm" loading="lazy" width="1280" height="860"><figcaption>🚨 An alarm: siren, floodlight and "!! INTRUDER !!"</figcaption></figure>
+      <figure><img src="images/website-security.jpg" data-zoom alt="The Security tab while someone walks up" loading="lazy" width="1280" height="908"><figcaption>📏 How close someone is, and what the camera saw</figcaption></figure>
+      <figure><img src="images/website-weather.jpg" data-zoom alt="The Weather tab with 24-hour charts" loading="lazy" width="1280" height="1036"><figcaption>🌦️ 24 hours of weather and air</figcaption></figure>
+      <figure><img src="images/website-faces.jpg" data-zoom alt="The Faces tab" loading="lazy" width="1280" height="860"><figcaption>🙂 Safe faces, and racing two face engines</figcaption></figure>
+      <figure><img src="images/website-settings.jpg" data-zoom alt="The Settings tab with the parts check" loading="lazy" width="1280" height="1300"><figcaption>⚙️ The secret code and the parts check</figcaption></figure>
+      <figure><img src="images/website-phone.jpg" data-zoom alt="The website on a phone" loading="lazy" width="390" height="844"><figcaption>📱 It works on a phone too</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="log" class="reveal">
+    <div class="head"><p class="label">Build log</p><h2>What went wrong, and how I fixed it</h2>
+      <p>Every problem from planning to testing. Click one to open it.</p></div>
+    <div class="log">
+      <details><summary><span class="n">01</span><span class="t">Planning from videos of the parts</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Plan the build from what's really on the desk.</p><p class="fx">Two videos, turned into a still frame every 1.5 seconds, showed a 12 V relay coil, an AA battery pack, a bare speaker and an RGBW strip. All of that changed the plan.</p></div></details>
+      <details><summary><span class="n">02</span><span class="t"><code>RPi.GPIO</code> doesn't work on a Raspberry Pi 5</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The Pi 5's pins are run by a new chip, RP1, and the old library can't talk to it.</p><p class="fx">gpiozero with the lgpio library, which comes with Raspberry Pi OS.</p></div></details>
+      <details><summary><span class="n">03</span><span class="t">The DHT22 needs timing Python can't do</span><span class="chev">▶</span></summary><div class="body"><p class="pb">It sends its data as pulses tens of microseconds long.</p><p class="fx">First Linux's own DHT reader. Later the Arduino took over: exact timing is easy for it.</p></div></details>
+      <details><summary><span class="n">04</span><span class="t">The Pi can't read analog sensors</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The LDR, the MQ-135 and the joystick give any voltage in between, but a Pi only reads on or off.</p><p class="fx">The Arduino measures 0 to 5 V as a number from 0 to 1023, and sends it over USB.</p></div></details>
+      <details><summary><span class="n">05</span><span class="t">5 V signals would damage the Pi</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The HC-SR04's echo, the MQ-135 and the LCD all send 5 V. Pi pins take 3.3 V.</p><p class="fx">A 10 kΩ + 20 kΩ divider on the echo, and the Arduino handles the other 5 V parts.</p></div></details>
+      <details><summary><span class="n">06</span><span class="t">The relay could have pushed 12 V into the Pi</span><span class="chev">▶</span></summary><div class="body"><p class="pb">On its L setting, the relay's input sits at its supply voltage: 12 V.</p><p class="fx">The jumper goes on H, so the Pi's 3.3 V turns it on and nothing flows back.</p></div></details>
+      <details><summary><span class="n">07</span><span class="t">One ultrasonic sensor, two jobs</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The trash can and the "how close" light both need the only ultrasonic sensor.</p><p class="fx">Disarmed, it opens the trash can. Armed, the lid stays shut and it becomes a radar.</p></div></details>
+      <details><summary><span class="n">08</span><span class="t">The house tried to say two things at once</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A safe face triggered "Disarmed. Welcome home." and then "Welcome home, Akshaj", which cut the first one off.</p><p class="fx">One message: "Welcome home, Akshaj. Use your code to unlock the door."</p></div></details>
+      <details><summary><span class="n">09</span><span class="t">A broken camera looked like "no face"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">With no webcam, the log said "No face seen", which hid the real problem.</p><p class="fx">Now it says "camera not working", and so does the phone alert.</p></div></details>
+      <details><summary><span class="n">10</span><span class="t">Brightness that looks even</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Eyes don't see brightness in a straight line, so a normal slider barely changed anything near the top.</p><p class="fx">The slider is squared: 50% sends a quarter of the power, which looks about half as bright.</p></div></details>
+      <details><summary><span class="n">11</span><span class="t">The website scrolled sideways on a phone</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The status line under the logo couldn't wrap.</p><p class="fx">On phones it wraps. Checked on every tab at phone size.</p></div></details>
+      <details><summary><span class="n">12</span><span class="t">We couldn't buy the extra parts</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The plan needed an ADS1115, a level converter and an amplifier.</p><p class="fx">The Arduino Uno from my security system became the Pi's helper. Nothing to buy.</p></div></details>
+      <details><summary><span class="n">13</span><span class="t">Testing the Arduino program without an Arduino</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Make sure it works before it goes on the real Uno.</p><p class="fx">Compiled for a real Uno, then run on a computer with a virtual LCD and a pretend DHT22: 25 of 25 checks. It found a "don't freeze" timeout that was being skipped.</p></div></details>
+      <details><summary><span class="n">14</span><span class="t">Unplugging the Arduino</span><span class="chev">▶</span></summary><div class="body"><p class="pb">While reconnecting, the parts check said "LCD missing", which would send you to check the wrong wires.</p><p class="fx">It says "waiting for the Arduino" until the Arduino says HELLO again.</p></div></details>
+      <details><summary><span class="n">15</span><span class="t">Pictures that found bugs</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Making the diagrams showed two LCD messages longer than 16 letters, a chart going below 0%, and cut-off times.</p><p class="fx">"Motion! Code  3s", "Cam: stranger", charts that stop at 0 and 100, and times that fit.</p></div></details>
+      <details><summary><span class="n">16</span><span class="t">The original trash can, and a lid that would have fallen shut</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Letting go of the servo stopped it buzzing, but a servo that lets go can't hold a lid up.</p><p class="fx">The lid opens to 150° like my original, and its servo keeps holding until the lid is closed.</p></div></details>
+    </div>
+  </section>
+
+  <section id="start" class="reveal">
+    <div class="head"><p class="label">Get started</p><h2>Up and running in five steps</h2>
+      <p>You need 64-bit Raspberry Pi OS. Every command has a copy button.</p></div>
+    <div class="steps">
+      <div class="step"><h3>Try it on any computer first</h3><p>No parts needed: test mode runs everything with pretend parts. Then open <code>http://localhost:8200</code>.</p>
+        <div class="code"><pre>git clone https://github.com/akshajtripathi24-ui/pi-smart-home</pre></div>
+        <div class="code"><pre>cd pi-smart-home && python3 server.py --test</pre></div></div>
+      <div class="step"><h3>Install it on the Pi 5</h3><p>About 15–20 minutes, mostly DeepFace and TensorFlow.</p>
+        <div class="code"><pre>git clone https://github.com/akshajtripathi24-ui/pi-smart-home ~/smarthome</pre></div>
+        <div class="code"><pre>cd ~/smarthome && bash setup.sh</pre></div></div>
+      <div class="step"><h3>Put the helper program on the Arduino</h3><p>Plug the Uno into the Pi's USB. Then the LCD says "Waiting for Pi".</p>
+        <div class="code"><pre>cd ~/smarthome && bash upload-arduino.sh</pre></div></div>
+      <div class="step"><h3>Run it</h3><p>It prints a parts check. Then open <code>http://pi5.local:8200</code> and make a house password.</p>
+        <div class="code"><pre>cd ~/smarthome && venv/bin/python server.py</pre></div></div>
+      <div class="step"><h3>Start it automatically</h3><p>It then starts whenever the Pi turns on. Change the joystick code in ⚙️ Settings: the starting one is on this page!</p>
+        <div class="code"><pre>cd ~/smarthome && bash setup-autostart.sh</pre></div></div>
+    </div>
+    <div class="callouts">
+      <div class="callout good"><b>🔐 Privacy first.</b> Only add someone's face with their permission. Faces are saved as encrypted fingerprints, not photos, and point the camera inside your home.</div>
+      <div class="callout info"><b>📖 All the guides</b> (wiring, setup, face recognition, build log) are in the <a href="https://github.com/akshajtripathi24-ui/pi-smart-home/tree/main/docs" target="_blank" rel="noopener">docs folder</a>.</div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="cta">
+      <h2>Build your own</h2>
+      <p>The code, the Arduino program, the wiring cards and every guide are on GitHub. MIT licensed.</p>
+      <div class="btns"><a class="btn primary" href="https://github.com/akshajtripathi24-ui/pi-smart-home" target="_blank" rel="noopener">akshajtripathi24-ui/pi-smart-home ↗</a><a class="btn" href="../">See all my projects</a></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="head"><p class="label">More projects</p><h2>Where it came from</h2></div>
+    <div class="more">
+      <a href="../"><span>🤖</span>All my projects</a>
+      <a href="../arduino-security-system/"><span>🚨</span>Arduino Keypad Security System</a>
+      <a href="../esp32-s3-weather-station/"><span>🌦️</span>ESP32-S3 IoT Weather Station</a>
+    </div>
+  </section>
+</main>
+
+<footer><div><b>AKSHAJ TECH</b></div><div>Pi Smart Home · MIT License · <span id="year">2026</span></div></footer>
+<script src="../assets/project.js"></script>
+<script src="sim.js"></script>
+</body>
+</html>
