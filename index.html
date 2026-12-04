@@ -58,6 +58,21 @@ h1 { font: 800 clamp(40px, 9vw, 84px)/1 var(--disp); letter-spacing: .08em; marg
   background: rgba(6, 16, 31, .8); box-shadow: 0 0 22px rgba(34, 211, 238, .08); }
 .counter b { font: 800 34px var(--disp); color: var(--accent); text-shadow: 0 0 14px rgba(34, 211, 238, .6); }
 .counter span { font: 600 11px/1.3 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+a.counter { text-decoration: none; color: inherit; transition: border-color .2s, box-shadow .2s; }
+a.counter:hover { border-color: var(--accent); box-shadow: 0 0 22px rgba(34, 211, 238, .25); }
+
+/* ---------- project pages ---------- */
+.intro { margin: -8px 0 18px; color: var(--muted); max-width: 720px; }
+.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+.ptile { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; gap: 6px 14px; padding: 16px 16px 14px;
+  border-radius: 14px; border: 1px solid var(--line2); background: linear-gradient(180deg, rgba(10, 24, 48, .92), rgba(6, 16, 31, .92));
+  color: var(--text); text-decoration: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.ptile:hover, .ptile:focus-visible { border-color: var(--accent); box-shadow: 0 0 26px rgba(34, 211, 238, .2); transform: translateY(-2px); }
+.ptile .pic { grid-row: span 2; font-size: 34px; line-height: 1.1; filter: drop-shadow(0 0 10px rgba(34, 211, 238, .35)); }
+.ptile b { font: 700 15px/1.3 var(--disp); letter-spacing: .03em; }
+.ptile .pb { display: flex; flex-wrap: wrap; gap: 5px; }
+.ptile .pw { grid-column: 1 / -1; align-self: start; font-size: 14px; color: #b8cde2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ptile .go { grid-column: 1 / -1; margin-top: 2px; font: 700 12px var(--mono); letter-spacing: .08em; color: var(--accent); }
 .links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* ---------- buttons, chips, pills ---------- */
@@ -226,6 +241,12 @@ footer b { color: var(--accent); font-family: var(--disp); letter-spacing: .1em;
     <div class="links" id="links"></div>
   </header>
 
+  <section id="pages" aria-labelledby="pagesTitle">
+    <h2 id="pagesTitle">🌐 Project pages</h2>
+    <p class="intro">A full page for each project: try it right in your browser, see how it works, and build your own.</p>
+    <div class="pages" id="pageTiles"></div>
+  </section>
+
   <section aria-label="Search and filters">
     <div class="panel controls">
       <label class="search">
@@ -356,9 +377,18 @@ function renderStatic() {
   const fin = all.filter((p) => p.group === "finished"), up = all.filter((p) => p.group === "upcoming");
   const skillCount = {};
   all.forEach((p) => p.skills.forEach((s) => (skillCount[s] = (skillCount[s] || 0) + 1)));
+  const withPage = [...fin, ...up].filter((p) => p.page).sort((a, b) => (a.group === b.group ? a.order - b.order : a.group === "finished" ? -1 : 1));
   $("counters").innerHTML = [[fin.length, "Finished<br>projects"], [up.length, "Upcoming<br>projects"], [Object.keys(skillCount).length, "Skills<br>used"]]
-    .map(([n, l]) => `<div class="counter"><b>${String(n).padStart(2, "0")}</b><span>${l}</span></div>`).join("");
-  $("links").innerHTML = `<a class="btn" href="${esc(DATA.githubProfile)}" target="_blank" rel="noopener">All my code on GitHub ↗</a>`;
+    .map(([n, l]) => `<div class="counter"><b>${String(n).padStart(2, "0")}</b><span>${l}</span></div>`).join("") +
+    (withPage.length ? `<a class="counter" href="#pages"><b>${String(withPage.length).padStart(2, "0")}</b><span>Project<br>pages</span></a>` : "");
+  $("links").innerHTML = (withPage.length ? `<a class="btn primary" href="#pages">🌐 Project pages ↓</a>` : "") +
+    `<a class="btn" href="${esc(DATA.githubProfile)}" target="_blank" rel="noopener">All my code on GitHub ↗</a>`;
+  $("pages").classList.toggle("hidden", !withPage.length);
+  $("pageTiles").innerHTML = withPage.map((p) => `<a class="ptile" href="${esc(p.page)}">
+      <span class="pic" aria-hidden="true">${esc(p.icon)}</span><b>${esc(p.name)}</b>
+      <span class="pb">${boards(p)}</span>
+      <span class="pw">${esc(p.what)}</span>
+      <span class="go">OPEN PAGE →</span></a>`).join("");
 
   // filter chips
   const boardsUsed = BOARD_ORDER.filter((b) => all.some((p) => p.boards.includes(b)));
