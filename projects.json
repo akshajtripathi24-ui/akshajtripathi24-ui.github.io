@@ -159,7 +159,7 @@
       "what": "Tracks every US-listed stock (about 7,000) with live prices, charts, a stock screener and price alerts on your phone.",
       "highlights": "It only needs the Pi, no extra hardware. Open it on any phone, tablet or computer at home, or anywhere with Tailscale.",
       "github": "https://github.com/akshajtripathi24-ui/pi-stock-tracker",
-      "page": null,
+      "page": "https://akshajtripathi24-ui.github.io/pi-stock-tracker/",
       "nextStep": "",
       "grewOutOf": [],
       "milestones": []

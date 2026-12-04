@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pi Stock Tracker · Akshaj Tech</title>
+<meta name="description" content="A Raspberry Pi web app that tracks every US-listed stock: live prices, charts, a screener, a smart search that fixes spelling mistakes, and price alerts on your phone. Try the real website on this page.">
+<meta property="og:title" content="Pi Stock Tracker · Akshaj Tech">
+<meta property="og:description" content="Every US stock on a Raspberry Pi: live prices, charts, a screener, a smart search and phone alerts. Try the real website, with pretend prices, right on the page.">
+<meta property="og:image" content="https://akshajtripathi24-ui.github.io/pi-stock-tracker/images/market.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E📈%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/project.css">
+<style>
+/* ---------- hero ---------- */
+.notif { position: absolute; left: -18px; bottom: -26px; width: min(330px, 78%); padding: 12px 14px 12px 52px; border-radius: 16px;
+  background: rgba(15, 27, 46, .96); border: 1px solid #2a4260; box-shadow: 0 18px 40px rgba(0, 0, 0, .55); transition: opacity .35s, transform .35s; }
+.notif.out { opacity: 0; transform: translateY(8px); }
+.notif::before { content: "🔔"; position: absolute; left: 12px; top: 12px; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+  background: #1c6b4a; font-size: 15px; }
+.notif small { display: block; font: 600 11px var(--mono); color: var(--muted); }
+.notif b { display: block; font-size: 14px; margin: 2px 0 1px; }
+.notif span { font-size: 13px; color: #c2d3e4; }
+/* ---------- tables, accordions, small bits (same as the other project pages) ---------- */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: rgba(6, 16, 31, .85); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font: 700 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); background: #040b17; white-space: nowrap; }
+td.pin { font: 700 13px var(--mono); color: var(--accent); white-space: nowrap; }
+.acc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.acc details { border: 1px solid var(--line); border-radius: 12px; background: rgba(6, 16, 31, .9); }
+.acc details[open] { border-color: var(--line2); }
+.acc summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto 18px; gap: 12px; align-items: center; padding: 14px 16px; font-weight: 600; }
+.acc summary::-webkit-details-marker { display: none; }
+.acc summary .fn { font: 600 12px var(--mono); color: var(--accent); }
+.acc summary .chev { color: var(--muted); transition: transform .2s; }
+.acc details[open] .chev { transform: rotate(90deg); }
+.acc .body { padding: 0 16px 14px; color: #c2d3e4; font-size: 15px; }
+.acc .body p { margin: 0 0 10px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.two .card:hover { transform: none; }
+.sub3 { margin: 34px 0 12px; }
+pre.snip { margin: 10px 0; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); background: #01040a; overflow: auto; font: 13px/1.6 var(--mono); color: #cfe3f5; }
+.note { margin-top: 16px; font: 500 13px var(--mono); color: var(--muted); }
+.note b { color: var(--warn); }
+.lbl { font: 700 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line2); background: transparent; color: #c2d3e4; font: 600 12px var(--mono); cursor: pointer; }
+.chips button:hover { border-color: var(--accent); color: var(--accent); }
+.seg { display: inline-flex; padding: 3px; border-radius: 12px; border: 1px solid var(--line2); background: #040b17; flex-wrap: wrap; }
+.seg button { padding: 7px 12px; border-radius: 9px; border: 0; background: transparent; color: var(--muted); font: 700 12px var(--mono); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: rgba(34, 211, 238, .14); color: var(--accent); }
+/* ---------- the demo ---------- */
+.demo { display: grid; gap: 18px; }
+.browser { border-radius: 16px; overflow: hidden; border: 1px solid var(--line2); background: #0d0f13; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
+.browser .bar { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: #0b1626; border-bottom: 1px solid var(--line); }
+.browser .dots { display: flex; gap: 6px; } .browser .dots i { width: 10px; height: 10px; border-radius: 50%; background: #29425e; }
+.browser .dots i:first-child { background: #fb7185; } .browser .dots i:nth-child(2) { background: #fbbf24; } .browser .dots i:nth-child(3) { background: #4ade80; }
+.browser .addr { flex: 1; min-width: 0; padding: 5px 12px; border-radius: 8px; background: #040b17; border: 1px solid var(--line); font: 600 12px var(--mono); color: #9fb3c8;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.browser .addr b { color: var(--warn); font-weight: 600; }
+.browser .bar a { font: 600 12px var(--mono); white-space: nowrap; }
+.browser .screen { position: relative; }
+.browser iframe { display: block; width: 100%; height: 760px; border: 0; background: #0d0f13; }
+.toasts { position: absolute; top: 64px; right: 14px; width: min(320px, calc(100% - 28px)); display: grid; gap: 8px; pointer-events: none; }
+.toasts div { padding: 10px 12px 10px 46px; border-radius: 14px; background: rgba(17, 30, 48, .97); border: 1px solid #2a4260; position: relative;
+  font-size: 13px; color: #c2d3e4; box-shadow: 0 14px 34px rgba(0, 0, 0, .5); animation: pop .45s; transition: opacity .4s, transform .4s; }
+.toasts div.out { opacity: 0; transform: translateY(-6px); }
+.toasts div::before { content: "🔔"; position: absolute; left: 10px; top: 10px; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: #1c6b4a; font-size: 13px; }
+.toasts div.test::before { content: "✅"; }
+.toasts b { display: block; color: var(--text); }
+.toasts small { display: block; font: 600 10px var(--mono); color: var(--muted); margin-bottom: 2px; }
+.side { display: grid; grid-template-columns: 290px minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.side > div { display: grid; gap: 16px; align-content: start; }
+.phone { position: relative; padding: 30px 12px 14px; border-radius: 34px; border: 2px solid #2a4260; background: linear-gradient(180deg, #0b1b30, #050c18);
+  min-height: 300px; box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+.phone::before { content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 84px; height: 16px; border-radius: 10px; background: #02050c; }
+.phone .ph-top { display: flex; justify-content: space-between; font: 700 12px var(--mono); color: #c2d3e4; padding: 0 8px; }
+.phone .ph-topic { margin: 10px 6px 10px; font: 500 11px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.phone .ph-topic code { font-size: 11px; }
+.phone ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.phone li { padding: 10px 12px 10px 46px; border-radius: 14px; background: rgba(28, 44, 66, .92); border: 1px solid #2a4260; position: relative; font-size: 13px; color: #c2d3e4; }
+.phone li::before { content: "🔔"; position: absolute; left: 10px; top: 10px; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: #1c6b4a; font-size: 13px; }
+.phone li.test::before { content: "✅"; }
+.phone li b { display: block; color: var(--text); font-size: 13px; }
+.phone li small { position: absolute; right: 10px; top: 10px; font: 600 10px var(--mono); color: var(--muted); }
+.phone li.new { animation: pop .5s; }
+.phone li.empty { padding: 14px; text-align: center; color: var(--muted); background: transparent; border-style: dashed; }
+.phone li.empty::before { display: none; }
+.phone.buzz { animation: buzz .4s; }
+@keyframes pop { from { transform: translateY(-10px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes buzz { 20%, 60% { transform: translateX(-3px) rotate(-1deg); } 40%, 80% { transform: translateX(3px) rotate(1deg); } }
+.mini { margin: 0; padding-left: 20px; color: #c2d3e4; font-size: 14px; }
+.mini li { margin: 4px 0; }
+/* ---------- smart search explainer ---------- */
+.ss .q { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line2); background: #040b17; color: var(--text); font: 600 17px var(--mono); }
+.ss .q:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(34, 211, 238, .15); }
+.ss .chips { margin: 10px 0 18px; }
+.ssgrid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 18px; }
+.sslist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #040b17; }
+.sslist .guess { padding: 8px 14px 6px; font: 700 11px var(--mono); color: var(--warn); letter-spacing: .08em; background: rgba(251, 191, 36, .06); }
+.sslist .res { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 12px 10px 14px; border-top: 1px solid var(--line); cursor: pointer; }
+.sslist .res:first-child { border-top: 0; }
+.sslist .res:hover { background: #071427; }
+.sslist .res[aria-selected="true"] { background: rgba(34, 211, 238, .09); box-shadow: inset 3px 0 0 var(--accent); }
+.sslist .sym { font: 800 14px var(--mono); color: var(--text); margin-right: 6px; }
+.sslist .nm { font-size: 13px; color: var(--muted); }
+.sslist .sub { display: block; font-size: 12px; color: #7d95ae; margin-top: 2px; }
+.sslist .how { font: 700 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--line2); color: var(--muted); }
+.sslist .how.guess { color: var(--warn); border-color: rgba(251, 191, 36, .4); }
+.sslist .how.learned { color: var(--good); border-color: rgba(74, 222, 128, .4); }
+.sslist .pick { margin-left: 6px; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--line2); background: transparent; color: #c2d3e4; font: 700 11px var(--mono); cursor: pointer; }
+.sslist .pick:hover { border-color: var(--good); color: var(--good); }
+.sslist .empty { padding: 18px 14px; color: var(--muted); font-size: 14px; }
+.why { border: 1px solid var(--line); border-radius: 12px; background: #040b17; padding: 14px 16px; min-height: 220px; }
+.why h4 { margin: 0 0 8px; font: 700 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.why .stp { padding: 0 0 12px; margin: 0 0 12px; border-bottom: 1px dashed var(--line); }
+.why .stp:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.why p { margin: 0 0 6px; font-size: 14px; color: #c2d3e4; }
+.why .w { display: inline-block; padding: 1px 7px; margin: 1px 2px; border-radius: 6px; background: #0a1830; border: 1px solid var(--line2); font: 600 13px var(--mono); color: var(--text); }
+.letters { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.letters span { display: grid; min-width: 30px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line2); text-align: center; font: 700 15px var(--mono); background: #06101f; }
+.letters span i { display: block; font: 600 9.5px var(--sans); font-style: normal; color: var(--muted); white-space: nowrap; margin-top: 2px; }
+.letters .same { color: #9fb3c8; }
+.letters .bad { border-color: rgba(251, 191, 36, .6); color: var(--warn); background: rgba(251, 191, 36, .08); }
+.letters .bad i { color: #fcd34d; }
+.kb { display: grid; gap: 4px; margin: 8px 0 4px; }
+.kb div { display: flex; gap: 4px; }
+.kb span { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; background: #06101f; border: 1px solid var(--line); font: 700 11px var(--mono); color: #5d7690; }
+.kb span.t { background: rgba(251, 191, 36, .2); border-color: var(--warn); color: var(--warn); }
+.kb span.m { background: rgba(74, 222, 128, .18); border-color: var(--good); color: var(--good); }
+.score { width: 100%; font: 600 12.5px var(--mono); border-collapse: collapse; margin-top: 6px; }
+.score th, .score td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.score th { font-size: 10px; background: none; }
+.score td:first-child, .score th:first-child { text-align: left; }
+.score tr.on td { color: var(--accent); }
+.score .neg { color: #fda4af; } .score .pos { color: #86efac; }
+.formula { font: 600 12.5px var(--mono); color: #9fb3c8; margin: 6px 0 0; }
+.ssfoot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; font: 500 13px var(--mono); color: var(--muted); }
+/* ---------- fan pins ---------- */
+.fan svg { width: 100%; height: auto; display: block; }
+@media (max-width: 1000px) { .side { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); } }
+@media (max-width: 900px) { .ssgrid { grid-template-columns: minmax(0, 1fr); } .notif { left: 8px; bottom: -20px; } }
+@media (max-width: 640px) { .browser iframe { height: 640px; } .acc summary { grid-template-columns: minmax(0, 1fr) 18px; } .acc summary .fn { display: none; }
+  .browser .bar a { display: none; } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Page">
+  <div class="wrap">
+    <a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="40" rx="10" fill="#06101f" stroke="#22d3ee" stroke-width="4"/><circle cx="24" cy="34" r="5" fill="#22d3ee"/><circle cx="40" cy="34" r="5" fill="#22d3ee"/><path d="M32 4v10" stroke="#22d3ee" stroke-width="4"/></svg><span>AKSHAJ TECH</span></a>
+    <div class="navlinks">
+      <a href="#features">Features</a><a href="#try">Try it</a><a href="#search">Smart search</a><a href="#how">How it works</a>
+      <a href="#parts">Parts</a><a href="#log">Build log</a><a href="#start">Get started</a>
+    </div>
+    <a class="btn small gh" href="https://github.com/akshajtripathi24-ui/pi-stock-tracker" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <div class="kicker"><span class="dot"></span>Open source · Done · Raspberry Pi 4</div>
+      <h1>Pi <span class="grad">Stock Tracker</span></h1>
+      <p class="lead">A website that runs on a Raspberry Pi and tracks every US-listed stock, about 7,000 of them: live prices, charts, a screener, a search that understands spelling mistakes, and price alerts on your phone. You only need the Pi. No sensors, no extra boards.</p>
+      <div class="badges"><span class="badge">Raspberry Pi 4</span><span class="badge">Python</span><span class="badge">JavaScript</span><span class="badge">Chart.js</span><span class="badge">Finnhub live prices</span><span class="badge">ntfy alerts</span><span class="badge">Tailscale</span></div>
+      <div class="btns">
+        <a class="btn primary" href="#try">▶ Try the real website</a>
+        <a class="btn" href="https://github.com/akshajtripathi24-ui/pi-stock-tracker" target="_blank" rel="noopener">View on GitHub ↗</a>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div class="frame"><img src="images/market.png" data-zoom alt="The Market page: S&amp;P 500, Nasdaq 100, Dow and Russell 2000 cards, and the top gainers and losers" width="1917" height="901"></div>
+      <div class="notif" id="heroNotif" aria-hidden="true"><small>ntfy · now</small><b id="hnT">TSLA price alert</b><span id="hnM">TSLA rose above $430.00 (now $430.52)</span></div>
+    </div>
+  </header>
+
+  <div class="stats reveal">
+    <div class="stat"><b>~7,000</b><span>US stocks, updated every minute</span></div>
+    <div class="stat"><b>45</b><span>live prices at once, free</span></div>
+    <div class="stat"><b>10 s</b><span>between price-alert checks</span></div>
+    <div class="stat"><b>44 / 44</b><span>test searches found, typos and all</span></div>
+  </div>
+
+  <section id="features" class="reveal">
+    <div class="head"><p class="label">Features</p><h2>A stock website of my own</h2>
+      <p>Everything a stock app does, on a computer the size of a deck of cards. Open it on any phone, tablet or computer at home, or anywhere with Tailscale.</p></div>
+    <div class="cards">
+      <div class="card"><span class="ico">📊</span><h3>Market page</h3><p>The S&amp;P 500, Nasdaq 100, Dow and Russell 2000. The top 10 gainers and losers over 1D, 1W, 1M, 6M, YTD or 1Y, filtered by company size. The most active stocks and today's sectors.</p></div>
+      <div class="card"><span class="ico">🧮</span><h3>Screener</h3><p>All US stocks in one table. Filter by name, sector or size, and sort by any column: price, any time period, market cap or volume.</p></div>
+      <div class="card"><span class="ico">🔎</span><h3>Smart search</h3><p>By company, ticker or CEO. Spelling mistakes are fine ("Did you mean…"), brands find their owner (Google → Alphabet), and it learns from what you pick.</p></div>
+      <div class="card"><span class="ico">📈</span><h3>Stock pages</h3><p>An interactive chart from 1 day to the stock's whole history, performance over every period, key stats and a company profile: CEO, headquarters, website.</p></div>
+      <div class="card"><span class="ico">⚡</span><h3>Live prices</h3><p>With a free Finnhub key, the stocks you're looking at update with every trade and flash green or red. Without one, prices update every minute.</p></div>
+      <div class="card"><span class="ico">🔔</span><h3>Price alerts</h3><p>A notification on your phone when a stock rises above or falls below a price, or moves more than a set % in a day. Free ntfy app, no account.</p></div>
+      <div class="card"><span class="ico">👨‍👩‍👧</span><h3>Every device at once</h3><p>Family phones get live prices too, with nothing to install. Add it to the home screen and it looks like an app.</p></div>
+      <div class="card"><span class="ico">★</span><h3>Favorites and dark mode</h3><p>Star any stock to keep it on your Favorites page. Light and dark mode, and a layout that works on phones.</p></div>
+      <div class="card"><span class="ico">🔁</span><h3>Runs by itself</h3><p>Starts when the Pi boots, restarts if it crashes, and updates with one command: <code>git pull</code>.</p></div>
+    </div>
+  </section>
+
+  <section id="try" class="reveal">
+    <div class="head"><p class="label">Try it</p><h2>Use the real website, right here</h2>
+      <p>This is the tracker's real website, its <code>index.html</code>, running in your browser. Instead of a Raspberry Pi, a pretend Pi answers it with <b>made-up prices</b> that move every second. The search, the screener, the % changes and the alerts use copies of the Pi's own code.</p></div>
+    <div class="demo">
+      <div class="browser">
+        <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr">http://raspberrypi:8000 <b>· pretend Pi</b></span><a href="app/" target="_blank" rel="noopener">Full screen ↗</a></div>
+        <div class="screen"><iframe id="app" src="app/" title="The Pi Stock Tracker website with pretend prices" loading="lazy"></iframe><div class="toasts" id="toasts" aria-hidden="true"></div></div>
+      </div>
+      <aside class="side" aria-label="Demo controls">
+        <div class="phone" id="phone">
+          <div class="ph-top"><span id="phTime">11:00</span><span>ntfy</span></div>
+          <p class="ph-topic">Subscribed to <code id="phTopic">your Pi's topic</code></p>
+          <ul id="phList" aria-live="polite"><li class="empty">Alerts you add will pop up here, like on a real phone.</li></ul>
+        </div>
+        <div>
+        <div>
+          <p class="lbl">Pretend market</p>
+          <div class="seg" role="group" aria-label="Pretend market">
+            <button type="button" data-mood="calm" aria-pressed="true">😴 Calm</button><button type="button" data-mood="rally" aria-pressed="false">📈 Rally</button><button type="button" data-mood="selloff" aria-pressed="false">📉 Sell-off</button>
+          </div>
+        </div>
+        <div>
+          <p class="lbl">Type into its search</p>
+          <div class="chips">
+            <button type="button" data-type="teslla">teslla</button><button type="button" data-type="elon mosk">elon mosk</button><button type="button" data-type="goggle">goggle</button>
+            <button type="button" data-type="the coca-cola company">the coca-cola company</button><button type="button" data-type="TLSA">TLSA</button>
+          </div>
+        </div>
+        <div>
+          <p class="lbl">Go to</p>
+          <div class="chips">
+            <button type="button" data-go="#market">Market</button><button type="button" data-go="#screener">Screener</button><button type="button" data-go="#stock/NVDA">NVDA</button>
+            <button type="button" data-go="#stock/AAPL">AAPL</button><button type="button" data-go="#alerts">Alerts</button>
+          </div>
+        </div>
+        </div>
+        <div>
+        <div>
+          <p class="lbl">Get an alert in 10 seconds</p>
+          <ol class="mini"><li>Open any stock.</li><li>Under 🔔 Price alerts, pick <b>moves more than % in a day</b> and type <b>0.01</b>.</li><li>Press <b>Add alert</b>, then watch the phone.</li></ol>
+          <p class="note" style="margin-top:8px">Or set "rises above" a bit over the price and press 📈 Rally.</p>
+        </div>
+        <div><button class="btn small" type="button" id="resetDemo">↺ Reset the demo</button></div>
+        </div>
+      </aside>
+    </div>
+    <p class="note"><b>Pretend prices.</b> The 167 companies, tickers and CEOs are real (CEOs as of 2026); every price, chart and % is made up, and nothing is downloaded. Your alerts and what the search learned are kept in this browser only.</p>
+  </section>
+
+  <section id="search" class="reveal">
+    <div class="head"><p class="label">Smart search</p><h2>How it finds what you meant</h2>
+      <p>The same search, with its working shown. Type a company, a ticker or a CEO, and make a mistake on purpose. Click a result to see why it's there.</p></div>
+    <div class="panel ss">
+      <label class="sr" for="ssQ">Search</label>
+      <input class="q" id="ssQ" type="search" autocomplete="off" spellcheck="false" placeholder="Try: teslla, elon mosk, nvidai, jamie dimon…" value="teslla">
+      <div class="chips" id="ssChips">
+        <button type="button">teslla</button><button type="button">TLSA</button><button type="button">elon mosk</button><button type="button">goggle</button><button type="button">nvidai</button>
+        <button type="button">mircosoft</button><button type="button">jamie dimon</button><button type="button">zuckerburg</button><button type="button">catterpillar</button><button type="button">appl</button>
+        <button type="button">the coca-cola company</button><button type="button">tim cook</button>
+      </div>
+      <div class="ssgrid">
+        <div><p class="lbl">What the Pi sends back</p><ol class="sslist" id="ssList"></ol></div>
+        <div><p class="lbl">Why this one?</p><div class="why" id="ssWhy" aria-live="polite"></div></div>
+      </div>
+      <div class="ssfoot"><span id="ssMem">It hasn't learned anything yet. Press ✓ next to a result to pick it.</span><button class="btn small" type="button" id="ssForget">Forget what it learned</button></div>
+    </div>
+    <div class="cards" style="margin-top:20px">
+      <div class="card"><span class="ico">🧹</span><h3>1. Clean up both sides</h3><p>Nasdaq writes "Coca-Cola Company (The) Common Stock". Both sides are lowercased, punctuation is ignored, "&amp;" means "and", and words like Inc, Corp and The are dropped. So <code>the coca-cola company</code> and <code>Coca Cola</code> both become <code>coca cola</code>.</p></div>
+      <div class="card"><span class="ico">🧩</span><h3>2. Find close spellings, fast</h3><p>About 30,000 words to check is slow on a Pi, so it only checks likely ones: words that share <b>3-letter pieces</b> (<code>^te tes esl sla la$</code>), and, for short words, words that match with <b>one letter left out</b>, the trick from the SymSpell spell checker.</p></div>
+      <div class="card"><span class="ico">🎲</span><h3>3. Rank with a little AI</h3><p>A <b>noisy channel</b> model, like early spell checkers: how likely that typo is, times how likely you wanted that stock. A key next to the right one costs 0.5, two letters swapped 0.6, a doubled letter 0.5. Bigger companies, and ones you picked before, come first.</p></div>
+    </div>
+  </section>
+
+  <section id="how" class="reveal">
+    <div class="head"><p class="label">How it works</p><h2>One Pi, a few free data sources</h2>
+      <p><code>server.py</code> runs five jobs at the same time on the Pi. The website, one <code>index.html</code> file, asks it for JSON and draws everything in your browser.</p></div>
+    <div class="panel"><figure><img src="images/how-it-works.svg" data-zoom alt="Nasdaq, Yahoo Finance and Finnhub feed five jobs on the Pi; the Pi serves browsers and sends alerts through ntfy.sh to your phone" loading="lazy" width="1200" height="660"><figcaption>Click the diagram to see it bigger.</figcaption></figure></div>
+
+    <h3 class="sub3">Under the hood</h3>
+    <div class="tabs" role="tablist" aria-label="Details">
+      <button role="tab" id="t-chg" aria-controls="p-chg" aria-selected="true">The % changes</button>
+      <button role="tab" id="t-api" aria-controls="p-api" aria-selected="false" tabindex="-1">The API</button>
+      <button role="tab" id="t-set" aria-controls="p-set" aria-selected="false" tabindex="-1">Settings</button>
+      <button role="tab" id="t-files" aria-controls="p-files" aria-selected="false" tabindex="-1">Files</button>
+    </div>
+    <div class="panel">
+      <div role="tabpanel" id="p-chg" aria-labelledby="t-chg">
+        <div class="tbl"><table>
+          <thead><tr><th>Period</th><th>Compared with</th></tr></thead>
+          <tbody>
+            <tr><td class="pin">1D</td><td>Yesterday's close, from Nasdaq. With live prices: <code>live price ÷ (Nasdaq price − Nasdaq change) − 1</code></td></tr>
+            <tr><td class="pin">1W · 1M · 6M</td><td>The close 5, 21 and 126 trading days ago, from the saved history</td></tr>
+            <tr><td class="pin">YTD</td><td>The last close of the previous year</td></tr>
+            <tr><td class="pin">1Y</td><td>The first close in the 1-year history</td></tr>
+          </tbody></table></div>
+        <p class="note">The first time, the history takes 2–3 hours to download (one stock every 0.6 s, biggest first). Until then, those columns show "–".</p>
+      </div>
+      <div role="tabpanel" id="p-api" aria-labelledby="t-api" hidden>
+        <div class="tbl"><table>
+          <thead><tr><th>Endpoint</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td class="pin">/api/status</td><td>Number of stocks, last update, history progress, live status</td></tr>
+            <tr><td class="pin">/api/screener</td><td>Filtered, sorted stocks: <code>q sector mincap maxcap sort order offset limit symbols</code>, up to 200 a page</td></tr>
+            <tr><td class="pin">/api/sectors</td><td>Today's change per sector, weighted by market cap</td></tr>
+            <tr><td class="pin">/api/market</td><td>The four index cards</td></tr>
+            <tr><td class="pin">/api/search?q=</td><td>Up to 15 matches, with <code>"fuzzy": true</code> for close spellings and <code>"learned": true</code> for ones you picked</td></tr>
+            <tr><td class="pin">/api/quote?symbol=</td><td>One stock: price, changes, stats and profile</td></tr>
+            <tr><td class="pin">/api/chart?symbol=&amp;range=</td><td><code>1d 5d 1m 6m ytd 1y 5y max</code></td></tr>
+            <tr><td class="pin">/api/live?symbols=</td><td>Latest prices for the stocks on screen. Also tells the Pi what to stream.</td></tr>
+            <tr><td class="pin">/api/alerts</td><td>GET: alerts, recent notifications, the ntfy topic. POST: add, delete or test.</td></tr>
+            <tr><td class="pin">/api/search/learn</td><td>POST: "you picked this stock after typing this"</td></tr>
+          </tbody></table></div>
+        <p class="note">POST only accepts <code>Content-Type: application/json</code>, which browsers won't send to the Pi from another website without asking first. So no other site can change your alerts.</p>
+      </div>
+      <div role="tabpanel" id="p-set" aria-labelledby="t-set" hidden>
+        <div class="tbl"><table>
+          <thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td class="pin">PORT</td><td>8000</td><td>The website's port</td></tr>
+            <tr><td class="pin">SCREENER_REFRESH</td><td>60</td><td>Seconds between full price downloads</td></tr>
+            <tr><td class="pin">LIVE_MAX</td><td>45</td><td>Most stocks streamed live (Finnhub's free limit is 50)</td></tr>
+            <tr><td class="pin">LIVE_IDLE</td><td>30</td><td>Seconds before a stock nobody's watching stops streaming</td></tr>
+            <tr><td class="pin">CRAWL_DELAY</td><td>0.6</td><td>Seconds between history downloads</td></tr>
+            <tr><td class="pin">HISTORY_MAX_AGE</td><td>20 × 3600</td><td>Download a stock's history again after this many seconds</td></tr>
+            <tr><td class="pin">ALERT_CHECK</td><td>10</td><td>Seconds between alert checks</td></tr>
+          </tbody></table></div>
+        <p class="note">Near the top of server.py. After changing one: <code>sudo systemctl restart stocktracker</code></p>
+      </div>
+      <div role="tabpanel" id="p-files" aria-labelledby="t-files" hidden>
+        <div class="tbl"><table>
+          <thead><tr><th>File</th><th>What's in it</th><th>On GitHub?</th></tr></thead>
+          <tbody>
+            <tr><td class="pin">finnhub_key.txt</td><td>Your Finnhub API key</td><td>❌ Never: it's private</td></tr>
+            <tr><td class="pin">alerts.json</td><td>Alerts, the notification log, the ntfy topic</td><td>❌ Never: it's private</td></tr>
+            <tr><td class="pin">search_memory.json</td><td>What you picked after typing something (up to 1,000 searches)</td><td>❌ Never: it's private</td></tr>
+            <tr><td class="pin">history.json</td><td>Prices to compare against, for each stock</td><td>❌ Made on the Pi</td></tr>
+            <tr><td class="pin">profiles.json</td><td>Company profiles</td><td>❌ Made on the Pi</td></tr>
+          </tbody></table></div>
+        <p class="note">They're all in <code>.gitignore</code>, so <code>git pull</code> never touches them and they never get uploaded.</p>
+      </div>
+    </div>
+
+    <h3 class="sub3">The clever bits</h3>
+    <div class="acc">
+      <details><summary><span>Live prices for 45 stocks, shared by every device</span><span class="fn">server.py · live_forever</span><span class="chev">▶</span></summary><div class="body">
+        <p>Finnhub's free plan streams up to 50 stocks at once. Every second, each browser tells the Pi which stocks are on its screen, most important first: the stock you're viewing, then the rest of the screen, then your favorites. The Pi streams the index funds first, then what people are looking at, then alert stocks, up to 45. A stock nobody has looked at for 30 seconds is dropped to make room.</p>
+        <p>The index cards move live too: between Yahoo updates, each index moves by the same % as the fund that tracks it (SPY, QQQ, DIA, IWM).</p></div></details>
+      <details><summary><span>Alerts that don't spam you</span><span class="fn">server.py · check_rule</span><span class="chev">▶</span></summary><div class="body">
+        <p>A price alert fires once when the price crosses your level, then waits. It only re-arms once the price is clearly back on the other side, 0.5% away, so a price wiggling around $430 doesn't send 20 notifications. A "moves more than %" alert fires at most once a day.</p>
+<pre class="snip"><code>crossed = price &gt;= value if above else price &lt;= value
+if crossed and rule.get("armed", True):
+    rule["armed"] = False                  # fire once per crossing
+    return f"{sym} rose above ${value:,.2f} (now ${price:,.2f})"
+if not crossed and not rule.get("armed", True):
+    if price &lt; value * 0.995:              # clearly back below: re-arm
+        rule["armed"] = True</code></pre></div></details>
+      <details><summary><span>Typing fast doesn't show old results</span><span class="fn">index.html · search</span><span class="chev">▶</span></summary><div class="body">
+        <p>The website searches every time you pause typing. If an older search answered after a newer one, it used to replace the newer results. Now, when an answer comes back, it's thrown away unless it matches what's in the box right now.</p></div></details>
+      <details><summary><span>The ntfy topic is a secret</span><span class="fn">server.py · load_alerts</span><span class="chev">▶</span></summary><div class="body">
+        <p>Anyone who knows an ntfy topic can read its notifications. So the Pi makes up a random one the first time it starts, like <code>pi-stocks-</code> plus 16 random letters and numbers, and keeps it in <code>alerts.json</code>, which never goes to GitHub.</p></div></details>
+    </div>
+  </section>
+
+  <section id="parts" class="reveal">
+    <div class="head"><p class="label">Parts</p><h2>What you need</h2>
+      <p>Just a Raspberry Pi. No sensors, wires or breadboards. Tick things off as you find them: this page remembers your list.</p></div>
+    <div class="panel">
+      <div class="parts-top"><b id="st-parts-count">0 of 8 parts ready</b><div class="meter"><i id="st-parts-bar"></i></div></div>
+      <ul class="parts" data-checklist="st-parts">
+        <li><label><input type="checkbox"><span><span class="nm">Raspberry Pi</span><span class="ds">This project used a Pi 4 with 4GB. It needs Python 3.9 or newer.</span></span><span class="pin">the brain</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Its power supply</span><span class="ds">The one made for your Pi. It runs all day and night.</span></span><span class="pin">needed</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">microSD card, 16GB or bigger</span><span class="ds">Raspberry Pi OS, the code and the saved price history</span></span><span class="pin">needed</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">A computer on your Wi-Fi</span><span class="ds">Windows or Mac, to set the Pi up over SSH</span></span><span class="pin">needed</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Your Wi-Fi name and password</span><span class="ds">So the Pi can download prices</span></span><span class="pin">needed</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">A phone</span><span class="ds">For price alerts, with the free ntfy app</span></span><span class="pin">optional</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">A small case fan (2 wires)</span><span class="ds">Keeps the Pi cool when it runs around the clock</span></span><span class="pin">optional</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Keyboard, mouse, screen + HDMI</span><span class="ds">First start only, and only if you skip Wi-Fi and SSH in Raspberry Pi Imager</span></span><span class="pin">optional</span></label></li>
+      </ul>
+    </div>
+    <div class="two" style="margin-top:20px">
+      <div class="card fan">
+        <span class="ico">🌀</span><h3>The only wiring: a case fan</h3>
+        <p>Turn the Pi off first. Hold it with the pins along the top and the USB ports on the right, and count from the left end of the top row.</p>
+        <svg viewBox="0 0 520 190" role="img" aria-label="The fan's red wire goes on the 2nd pin of the top row (5V, pin 4) and black on the 3rd (ground, pin 6)">
+          <rect x="10" y="40" width="500" height="96" rx="10" fill="#0b3b2a" stroke="#1d6b4a"/>
+          <text x="505" y="160" fill="#8aa3bd" font-size="12" text-anchor="end" font-family="JetBrains Mono, monospace">USB ports are this way →</text>
+          <g font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+            <rect x="34" y="54" width="440" height="68" rx="6" fill="#06140e"/>
+            <g fill="#b7c3cf"><circle cx="60" cy="72" r="9"/><circle cx="60" cy="104" r="9"/><circle cx="114" cy="104" r="9"/><circle cx="168" cy="104" r="9"/>
+              <circle cx="222" cy="72" r="9"/><circle cx="222" cy="104" r="9"/><circle cx="276" cy="72" r="9"/><circle cx="276" cy="104" r="9"/><circle cx="330" cy="72" r="9"/><circle cx="330" cy="104" r="9"/>
+              <circle cx="384" cy="72" r="9"/><circle cx="384" cy="104" r="9"/><circle cx="438" cy="72" r="9"/><circle cx="438" cy="104" r="9"/></g>
+            <circle cx="114" cy="72" r="10" fill="#fb7185" stroke="#fff" stroke-width="2"/><circle cx="168" cy="72" r="10" fill="#1f2937" stroke="#fff" stroke-width="2"/>
+            <text x="60" y="152" fill="#8aa3bd">5V</text><text x="114" y="152" fill="#fb7185" font-weight="700">5V</text><text x="168" y="152" fill="#dbe8f5" font-weight="700">GND</text>
+            <text x="114" y="168" fill="#fb7185">pin 4</text><text x="168" y="168" fill="#dbe8f5">pin 6</text>
+            <text x="60" y="184" fill="#5d7690">1st</text><text x="114" y="184" fill="#8aa3bd">2nd</text><text x="168" y="184" fill="#8aa3bd">3rd</text>
+          </g>
+          <path d="M114 62C114 20 160 20 200 14" stroke="#fb7185" stroke-width="4" fill="none"/><path d="M168 62C170 30 210 28 240 24" stroke="#94a3b8" stroke-width="4" fill="none"/>
+          <text x="250" y="20" fill="#dbe8f5" font-size="13" font-family="Inter, sans-serif">red → 2nd pin · black → 3rd pin</text>
+        </svg>
+        <p>With a fan, a Pi 4 stays around 35–50°C instead of 50–60°C. Check with <code>vcgencmd measure_temp</code>.</p>
+      </div>
+      <div class="card">
+        <span class="ico">📱</span><h3>Free apps you might want</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>App</th><th>What for</th></tr></thead>
+          <tbody>
+            <tr><td><b>ntfy</b></td><td>Price-alert notifications. <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a> · <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a></td></tr>
+            <tr><td><b>Tailscale</b></td><td>Using the tracker away from home, privately. <a href="https://tailscale.com/download" target="_blank" rel="noopener">Download</a></td></tr>
+            <tr><td><b>Finnhub</b></td><td>A free key for live prices. <a href="https://finnhub.io" target="_blank" rel="noopener">finnhub.io</a></td></tr>
+          </tbody></table></div>
+        <p style="margin-top:12px">You don't need an app for the website itself. Any browser works.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="log" class="reveal">
+    <div class="head"><p class="label">Build log</p><h2>What went wrong, and how I fixed it</h2>
+      <p>Every problem from the first download to this page. Click one to open it.</p></div>
+    <div class="log">
+      <details><summary><span class="n">01</span><span class="t">7,000 stocks without paying for data</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Most stock data services charge money, or let you ask about one stock at a time.</p><p class="fx">Nasdaq's public stock screener gives every US stock's price, change, size, sector and volume in one download, every 60 seconds. If it fails on the very first start, the Pi falls back to Nasdaq's symbol lists, so you still get names.</p></div></details>
+      <details><summary><span class="n">02</span><span class="t"><code>GLIBC_2.33 not found</code> on the Pi</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The <code>yfinance</code> package needed a newer system library than the Pi's Raspberry Pi OS (Bullseye) has, so it wouldn't run.</p><p class="fx">The tracker stopped using yfinance and asks Yahoo for charts directly, with only <code>requests</code>. Now it needs just two Python packages.</p></div></details>
+      <details><summary><span class="n">03</span><span class="t">Yahoo said "slow down"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Downloading a year of prices for 7,000 stocks quickly gets you blocked.</p><p class="fx">One stock every 0.6 seconds, biggest companies first, and a 2-minute pause when Yahoo says "too many requests". Everything is saved to <code>history.json</code>, so a restart picks up where it left off. Each stock is refreshed about once a day.</p></div></details>
+      <details><summary><span class="n">04</span><span class="t">Live prices for only 50 stocks</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Finnhub's free plan streams 50 stocks at once, out of 7,000.</p><p class="fx">The Pi streams up to 45: the ones people are looking at right now, on any device. A stock nobody has looked at for 30 seconds is dropped. Everything else still updates every minute.</p></div></details>
+      <details><summary><span class="n">05</span><span class="t">"Subscribing to too many symbols"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Two copies of the tracker were running with the same Finnhub key, so together they asked for too many stocks.</p><p class="fx">It runs as one background service. The fix if it happens: <code>sudo systemctl stop stocktracker; pkill -f server.py; sudo systemctl start stocktracker</code>.</p></div></details>
+      <details><summary><span class="n">06</span><span class="t">Gainers and losers drifted out of order</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Live prices change the % every second, but the lists were only ranked once a minute, so stocks drifted out of order and some ended up on the wrong list.</p><p class="fx">The browser re-sorts the rows on every update, and fetches the rankings again every few seconds when they've changed.</p></div></details>
+      <details><summary><span class="n">07</span><span class="t">An alert could buzz 20 times in a minute</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A price wiggling around your alert level would cross it again and again.</p><p class="fx">Each alert fires once per crossing and only re-arms when the price is 0.5% back on the other side. "Moves more than %" alerts fire at most once a day.</p></div></details>
+      <details><summary><span class="n">08</span><span class="t">Another website could have changed my alerts</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Any web page you visit can try to send requests to the Pi on your Wi-Fi.</p><p class="fx">The Pi only accepts changes sent as JSON, and browsers won't send JSON to another site without asking it first. The ntfy topic is random, so nobody can guess it.</p></div></details>
+      <details><summary><span class="n">09</span><span class="t">Searching a full name found nothing</span><span class="chev">▶</span></summary><div class="body"><p class="pb">"Tesla Inc" or "The Coca-Cola Company" showed "No matches", because Nasdaq writes "Tesla, Inc. Common Stock" and "Coca-Cola Company (The) Common Stock". A missing comma was enough.</p><p class="fx">Both sides are cleaned the same way first. Tested on 41 typical searches: the old search found 27, the new one all 41.</p></div></details>
+      <details><summary><span class="n">10</span><span class="t">Results sometimes jumped back to an old search</span><span class="chev">▶</span></summary><div class="body"><p class="pb">If an older search answered after a newer one, it replaced the newer results. That's why it only happened sometimes.</p><p class="fx">Answers that don't match what's in the box right now are thrown away.</p></div></details>
+      <details><summary><span class="n">11</span><span class="t"><code>TLSA</code> couldn't find Tesla</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The fast search looks for words sharing 3-letter pieces. <code>TLSA</code> and <code>TSLA</code> are 4 letters with two swapped: they share none, so Tesla was never even checked.</p><p class="fx">Short words are also found by leaving out one letter at a time (SymSpell's trick): <code>tlsa</code> and <code>tsla</code> both become <code>tla</code>. All 44 test searches now find the right stock, each in under 20 ms.</p></div></details>
+      <details><summary><span class="n">12</span><span class="t">Putting the real website on this page</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The website needs a Pi to talk to, and a web page can't download every US price.</p><p class="fx">A pretend Pi in JavaScript answers the real <code>index.html</code>. Its search and alert rules are copies of the Python code, and they were checked against it: the same results for 246 out of 246 searches, and the same answers to 17 out of 17 screener, sector and alert tests.</p></div></details>
+    </div>
+  </section>
+
+  <section id="start" class="reveal">
+    <div class="head"><p class="label">Get started</p><h2>Up and running in five steps</h2>
+      <p>The repo has a 27-step checklist from an empty SD card to phone alerts. This is the short version. Run these on the Pi over SSH.</p></div>
+    <div class="steps">
+      <div class="step"><h3>Set up the Pi</h3><p>Put Raspberry Pi OS on the SD card with Raspberry Pi Imager (turn on SSH and Wi-Fi there), start the Pi, then connect from your computer. <code>hostname -I</code> on the Pi shows its address.</p>
+        <div class="code"><pre>ssh pi@&lt;your-pi-ip&gt;</pre></div></div>
+      <div class="step"><h3>Download the tracker</h3><p>Git comes first, then the project goes into a folder called <code>stocktracker</code>.</p>
+        <div class="code"><pre>sudo apt install -y git</pre></div>
+        <div class="code"><pre>git clone https://github.com/akshajtripathi24-ui/pi-stock-tracker.git ~/stocktracker</pre></div></div>
+      <div class="step"><h3>Install its two Python packages</h3><p>In their own "virtual environment", so they don't mix with the system's.</p>
+        <div class="code"><pre>cd ~/stocktracker && python3 -m venv venv && venv/bin/pip install requests websocket-client</pre></div></div>
+      <div class="step"><h3>Make it run by itself</h3><p>Then open <code>http://&lt;your-pi-ip&gt;:8000</code> on any device on the same Wi-Fi. The prices appear in seconds; the 1W–1Y history fills in over 2–3 hours.</p>
+        <div class="code"><pre>bash setup-autostart.sh</pre></div></div>
+      <div class="step"><h3>Optional: live prices and alerts</h3><p>Paste a free Finnhub key into this file and restart. For alerts, install ntfy and subscribe to the topic on the Alerts page.</p>
+        <div class="code"><pre>cd ~/stocktracker && nano finnhub_key.txt</pre></div>
+        <div class="code"><pre>sudo systemctl restart stocktracker</pre></div></div>
+    </div>
+    <h3 class="sub3">Everyday commands</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>To do this</th><th>Run on the Pi</th></tr></thead>
+      <tbody>
+        <tr><td>Check it's running</td><td><code>systemctl is-active stocktracker</code></td></tr>
+        <tr><td>Watch the live log</td><td><code>journalctl -u stocktracker -f</code> (Ctrl + C to stop)</td></tr>
+        <tr><td>Update to the latest version</td><td><code>cd ~/stocktracker &amp;&amp; git pull &amp;&amp; sudo systemctl restart stocktracker</code></td></tr>
+        <tr><td>Check the temperature</td><td><code>vcgencmd measure_temp</code></td></tr>
+        <tr><td>Find the Pi's address</td><td><code>hostname -I</code> at home, <code>tailscale ip -4</code> with Tailscale</td></tr>
+      </tbody></table></div>
+    <h3 class="sub3">If something's wrong</h3>
+    <div class="acc">
+      <details><summary><span>The page doesn't load at all</span><span class="chev">▶</span></summary><div class="body"><p>Check the tracker says <code>active</code>, your device is on the <b>same Wi-Fi</b>, and the address is <code>http://&lt;pi-ip&gt;:8000</code>: http, not https, with <code>:8000</code>.</p></div></details>
+      <details><summary><span>1W, 1M, 6M, YTD or 1Y show "–"</span><span class="chev">▶</span></summary><div class="body"><p>The Pi is still downloading history, which takes 2–3 hours the first time. Watch the grey status line at the top.</p></div></details>
+      <details><summary><span>The badge says "● Live off" or "● Connecting…"</span><span class="chev">▶</span></summary><div class="body"><p>Live off: <code>finnhub_key.txt</code> is missing or empty. Connecting: hover over it to see why. "Finnhub rejected the API key" means use the <b>API key</b>, not the Secret. "Live (market quiet)" is normal outside 9:30am–4pm Eastern.</p></div></details>
+      <details><summary><span>An alert never fires</span><span class="chev">▶</span></summary><div class="body"><p>Price alerts fire when the price <b>crosses</b> your level, during market hours. Look for "(waiting for it to cross again)". To test, add "moves more than 0.1% in a day".</p></div></details>
+      <details><summary><span>It worked away from home, then stopped after months</span><span class="chev">▶</span></summary><div class="body"><p>Tailscale signed the Pi out. Run <code>sudo tailscale up</code> and turn off key expiry for the Pi in Tailscale's admin page.</p></div></details>
+    </div>
+    <div class="callouts">
+      <div class="callout"><b>🔒 Keep private:</b> your Finnhub key, your ntfy topic and your passwords. Never put the Pi on the public internet. To share with family, give them the address at home, or share just the Pi through Tailscale.</div>
+      <div class="callout info"><b>ℹ️ Personal use only.</b> The free data sources are meant for personal use: run your own copy for yourself and your household. And it's <b>not investment advice</b>: it shows past performance only.</div>
+      <div class="callout good"><b>📖 Every guide</b> (Pi setup, install, live prices, alerts, Tailscale, family devices, fan, troubleshooting, how it works) is in the <a href="https://github.com/akshajtripathi24-ui/pi-stock-tracker/tree/main/docs" target="_blank" rel="noopener">docs folder</a>.</div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="cta">
+      <h2>Run your own</h2>
+      <p>The server, the website, the smart search and all eleven guides are on GitHub. MIT licensed.</p>
+      <div class="btns"><a class="btn primary" href="https://github.com/akshajtripathi24-ui/pi-stock-tracker" target="_blank" rel="noopener">akshajtripathi24-ui/pi-stock-tracker ↗</a><a class="btn" href="../">See all my projects</a></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="head"><p class="label">More projects</p><h2>Every project page</h2></div>
+    <div class="more" data-more><a href="../"><span>🤖</span>All my projects</a></div>
+  </section>
+</main>
+
+<footer><div><b>AKSHAJ TECH</b></div><div>Pi Stock Tracker · MIT License · <span id="year">2026</span></div></footer>
+<script src="../assets/project.js"></script>
+<script src="companies.js"></script>
+<script src="smartsearch.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
