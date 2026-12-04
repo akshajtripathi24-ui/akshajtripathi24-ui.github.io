@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pi AutoFix · Akshaj Tech</title>
+<meta name="description" content="An AI coding helper that tests its own code and keeps fixing it until every test passes. A free AI on a laptop writes the code and tests; a Raspberry Pi runs them in a locked-down sandbox. Watch it work, plant bugs yourself, and try to break the sandbox.">
+<meta property="og:title" content="Pi AutoFix · Akshaj Tech">
+<meta property="og:description" content="A free AI writes code and tests, a Raspberry Pi runs them in a sandbox, and errors go back to the AI until everything passes. Watch real runs on the page.">
+<meta property="og:image" content="https://akshajtripathi24-ui.github.io/pi-autofix/images/attempts.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E🛠️%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/project.css">
+<style>
+/* ---------- hero ---------- */
+.hstat { position: absolute; left: -18px; bottom: -26px; width: min(340px, 80%); padding: 12px 14px 12px 52px; border-radius: 16px;
+  background: rgba(15, 27, 46, .96); border: 1px solid #2a4260; box-shadow: 0 18px 40px rgba(0, 0, 0, .55); transition: opacity .35s, transform .35s; }
+.hstat.out { opacity: 0; transform: translateY(8px); }
+.hstat i { position: absolute; left: 12px; top: 12px; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-style: normal; font-size: 15px; background: #13324a; }
+.hstat small { display: block; font: 600 11px var(--mono); color: var(--muted); }
+.hstat b { display: block; font-size: 14px; margin: 2px 0 1px; }
+.hstat span { font-size: 13px; color: #c2d3e4; }
+.hstat.bad b { color: #fda4af; } .hstat.good b { color: #86efac; } .hstat.dna b { color: #c7d2fe; }
+/* ---------- tables, accordions, small bits (same as the other project pages) ---------- */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: rgba(6, 16, 31, .85); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font: 700 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); background: #040b17; white-space: nowrap; }
+td.pin { font: 700 13px var(--mono); color: var(--accent); white-space: nowrap; }
+.acc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.acc details { border: 1px solid var(--line); border-radius: 12px; background: rgba(6, 16, 31, .9); }
+.acc details[open] { border-color: var(--line2); }
+.acc summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto 18px; gap: 12px; align-items: center; padding: 14px 16px; font-weight: 600; }
+.acc summary::-webkit-details-marker { display: none; }
+.acc summary .fn { font: 600 12px var(--mono); color: var(--accent); }
+.acc summary .chev { color: var(--muted); transition: transform .2s; }
+.acc details[open] .chev { transform: rotate(90deg); }
+.acc .body { padding: 0 16px 14px; color: #c2d3e4; font-size: 15px; }
+.acc .body p { margin: 0 0 10px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.two .card:hover { transform: none; }
+.sub3 { margin: 34px 0 12px; }
+pre.snip { margin: 10px 0; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); background: #01040a; overflow: auto; font: 13px/1.6 var(--mono); color: #cfe3f5; }
+.note { margin-top: 16px; font: 500 13px var(--mono); color: var(--muted); }
+.note b { color: var(--warn); }
+.lbl { font: 700 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.seg { display: inline-flex; padding: 3px; border-radius: 12px; border: 1px solid var(--line2); background: #040b17; flex-wrap: wrap; }
+.seg button { padding: 7px 12px; border-radius: 9px; border: 0; background: transparent; color: var(--muted); font: 700 12px var(--mono); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: rgba(34, 211, 238, .14); color: var(--accent); }
+.ok { color: var(--good); } .no { color: var(--bad); }
+/* ---------- the demo ---------- */
+.demo { display: grid; gap: 18px; }
+.browser { border-radius: 16px; overflow: hidden; border: 1px solid var(--line2); background: #0d0f13; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
+.browser .bar { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: #0b1626; border-bottom: 1px solid var(--line); }
+.browser .dots { display: flex; gap: 6px; } .browser .dots i { width: 10px; height: 10px; border-radius: 50%; background: #29425e; }
+.browser .dots i:first-child { background: #fb7185; } .browser .dots i:nth-child(2) { background: #fbbf24; } .browser .dots i:nth-child(3) { background: #4ade80; }
+.browser .addr { flex: 1; min-width: 0; padding: 5px 12px; border-radius: 8px; background: #040b17; border: 1px solid var(--line); font: 600 12px var(--mono); color: #9fb3c8;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.browser .addr b { color: var(--warn); font-weight: 600; }
+.browser .bar a { font: 600 12px var(--mono); white-space: nowrap; }
+.browser iframe { display: block; width: 100%; height: 780px; border: 0; background: #0d0f13; }
+.side2 { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
+.runs { display: grid; gap: 10px; }
+.run { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 12px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line2);
+  background: rgba(6, 16, 31, .9); color: var(--text); cursor: pointer; transition: border-color .2s, background .2s; }
+.run:hover:not(:disabled) { border-color: var(--accent); background: #071427; }
+.run:disabled { opacity: .45; cursor: default; }
+.run.on { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.run .ic { grid-row: span 3; font-size: 22px; line-height: 1.2; }
+.run b { font-size: 15px; } .run span { font-size: 13px; color: #c2d3e4; } .run small { font: 600 11px var(--mono); color: var(--muted); }
+.bts { display: grid; gap: 14px; }
+.stage { display: grid; grid-template-columns: 1fr 60px 1fr 60px 1fr; align-items: center; }
+.node { text-align: center; padding: 12px 6px; border-radius: 14px; border: 1px solid var(--line2); background: #040b17; transition: border-color .25s, box-shadow .25s, background .25s; }
+.node span { display: block; font-size: 24px; line-height: 1.1; }
+.node b { display: block; font-size: 14px; margin-top: 4px; }
+.node small { display: block; font: 600 10.5px var(--mono); color: var(--muted); }
+.node.on { border-color: var(--accent); background: #062033; box-shadow: 0 0 0 3px rgba(34, 211, 238, .14), 0 0 26px rgba(34, 211, 238, .18); }
+.node.ai.on { border-color: var(--accent2); background: #12163a; box-shadow: 0 0 0 3px rgba(129, 140, 248, .16), 0 0 26px rgba(129, 140, 248, .2); }
+.node.box.on { border-color: var(--warn); background: #241a05; box-shadow: 0 0 0 3px rgba(251, 191, 36, .14), 0 0 26px rgba(251, 191, 36, .16); }
+.wire { position: relative; height: 4px; margin: 0 6px; border-radius: 2px; background: #123049; overflow: hidden; }
+.wire i { position: absolute; top: 0; width: 18px; height: 4px; border-radius: 2px; background: var(--accent); opacity: 0; }
+.wire.right i { opacity: 1; animation: toR 1s linear infinite; } .wire.left i { opacity: 1; animation: toL 1s linear infinite; }
+@keyframes toR { from { left: -18px; } to { left: 100%; } } @keyframes toL { from { left: 100%; } to { left: -18px; } }
+.say { margin: 0; min-height: 52px; font-size: 15px; color: #dbe8f5; }
+.say code { font-size: .85em; }
+.bugs { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 4px; }
+.bugs i { height: 14px; border-radius: 3px; background: #0d2238; border: 1px solid var(--line); }
+.bugs i.c { background: rgba(74, 222, 128, .5); border-color: var(--good); } .bugs i.m { background: rgba(251, 113, 133, .55); border-color: var(--bad); }
+.bugs i.now { outline: 2px solid var(--text); outline-offset: 1px; }
+.bugnow { min-height: 20px; font: 600 12.5px var(--mono); color: #9fb3c8; overflow-wrap: anywhere; }
+.msgs { display: grid; gap: 8px; max-height: 460px; overflow: auto; padding-right: 2px; }
+.msgs .empty { color: var(--muted); font-size: 14px; }
+.msg { border: 1px solid var(--line); border-radius: 10px; background: #040b17; }
+.msg summary { cursor: pointer; padding: 9px 12px; font: 600 13px var(--mono); list-style: none; display: flex; gap: 8px; align-items: center; }
+.msg summary::-webkit-details-marker { display: none; }
+.msg summary .dir { padding: 2px 7px; border-radius: 6px; font-size: 11px; background: #12163a; color: #c7d2fe; white-space: nowrap; }
+.msg.back summary .dir { background: #062033; color: #a5f3fc; }
+.msg summary .what { color: #c2d3e4; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.msg pre { margin: 0; padding: 10px 12px 12px; border-top: 1px solid var(--line); max-height: 320px; overflow: auto; font: 12px/1.55 var(--mono); color: #cfe3f5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.new { animation: pop .45s; }
+@keyframes pop { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* ---------- test strength lab ---------- */
+.labtop { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.lab { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
+.lab .panel { padding: 16px; }
+.tlist { display: grid; gap: 6px; }
+.tlist label { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 4px 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #040b17; cursor: pointer; }
+.tlist label:hover { border-color: var(--line2); }
+.tlist input { margin: 3px 0 0; accent-color: var(--accent); width: 16px; height: 16px; }
+.tlist .tn { font: 700 13px var(--mono); color: var(--text); }
+.tlist .tn em { font-style: normal; font-weight: 600; font-size: 10.5px; margin-left: 6px; padding: 1px 6px; border-radius: 5px; background: #12163a; color: #c7d2fe; }
+.tlist .tn .k { margin-left: 6px; font-weight: 600; font-size: 11px; color: var(--good); }
+.tlist pre { grid-column: 2; margin: 0; font: 11.5px/1.5 var(--mono); color: #9fb3c8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tlist label:has(input:checked) { border-color: rgba(34, 211, 238, .45); background: #061a2a; }
+.tbtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.tbtns button, .xbtn { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line2); background: transparent; color: #c2d3e4; font: 600 12px var(--mono); cursor: pointer; }
+.tbtns button:hover, .xbtn:hover { border-color: var(--accent); color: var(--accent); }
+.score { display: grid; gap: 8px; margin-bottom: 30px; }
+.score .big { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.score .big b { font: 800 40px/1 var(--disp); }
+.score .big span { color: #c2d3e4; font-size: 15px; }
+.gauge { position: relative; height: 12px; border-radius: 6px; background: #0d2238; border: 1px solid var(--line); }
+.gauge i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; transition: width .35s, background .35s; }
+.gauge u { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--text); text-decoration: none; }
+.gauge u::after { content: "goal 70%"; position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font: 600 10px var(--mono); color: var(--muted); white-space: nowrap; }
+.blist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 470px; overflow: auto; }
+.blist li { display: grid; grid-template-columns: 20px 52px minmax(0, 1fr); gap: 2px 8px; align-items: baseline; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line);
+  background: #040b17; cursor: pointer; font-size: 13px; }
+.blist li:hover { border-color: var(--line2); }
+.blist li[aria-selected="true"] { border-color: var(--accent); background: #061a2a; }
+.blist .st { font-weight: 800; }
+.blist .ln { font: 600 11.5px var(--mono); color: var(--muted); }
+.blist .ch { font: 600 12px var(--mono); overflow-wrap: anywhere; }
+.blist .ch s { color: #9fb3c8; text-decoration: none; }
+.blist .ch ins { color: #fda4af; text-decoration: none; }
+.blist .by { grid-column: 3; font-size: 11.5px; color: var(--muted); }
+.blist li.m { border-color: rgba(251, 113, 133, .35); }
+.code2 { margin: 0; padding: 12px 0; border-radius: 10px; border: 1px solid var(--line); background: #01040a; overflow: auto; font: 12.5px/1.65 var(--mono); color: #cfe3f5; }
+.code2 div { padding: 0 14px 0 0; white-space: pre; }
+.code2 div::before { content: attr(data-n); display: inline-block; width: 34px; margin-right: 12px; text-align: right; color: #3b5670; }
+.code2 div.hit { background: rgba(251, 191, 36, .08); }
+.code2 div.hit mark { background: rgba(251, 191, 36, .25); color: #fde68a; border-radius: 3px; }
+.code2 div.bug { background: rgba(251, 113, 133, .1); color: #fecdd3; }
+.code2 div.bug::before { content: "bug"; color: var(--bad); font-weight: 700; }
+.code2 div.bug mark { background: rgba(251, 113, 133, .3); color: #fff; border-radius: 3px; }
+.lessons2 { display: grid; gap: 8px; }
+.lessons2 div { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: #040b17; font-size: 14px; color: #c2d3e4; }
+.lessons2 .empty { display: block; color: var(--good); }
+/* ---------- sandbox attacks ---------- */
+.atk { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 18px; align-items: start; }
+.alist { display: grid; gap: 8px; }
+.alist button { display: flex; gap: 12px; align-items: center; text-align: left; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(6, 16, 31, .9);
+  color: var(--text); font: 600 15px var(--sans); cursor: pointer; }
+.alist button span { font-size: 20px; }
+.alist button small { display: block; font: 500 12px var(--sans); color: var(--muted); }
+.alist button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); background: #071427; }
+.alist button.done::after { content: "BLOCKED"; margin-left: auto; font: 700 10px var(--mono); letter-spacing: .1em; color: var(--good); }
+.term { border-radius: 14px; border: 1px solid var(--line2); background: #01040a; overflow: hidden; }
+.term .tb { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 14px; background: #0b1626; border-bottom: 1px solid var(--line); font: 600 12px var(--mono); color: #9fb3c8; }
+.term pre { margin: 0; padding: 14px 16px; font: 12.5px/1.6 var(--mono); color: #cfe3f5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term .out { border-top: 1px dashed var(--line); min-height: 130px; }
+.term .cmd { color: #5d7690; }
+.term .err { color: #fda4af; }
+.term .ver { color: var(--good); font-weight: 700; }
+.runbtn { padding: 7px 14px; border-radius: 9px; border: 1px solid var(--good); background: rgba(74, 222, 128, .12); color: var(--good); font: 700 12px var(--mono); cursor: pointer; }
+.runbtn:disabled { opacity: .5; cursor: default; }
+@media (max-width: 1000px) { .side2, .lab, .atk { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { .hstat { left: 8px; bottom: -20px; } }
+@media (max-width: 640px) { .browser iframe { height: 680px; } .acc summary { grid-template-columns: minmax(0, 1fr) 18px; } .acc summary .fn { display: none; }
+  .browser .bar a { display: none; } .stage { grid-template-columns: 1fr 26px 1fr 26px 1fr; } .node small { display: none; } .bugs { gap: 2px; } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Page">
+  <div class="wrap">
+    <a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="40" rx="10" fill="#06101f" stroke="#22d3ee" stroke-width="4"/><circle cx="24" cy="34" r="5" fill="#22d3ee"/><circle cx="40" cy="34" r="5" fill="#22d3ee"/><path d="M32 4v10" stroke="#22d3ee" stroke-width="4"/></svg><span>AKSHAJ TECH</span></a>
+    <div class="navlinks">
+      <a href="#features">Features</a><a href="#try">Try it</a><a href="#strength">Test strength</a><a href="#sandbox">Sandbox</a>
+      <a href="#how">How it works</a><a href="#parts">Parts</a><a href="#log">Build log</a><a href="#start">Get started</a>
+    </div>
+    <a class="btn small gh" href="https://github.com/akshajtripathi24-ui/pi-autofix" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <div class="kicker"><span class="dot"></span>Open source · Stage 1 done · Raspberry Pi 4 + a laptop</div>
+      <h1>Pi <span class="grad">AutoFix</span></h1>
+      <p class="lead">An AI coding helper that tests its own code and keeps fixing it until every test passes. A free AI on my laptop writes the code <b>and</b> the tests. My Raspberry Pi runs them in a locked-down sandbox and sends every error back, again and again, until it all works. Then it plants small bugs to check the tests are any good. 100% free and private: no accounts, no API keys.</p>
+      <div class="badges"><span class="badge">Raspberry Pi 4</span><span class="badge">Python</span><span class="badge">Ollama</span><span class="badge">qwen2.5-coder</span><span class="badge">unittest</span><span class="badge">Mutation testing</span><span class="badge">Sandbox</span></div>
+      <div class="btns">
+        <a class="btn primary" href="#try">▶ Watch it fix code</a>
+        <a class="btn" href="https://github.com/akshajtripathi24-ui/pi-autofix" target="_blank" rel="noopener">View on GitHub ↗</a>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div class="frame"><img src="images/attempts.png" data-zoom alt="A Pi AutoFix job: attempt 1 failed 2 of 4 tests, with the test output showing 2216 != 1994 and 6 != 4; attempt 2 passed all 4 tests" width="992" height="834"></div>
+      <div class="hstat bad" id="hStat" aria-hidden="true"><i id="hsI">✗</i><small id="hsS">Attempt 1</small><b id="hsB">2 of 4 tests failed</b><span id="hsT">roman_to_int("IV") gave 6, not 4</span></div>
+    </div>
+  </header>
+
+  <div class="stats reveal">
+    <div class="stat"><b>5</b><span>attempts to get it right, by default</span></div>
+    <div class="stat"><b>15</b><span>planted bugs to test the tests</span></div>
+    <div class="stat"><b>6 / 6</b><span>sandbox escape attempts blocked</span></div>
+    <div class="stat"><b>$0</b><span>no accounts, no API keys</span></div>
+  </div>
+
+  <section id="features" class="reveal">
+    <div class="head"><p class="label">Features</p><h2>An AI that checks its own work</h2>
+      <p>AI models write code fast, and they make mistakes just as fast. AutoFix doesn't trust the AI: it runs everything, shows you every attempt, and only calls it done when the tests pass and are strong enough to mean something.</p></div>
+    <div class="cards">
+      <div class="card"><span class="ico">✨</span><h3>Build something</h3><p>Describe a program in plain words. You get working Python code and the unit tests that prove it works.</p></div>
+      <div class="card"><span class="ico">🐞</span><h3>Fix my code</h3><p>Paste buggy code and say what it should do. It keeps your function names, so the fixed code still fits your project.</p></div>
+      <div class="card"><span class="ico">📝</span><h3>Your examples become locked tests</h3><p>Write a few examples in your own words. They become <code>test_examples.py</code>, which the AI must pass and can never change. <b>You</b> decide what "correct" means.</p></div>
+      <div class="card"><span class="ico">🧬</span><h3>Test strength score</h3><p>It plants small bugs, like <code>&lt;</code> → <code>&lt;=</code>, one at a time, and checks the tests catch them. "Caught 12 of 15 = 80%". Too low, and it asks for stronger tests.</p></div>
+      <div class="card"><span class="ico">🧠</span><h3>Lessons memory</h3><p>Every kind of bug the tests miss becomes a lesson. The 5 most common are given to the AI every time, so it writes better tests from the start.</p></div>
+      <div class="card"><span class="ico">🧪</span><h3>Safe sandbox</h3><p>The AI's code runs as a separate user with no internet, no access to your files, a 20-second time limit and a 512 MB memory limit.</p></div>
+      <div class="card"><span class="ico">🚫</span><h3>Can't cheat</h3><p>If the AI deletes a failing test instead of fixing the code, AutoFix puts the test back. While making tests stronger, it isn't allowed to touch the code.</p></div>
+      <div class="card"><span class="ico">▶️</span><h3>Runs the demo too</h3><p>The program's <code>if __name__ == "__main__":</code> demo has to run without crashing, or it's not done.</p></div>
+      <div class="card"><span class="ico">🔍</span><h3>Shows its work</h3><p>Every attempt, which tests failed, the full error output, what the demo printed, and a history of your last 50 jobs. Light and dark mode, works on phones.</p></div>
+    </div>
+  </section>
+
+  <section id="try" class="reveal">
+    <div class="head"><p class="label">Try it</p><h2>Watch it fix code</h2>
+      <p>This is the real Pi AutoFix website. Instead of a Pi, a pretend Pi in your browser replays five jobs I recorded by running the real <code>server.py</code>. The test runs, the error output, the planted bugs and the scores all came from the real code and the real sandbox. Only the AI's answers were written in advance, because there's no AI model on this page.</p></div>
+    <div class="demo">
+      <div class="browser" id="appWin">
+        <div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="addr">http://raspberrypi.local:8001 <b>· pretend Pi</b></div><a href="app/" target="_blank" rel="noopener">Full screen ↗</a></div>
+        <iframe id="app" src="app/" title="Pi AutoFix, running on a pretend Pi" loading="lazy"></iframe>
+      </div>
+      <div class="side2">
+        <div>
+          <p class="lbl">Pick a recorded run</p>
+          <div class="runs" id="runs"></div>
+          <p class="note">Each one fills in the form and presses ▶ Start for you. You can also type your own request with "Roman numerals", "to-do list" or "password" in it. Every step is sped up: on a real laptop, each AI answer takes 30–60 seconds.</p>
+        </div>
+        <div class="panel bts" aria-live="polite">
+          <p class="lbl" style="margin:0">Behind the scenes</p>
+          <div class="stage">
+            <div class="node ai" id="nAI"><span>💻</span><b>Laptop</b><small>Ollama · the AI</small></div>
+            <div class="wire" id="w1"><i></i></div>
+            <div class="node" id="nPi"><span>🍓</span><b>Pi</b><small>server.py</small></div>
+            <div class="wire" id="w2"><i></i></div>
+            <div class="node box" id="nBox"><span>🧪</span><b>Sandbox</b><small>autofix user</small></div>
+          </div>
+          <p class="say" id="say">Pick a run, or press ▶ Start in the app. This panel shows what the Pi is doing, and every message it sends the AI.</p>
+          <div class="bugs" id="bugStrip" hidden></div>
+          <div class="bugnow" id="bugNow"></div>
+          <div>
+            <p class="lbl">Messages between the Pi and the AI</p>
+            <div class="msgs" id="msgs"><p class="empty">Nothing yet. Start a run, or open one from the app's History.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="strength" class="reveal">
+    <div class="head"><p class="label">Test strength</p><h2>Plant the bugs yourself</h2>
+      <p>Passing tests only mean something if they would <b>fail</b> on wrong code. So after the tests pass, AutoFix makes 15 copies of the code, each with one small bug planted, and runs the tests on every copy. These are the real 15 bugs AutoFix plants in three programs, and which tests catch each one, measured in the sandbox. Tick tests on and off and watch the score. Click a bug to see it in the code.</p></div>
+    <div class="labtop">
+      <div class="seg" id="labTabs" role="group" aria-label="Program"></div>
+      <div class="tbtns" style="margin:0"><button data-pick="start">The AI's tests</button><button data-pick="all">Every test</button><button data-pick="none">No tests</button></div>
+    </div>
+    <div class="lab">
+      <div class="panel">
+        <p class="lbl">Tests <span id="tCount"></span></p>
+        <div class="tlist" id="tList"></div>
+      </div>
+      <div class="panel">
+        <div class="score">
+          <div class="big"><b id="sPct">80%</b><span id="sTxt">the tests caught 12 of 15 planted bugs</span></div>
+          <div class="gauge"><i id="sBar"></i><u style="left:70%"></u></div>
+        </div>
+        <p class="lbl">The 15 planted bugs</p>
+        <ul class="blist" id="bList" role="listbox" aria-label="Planted bugs"></ul>
+      </div>
+    </div>
+    <div class="two" style="margin-top:18px">
+      <div class="panel" style="padding:16px">
+        <p class="lbl">solution.py <span id="cWhat" style="text-transform:none;letter-spacing:0;font-weight:600"></span></p>
+        <pre class="code2" id="cView"></pre>
+      </div>
+      <div class="panel" style="padding:16px">
+        <p class="lbl">Lessons AutoFix would learn</p>
+        <div class="lessons2" id="lLearn"></div>
+        <p class="note">Each kind of missed bug teaches one fixed lesson. The 5 most common go into the AI's instructions for every new job.</p>
+      </div>
+    </div>
+    <div class="callouts" style="margin-top:18px">
+      <div class="callout info"><b>Try this:</b> on the to-do list, turn on every test except <code>test_error_message</code>. One bug still gets through: <code>index &gt;= len(self.tasks)</code> → <code>index &gt; len(self.tasks)</code>. The next line fails anyway, so the code still raises an IndexError, just a different one. Only a test that checks the error message can tell.</div>
+      <div class="callout"><b>What it can't do:</b> test strength checks that the tests <b>notice changes</b>. It can't tell if the AI misunderstood you. A to-do list where "complete" deletes the task scored <b>93%</b>, because its tests matched its own mistake. Only your examples catch that. See "To-do list" in Try it.</div>
+    </div>
+  </section>
+
+  <section id="sandbox" class="reveal">
+    <div class="head"><p class="label">Sandbox</p><h2>Try to break out</h2>
+      <p>AI-written code can have bugs, or do something unexpected, so AutoFix never runs it as you. I tried six ways to escape. Pick one and run it: you'll see exactly what happened when this page's copy of the real <code>run_sandboxed()</code> ran it, on a Linux computer set up like the Pi with an <code>autofix</code> user and a private home folder.</p></div>
+    <div class="atk">
+      <div class="alist" id="aList" role="group" aria-label="Attacks"></div>
+      <div class="term">
+        <div class="tb"><span id="aFile">attack.py</span><button class="runbtn" id="aRun">▶ Run in the sandbox</button></div>
+        <pre id="aCode"></pre>
+        <pre class="out" id="aOut"><span class="cmd">Press ▶ Run to see what happened.</span></pre>
+      </div>
+    </div>
+    <h3 class="sub3">The five protections</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Protection</th><th>How</th><th>Stops</th></tr></thead>
+      <tbody>
+        <tr><td><b>Separate user</b></td><td>The tests run as the <code>autofix</code> user through <code>sudo</code>. <code>setup-sandbox.sh</code> makes your home folder private (<code>chmod 700 ~</code>).</td><td>Reading, changing or deleting your files</td></tr>
+        <tr><td><b>No internet</b></td><td><code>unshare -rn</code> gives the code its own empty network.</td><td>Downloading or sending anything</td></tr>
+        <tr><td><b>Time limit</b></td><td><code>timeout -s KILL 20</code> kills it after 20 seconds.</td><td>Infinite loops, waiting forever</td></tr>
+        <tr><td><b>CPU and memory limits</b></td><td><code>setrlimit</code>: 15 s of CPU, 512 MB of memory, files up to 5 MB.</td><td>Freezing or filling up the Pi</td></tr>
+        <tr><td><b>Throwaway folder</b></td><td>Each run gets a fresh temporary folder that's deleted afterwards.</td><td>Leftovers from one run affecting the next</td></tr>
+      </tbody></table></div>
+    <p class="note">The full command for a test run: <code>sudo -n -u autofix /usr/bin/timeout -s KILL 20 /usr/bin/unshare -rn /usr/bin/python3 -B -E -s -m unittest -v test_solution</code></p>
+  </section>
+
+  <section id="how" class="reveal">
+    <div class="head"><p class="label">How it works</p><h2>Two computers and a loop</h2>
+      <p>The AI needs a computer with more power than a Pi, so it runs on my laptop with Ollama. The Pi does everything else: it writes the requests, reads the answers, runs the tests in the sandbox, plants the bugs and remembers the lessons. The laptop never runs the AI's code at all.</p></div>
+    <div class="panel"><figure><img src="images/how-it-works.svg" data-zoom alt="Your browser sends a request to the Pi. The Pi asks the laptop's AI, reads its two files, runs them in the sandbox, plants bugs and remembers lessons. Errors and missed bugs go back to the AI; tested code goes back to you." loading="lazy" width="1200" height="640"><figcaption>Click the diagram to see it bigger.</figcaption></figure></div>
+
+    <h3 class="sub3">Under the hood</h3>
+    <div class="tabs" role="tablist" aria-label="Details">
+      <button role="tab" id="t-rules" aria-controls="p-rules" aria-selected="true">Rules for the AI</button>
+      <button role="tab" id="t-bugs" aria-controls="p-bugs" aria-selected="false" tabindex="-1">Planted bugs</button>
+      <button role="tab" id="t-lessons" aria-controls="p-lessons" aria-selected="false" tabindex="-1">Lessons</button>
+      <button role="tab" id="t-set" aria-controls="p-set" aria-selected="false" tabindex="-1">Settings</button>
+      <button role="tab" id="t-files" aria-controls="p-files" aria-selected="false" tabindex="-1">Files</button>
+    </div>
+    <div class="panel">
+      <div role="tabpanel" id="p-rules" aria-labelledby="t-rules">
+        <p style="margin-top:0">Every request to the AI starts with these rules, word for word from <code>server.py</code>. Lessons get added at the end.</p>
+        <pre class="snip" id="rulesText" style="max-height:420px"></pre>
+      </div>
+      <div role="tabpanel" id="p-bugs" aria-labelledby="t-bugs" hidden>
+        <div class="tbl"><table>
+          <thead><tr><th>In the code</th><th>Planted bug</th><th>Kind</th></tr></thead>
+          <tbody>
+            <tr><td><code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>//</code> <code>%</code></td><td><code>+</code>↔<code>-</code>, <code>*</code>→<code>/</code>, <code>/</code>→<code>*</code>, <code>//</code>→<code>*</code>, <code>%</code>→<code>//</code></td><td>➗ math</td></tr>
+            <tr><td><code>total += x</code></td><td><code>total -= x</code> (and the other swaps above)</td><td>🔢 counters</td></tr>
+            <tr><td><code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td><code>&lt;</code>↔<code>&lt;=</code>, <code>&gt;</code>↔<code>&gt;=</code></td><td>📏 boundary</td></tr>
+            <tr><td><code>==</code> <code>in</code> <code>is</code></td><td><code>==</code>↔<code>!=</code>, <code>in</code>↔<code>not in</code>, <code>is</code>↔<code>is not</code></td><td>🟰 equality</td></tr>
+            <tr><td><code>a and b</code></td><td><code>a or b</code>, and the other way</td><td>🔀 and_or</td></tr>
+            <tr><td><code>if x:</code>, <code>not x</code></td><td><code>if not x:</code>, <code>x</code></td><td>🔁 branches</td></tr>
+            <tr><td><code>True</code></td><td><code>False</code>, and the other way</td><td>✅ flags</td></tr>
+            <tr><td>a number like <code>8</code></td><td><code>9</code>: one more</td><td>🔟 numbers</td></tr>
+            <tr><td><code>return x</code></td><td><code>return None</code></td><td>↩️ returns</td></tr>
+          </tbody></table></div>
+        <p class="note">Python's own <code>ast</code> module reads the code, changes exactly one spot and writes it back out. The demo (<code>if __name__ == "__main__":</code>) and printed f-strings are left alone. With more than 15 spots, it picks 15 spread evenly through the code.</p>
+      </div>
+      <div role="tabpanel" id="p-lessons" aria-labelledby="t-lessons" hidden>
+        <div class="tbl"><table>
+          <thead><tr><th>The tests missed…</th><th>Lesson the AI gets next time</th></tr></thead>
+          <tbody id="lessonRows"></tbody></table></div>
+        <p class="note">The lessons are fixed sentences written into AutoFix, not made up by the AI, so a confused AI can't teach itself something wrong. They're saved in <code>lessons.json</code> on the Pi.</p>
+      </div>
+      <div role="tabpanel" id="p-set" aria-labelledby="t-set" hidden>
+        <div class="tbl"><table>
+          <thead><tr><th>Setting (⚙️)</th><th>Default</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td class="pin">Ollama address</td><td>(empty)</td><td>The laptop's address, e.g. <code>192.168.1.150:11434</code></td></tr>
+            <tr><td class="pin">AI model</td><td>qwen2.5-coder:3b</td><td>Any model pulled on the laptop. <code>3b</code> = fast, <code>7b</code> = smarter.</td></tr>
+            <tr><td class="pin">Max attempts</td><td>5</td><td>How many tries before giving up (1–10). Making stronger tests uses attempts too.</td></tr>
+            <tr><td class="pin">Test strength goal</td><td>70%</td><td>Below this, it asks for stronger tests. 0 turns the check off.</td></tr>
+          </tbody></table></div>
+        <p class="note">In <code>server.py</code>: <code>TEST_TIMEOUT = 20</code>, <code>MAX_MUTANTS = 15</code>, <code>CPU_LIMIT = 15</code>, <code>MEMORY_LIMIT = 512 MB</code>, <code>KEEP_JOBS = 50</code>, port <code>8001</code>.</p>
+      </div>
+      <div role="tabpanel" id="p-files" aria-labelledby="t-files" hidden>
+        <div class="tbl"><table>
+          <thead><tr><th>File</th><th>What's in it</th><th>On GitHub?</th></tr></thead>
+          <tbody>
+            <tr><td class="pin">server.py</td><td>The web server, the loop, the sandbox, the planted bugs and the lessons. Standard library only.</td><td>✅</td></tr>
+            <tr><td class="pin">index.html</td><td>The whole website in one file, with highlight.js for code colours</td><td>✅</td></tr>
+            <tr><td class="pin">setup-sandbox.sh</td><td>Creates the <code>autofix</code> user and makes your home folder private</td><td>✅</td></tr>
+            <tr><td class="pin">setup-autostart.sh</td><td>Creates the <code>pi-autofix</code> background service</td><td>✅</td></tr>
+            <tr><td class="pin">config.json</td><td>Your settings</td><td>❌ Made on the Pi</td></tr>
+            <tr><td class="pin">jobs/</td><td>Your last 50 jobs, with every attempt</td><td>❌ Made on the Pi</td></tr>
+            <tr><td class="pin">lessons.json</td><td>What AutoFix has learned</td><td>❌ Made on the Pi</td></tr>
+          </tbody></table></div>
+      </div>
+    </div>
+
+    <h3 class="sub3">The clever bits</h3>
+    <div class="acc">
+      <details><summary><span>Your examples become tests the AI can't change</span><span class="fn">server.py · make_example_tests</span><span class="chev">▶</span></summary><div class="body">
+        <p>The AI writes the code <b>and</b> its own tests, so it can make the same mistake in both. So a separate request turns your examples into <code>test_examples.py</code>. It's made once and then locked: every later attempt must pass it, and the AI never gets to edit it. It's only remade if it doesn't even load.</p>
+        <p>The AI sees the current code, but only to learn the function names: "It may have bugs: do not copy its behaviour, follow the user's examples."</p></div></details>
+      <details><summary><span>No cheating: deleted tests come back</span><span class="fn">server.py · run_job</span><span class="chev">▶</span></summary><div class="body">
+        <p>The easiest way to make a failing test pass is to delete it. AutoFix counts the tests in every answer:</p>
+<pre class="snip"><code>if todo == "strengthen":          # the code already passed: only the tests may change
+    if solution.strip() != prev["solution"].strip():
+        attempt["note"] = "The AI changed the code while making the tests stronger, ..."
+    solution = prev["solution"]
+# Don't let the AI "fix" things by deleting tests
+if prev is not None and count_tests(tests) &lt; count_tests(prev["tests"]):
+    attempt["note"] = "The AI tried to remove tests, so the earlier tests were kept."
+    tests = prev["tests"]</code></pre></div></details>
+      <details><summary><span>Planting bugs with Python's own parser</span><span class="fn">server.py · Mutator</span><span class="chev">▶</span></summary><div class="body">
+        <p>Changing code as text would break it. Instead, <code>ast</code> turns the code into a tree, a <code>NodeTransformer</code> counts every spot where a bug could go, and changes exactly one: spot number <code>target</code>.</p>
+<pre class="snip"><code>def visit_Compare(self, node):
+    self.generic_visit(node)
+    for i, op in enumerate(node.ops):
+        new = SWAP.get(type(op))          # e.g. ast.Lt -&gt; ast.LtE
+        if new and self._hit():           # is this the spot we're changing?
+            ops = list(node.ops)
+            ops[i] = new()
+            kind = "boundary" if isinstance(op, (ast.Lt, ast.LtE, ast.Gt, ast.GtE)) else "equality"
+            return self._record(node, ast.Compare(left=node.left, ops=ops, comparators=node.comparators), kind)
+    return node</code></pre></div></details>
+      <details><summary><span>Knowing when to stop</span><span class="fn">server.py · run_job</span><span class="chev">▶</span></summary><div class="body">
+        <p>Some planted bugs make no real difference to what the code does, so no test can ever catch them. Asking forever would waste attempts. AutoFix keeps asking for stronger tests only while the score goes up:</p>
+<pre class="snip"><code>if st["score"] &lt; min_strength and n &lt; max_attempts:
+    if st["score"] &gt; best_score:
+        best_score = st["score"]
+        survived, todo = st["survived"], "strengthen"
+        continue
+    attempt["note"] = "The tests didn't get any stronger, so AutoFix stopped trying. ..."
+break</code></pre></div></details>
+      <details><summary><span>Learning without training the AI</span><span class="fn">server.py · learn_from</span><span class="chev">▶</span></summary><div class="body">
+        <p>Training an AI model needs a powerful graphics card and thousands of examples. Instead, AutoFix remembers which kinds of bugs slipped past the tests, and adds the 5 most common lessons to the AI's rules. It also counts whether a lesson <b>helped</b>: the AI had it, and its tests then caught that kind of bug.</p></div></details>
+      <details><summary><span>One job at a time</span><span class="fn">server.py · work_lock</span><span class="chev">▶</span></summary><div class="body">
+        <p>The laptop's AI can only think about one thing at once, so jobs take turns. Starting a second job while one runs says "Already working on something". The Stop button only takes effect once the AI finishes its current answer, because a request can't be taken back halfway.</p></div></details>
+    </div>
+  </section>
+
+  <section id="parts" class="reveal">
+    <div class="head"><p class="label">Parts</p><h2>What you need</h2>
+      <p>No sensors or wires, just two computers on the same Wi-Fi. Tick things off as you find them: this page remembers your list.</p></div>
+    <div class="panel">
+      <div class="parts-top"><b id="af-parts-count">0 of 8 parts ready</b><div class="meter"><i id="af-parts-bar"></i></div></div>
+      <ul class="parts" data-checklist="af-parts">
+        <li><label><input type="checkbox"><span><span class="nm">Raspberry Pi</span><span class="ds">Tested on a Pi 4 with 4GB, Raspberry Pi OS Bullseye. It runs the website and the sandbox.</span></span><span class="pin">the tester</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Its power supply</span><span class="ds">The one made for your Pi</span></span><span class="pin">needed</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">microSD card, 16GB or bigger</span><span class="ds">For Raspberry Pi OS and AutoFix</span></span><span class="pin">needed</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">A laptop or desktop</span><span class="ds">Runs the AI. Ideally 16 GB RAM; 8 GB works with the small model.</span></span><span class="pin">the brain</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">About 6 GB free on the laptop</span><span class="ds">For the two AI models (1.9 GB and 4.7 GB)</span></span><span class="pin">needed</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Ollama</span><span class="ds">Free, from ollama.com. No account needed.</span></span><span class="pin">free app</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Home Wi-Fi with both on it</span><span class="ds">On public Wi-Fi, Windows keeps the AI blocked</span></span><span class="pin">needed</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">SSH to the Pi</span><span class="ds">To install AutoFix from your computer</span></span><span class="pin">needed</span></label></li>
+      </ul>
+    </div>
+    <div class="two" style="margin-top:20px">
+      <div class="card">
+        <span class="ico">🦙</span><h3>Which AI model?</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Model</th><th>Speed</th><th>One answer</th></tr></thead>
+          <tbody>
+            <tr><td><code>qwen2.5-coder:3b</code></td><td>~10.5 tokens/s</td><td>30–60 s</td></tr>
+            <tr><td><code>qwen2.5-coder:7b</code></td><td>~4.5 tokens/s</td><td>1–2 min</td></tr>
+          </tbody></table></div>
+        <p style="margin-top:12px">Measured on a laptop with Intel Iris Xe graphics and 16 GB. The 3B model is the default; the 7B is smarter but slower. <b>Plug the laptop in</b> and set the power mode to Best performance: on battery it can be 3× slower.</p>
+      </div>
+      <div class="card">
+        <span class="ico">🤝</span><h3>Why two computers?</h3>
+        <p>The Pi is great at running things all day and keeping them apart. The laptop has the power to run an AI model. Together:</p>
+        <ul class="mini" style="margin:10px 0 0;padding-left:20px;color:#c2d3e4">
+          <li>the AI's code only ever runs on the Pi, locked in the sandbox</li>
+          <li>the laptop only does the thinking, and never runs the AI's code</li>
+          <li>you can use it from any phone or computer on your Wi-Fi</li>
+          <li>everything stays in your home: free and private</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="log" class="reveal">
+    <div class="head"><p class="label">Build log</p><h2>What went wrong, and how I fixed it</h2>
+      <p>Every problem from the first prompt to this page. Click one to open it.</p></div>
+    <div class="log">
+      <details><summary><span class="n">01</span><span class="t">The AI needs more power than a Pi has</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A coding AI model needs a fast computer with plenty of memory. The Pi's job is better spent running tests all day.</p><p class="fx">The AI runs on my laptop with Ollama: <code>qwen2.5-coder:3b</code> at about 10.5 tokens a second on Intel Iris Xe graphics, so 30–60 seconds an answer. The Pi sends the requests over Wi-Fi and does everything else.</p></div></details>
+      <details><summary><span class="n">02</span><span class="t">Ollama only answered the laptop itself</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Out of the box, Ollama only accepts requests from the computer it runs on, so the Pi got "connection refused".</p><p class="fx"><code>setx OLLAMA_HOST 0.0.0.0</code>, restart Ollama, and allow it through Windows Firewall on <b>Private networks only</b>. On public Wi-Fi, Windows keeps it blocked.</p></div></details>
+      <details><summary><span class="n">03</span><span class="t">The AI's code could do anything on my Pi</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Running code nobody has read, as my own user, could read or delete my files, use the internet, or freeze the Pi with an endless loop.</p><p class="fx">A separate <code>autofix</code> user, no internet (<code>unshare -rn</code>), a 20-second timer, 15 s of CPU, 512 MB of memory and a throwaway folder. I tried six ways to escape: internet, a private file, deleting a file, 2 GB of memory, an endless loop and <code>input()</code>. All were blocked.</p></div></details>
+      <details><summary><span class="n">04</span><span class="t">Small models forget the answer format</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The Pi needs two files back, <code>solution.py</code> and <code>test_solution.py</code>. A 3B model sometimes forgets the headings.</p><p class="fx">If the headings are missing, AutoFix works out which code block has <code>unittest</code> and <code>def test</code> in it. If it still can't find both files, it says "The AI didn't follow the answer format" and asks again.</p></div></details>
+      <details><summary><span class="n">05</span><span class="t">An AI can "fix" failing tests by deleting them</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The easiest way to make every test pass is to have fewer tests.</p><p class="fx">AutoFix counts the tests in every answer. Fewer than before? The old tests are put back, with a note: "The AI tried to remove tests". You can watch it happen in "Fix my code" above.</p></div></details>
+      <details><summary><span class="n">06</span><span class="t">Every test passed, but the code was wrong</span><span class="chev">▶</span></summary><div class="body"><p class="pb">I asked for a to-do list. The AI decided "complete" should delete the task, and wrote a test checking that it gets deleted. Every test passed, and test strength was 93%.</p><p class="fx">Your own examples, like <code>complete task 0 → Milk shows as done (not deleted)</code>, become locked tests the AI must pass and can't change. Both versions are in Try it.</p></div></details>
+      <details><summary><span class="n">07</span><span class="t">Passing tests don't prove much on their own</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A test that checks almost nothing passes too. Tests for a password checker that only ever try weak passwords would never notice if the "strong password" part broke.</p><p class="fx">Mutation testing: 15 copies of the code with one planted bug each. The score is how many the tests catch. Below 70%, the missed bugs go back to the AI: "add tests that catch these", without changing the code. In the password checker run in Try it, that takes the score from 53% to 100%.</p></div></details>
+      <details><summary><span class="n">08</span><span class="t">Some planted bugs can never be caught</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Some changes make no real difference. For example, in <code>biggest()</code>, <code>n &gt; best</code> → <code>n &gt;= best</code> gives the same answer every time. Asking for a test to catch it would waste every attempt.</p><p class="fx">AutoFix only asks for stronger tests while the score keeps going up, and says so when it stops.</p></div></details>
+      <details><summary><span class="n">09</span><span class="t">A demo that waits for typing never finishes</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A demo that calls <code>input()</code> waits for someone to type, but nobody can type in the sandbox. The tests can all pass while the program itself never gets past its first line.</p><p class="fx">Input is empty in the sandbox, so <code>input()</code> fails straight away instead of hanging. The demo has to run without crashing, and the crash goes back to the AI like any other error. The rules also say "Never call input()".</p></div></details>
+      <details><summary><span class="n">10</span><span class="t">The AI printed errors instead of raising them</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Code that prints "Invalid index!" and carries on is hard to test, and hides bugs.</p><p class="fx">Clear rules for the AI: return results instead of printing, raise a <code>ValueError</code>, <code>IndexError</code>, <code>KeyError</code> or <code>TypeError</code> for bad input, count from 0 everywhere, and make every method do exactly what its name says.</p></div></details>
+      <details><summary><span class="n">11</span><span class="t">The AI kept making the same test mistakes</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Job after job, the tests missed the same kinds of bugs: boundaries like <code>&lt;</code> vs <code>&lt;=</code>, return values, both sides of an <code>if</code>.</p><p class="fx">Lessons memory: each kind of missed bug is counted in <code>lessons.json</code>, and the 5 most common lessons are added to the AI's rules for every new job.</p></div></details>
+      <details><summary><span class="n">12</span><span class="t">Putting AutoFix on this page</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The website needs a Pi and a laptop with an AI model, and a web page has neither.</p><p class="fx">I ran the real <code>server.py</code> job loop with pre-written AI answers and recorded everything: the sandbox runs, the errors, the 15 planted bugs and the scores. A pretend Pi in JavaScript replays them into the real <code>index.html</code>. Its settings and lessons code was checked against the Python: 58 out of 58 answers the same.</p></div></details>
+    </div>
+  </section>
+
+  <section id="start" class="reveal">
+    <div class="head"><p class="label">Get started</p><h2>Up and running in five steps</h2>
+      <p>Steps 1 and 2 are on the laptop (Windows shown; Mac works too). Steps 3 to 5 are on the Pi over SSH.</p></div>
+    <div class="steps">
+      <div class="step"><h3>Install Ollama and the AI model</h3><p>Download Ollama from <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a> and install it. If it asks you to sign in, choose to use it locally. Then in Command Prompt:</p>
+        <div class="code"><pre>ollama pull qwen2.5-coder:3b</pre></div></div>
+      <div class="step"><h3>Let the Pi talk to the AI</h3><p>Quit Ollama (right-click the llama icon by the clock), run this, then start Ollama again. Allow it on <b>Private networks</b> only. Then note the laptop's IPv4 address from <code>ipconfig</code>.</p>
+        <div class="code"><pre>setx OLLAMA_HOST 0.0.0.0</pre></div></div>
+      <div class="step"><h3>Download AutoFix on the Pi</h3><p>It only uses Python's standard library, so there's nothing else to install.</p>
+        <div class="code"><pre>sudo apt install -y git</pre></div>
+        <div class="code"><pre>git clone https://github.com/akshajtripathi24-ui/pi-autofix.git ~/autofix</pre></div></div>
+      <div class="step"><h3>Lock down the sandbox and start it</h3><p>You should see "✓ Separate sandbox user works." and "✓ Internet is blocked for the AI's code."</p>
+        <div class="code"><pre>cd ~/autofix && bash setup-sandbox.sh</pre></div>
+        <div class="code"><pre>bash setup-autostart.sh</pre></div></div>
+      <div class="step"><h3>Connect the two</h3><p>Open <code>http://&lt;your-pi-ip&gt;:8001</code> on any device on your Wi-Fi. In ⚙️ Settings, enter the laptop's address, like <code>192.168.1.150:11434</code>, and save. Two green badges: <b>● AI ready</b> and <b>🧪 Sandbox: locked down</b>.</p></div>
+    </div>
+    <h3 class="sub3">Everyday commands</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>To do this</th><th>Run on the Pi</th></tr></thead>
+      <tbody>
+        <tr><td>Update to the latest version</td><td><code>cd ~/autofix &amp;&amp; git pull &amp;&amp; sudo systemctl restart pi-autofix</code></td></tr>
+        <tr><td>Check it's running</td><td><code>systemctl is-active pi-autofix</code></td></tr>
+        <tr><td>Watch the live log</td><td><code>journalctl -u pi-autofix -f</code> (Ctrl + C to stop)</td></tr>
+        <tr><td>Check the Pi can reach the AI</td><td><code>curl http://192.168.1.150:11434/api/tags</code></td></tr>
+        <tr><td>Turn off auto-start</td><td><code>sudo systemctl disable --now pi-autofix</code></td></tr>
+      </tbody></table></div>
+    <h3 class="sub3">If something's wrong</h3>
+    <div class="acc">
+      <details><summary><span>The badge says "● AI offline"</span><span class="chev">▶</span></summary><div class="body"><p>Is the laptop on, awake, on the same Wi-Fi, with Ollama running? Its address may have changed after a restart: run <code>ipconfig</code> again and update it in ⚙️ Settings.</p></div></details>
+      <details><summary><span><code>curl</code> to port 11434 hangs from the Pi</span><span class="chev">▶</span></summary><div class="body"><p>Windows Firewall is blocking it, or your Wi-Fi is set to Public. In Windows: Settings → Network &amp; internet → Wi-Fi → your network → <b>Private network</b>.</p></div></details>
+      <details><summary><span>It's very slow</span><span class="chev">▶</span></summary><div class="body"><p>Plug the laptop in, use the Best performance power mode, close big apps, and use the <code>3b</code> model. The first answer after a while is slower, because the model has to load.</p></div></details>
+      <details><summary><span>The badge says "🧪 Sandbox: basic"</span><span class="chev">▶</span></summary><div class="body"><p>Run <code>cd ~/autofix &amp;&amp; bash setup-sandbox.sh</code>, then <code>sudo systemctl restart pi-autofix</code>.</p></div></details>
+      <details><summary><span>"The tests didn't get any stronger"</span><span class="chev">▶</span></summary><div class="body"><p>That's normal. The bugs that are left probably make no real difference to what the code does, so no test can catch them.</p></div></details>
+    </div>
+    <div class="callouts">
+      <div class="callout"><b>⚠️ Passing tests ≠ perfect.</b> Tests only check what they test. Add examples, look at the test strength, and always read the code and the tests before you rely on them.</div>
+      <div class="callout info"><b>🏠 Home Wi-Fi only.</b> <code>OLLAMA_HOST=0.0.0.0</code> lets devices on your home network use the AI. Never put the Pi or the laptop on the public internet.</div>
+      <div class="callout good"><b>📖 The full guide</b>, with every setting, the lessons table and all the troubleshooting, is in the <a href="https://github.com/akshajtripathi24-ui/pi-autofix#readme" target="_blank" rel="noopener">README</a>.</div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="cta">
+      <h2>Run your own</h2>
+      <p>The server, the website and both setup scripts are on GitHub. Next up: more languages, then ESP32 and Arduino projects, then 3D-printed cases. MIT licensed.</p>
+      <div class="btns"><a class="btn primary" href="https://github.com/akshajtripathi24-ui/pi-autofix" target="_blank" rel="noopener">akshajtripathi24-ui/pi-autofix ↗</a><a class="btn" href="../">See all my projects</a></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="head"><p class="label">More projects</p><h2>Every project page</h2></div>
+    <div class="more" data-more><a href="../"><span>🤖</span>All my projects</a></div>
+  </section>
+</main>
+
+<footer><div><b>AKSHAJ TECH</b></div><div>Pi AutoFix · MIT License · <span id="year">2026</span></div></footer>
+<script src="../assets/project.js"></script>
+<script src="runs.js"></script>
+<script src="lab.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

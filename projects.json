@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "githubProfile": "https://github.com/akshajtripathi24-ui",
   "projects": [
     {
@@ -89,7 +89,7 @@
       "what": "An AI coding helper that tests its own code and keeps fixing it until every test passes.",
       "highlights": "It writes the code and its tests, turns your own examples into locked tests, runs everything in a locked-down sandbox on the Pi, and plants small bugs to check the tests are good enough to catch them.",
       "github": "https://github.com/akshajtripathi24-ui/pi-autofix",
-      "page": null,
+      "page": "https://akshajtripathi24-ui.github.io/pi-autofix/",
       "nextStep": "",
       "grewOutOf": [],
       "milestones": []
