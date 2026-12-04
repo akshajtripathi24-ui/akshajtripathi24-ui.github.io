@@ -17,9 +17,9 @@
         "Motors & servos"
       ],
       "what": "My very first project: the OG! The lid opens by itself when your hand gets close, so you never touch a germy lid.",
-      "highlights": "An Arduino Uno, an ultrasonic sensor and a servo motor. A hand within 5 cm opens the lid to 150°, and it closes again after 5 seconds. It's on my YouTube channel: \"DIY Automatic Trash Can! Using Arduino & Ultrasonic Sensor\".",
-      "github": null,
-      "page": null,
+      "highlights": "An Arduino Uno, an ultrasonic sensor and a servo motor. A hand within 5 cm opens the lid to 150°, and it closes again after 5 seconds. It's on my YouTube channel: \"DIY Automatic Trash Can! Using Arduino & Ultrasonic Sensor\". In December 2026 I found a bug in line 18 (it told the lid to open every time it powered on) and fixed it. The fixed code, and a simulator that runs it line by line, are on its project page.",
+      "github": "https://github.com/akshajtripathi24-ui/akshajtripathi24-ui.github.io/tree/main/automatic-trash-can/code",
+      "page": "https://akshajtripathi24-ui.github.io/automatic-trash-can/",
       "nextStep": "",
       "grewOutOf": [],
       "milestones": []

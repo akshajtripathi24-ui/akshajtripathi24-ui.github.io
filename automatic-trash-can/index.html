@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatic Trash Can · Akshaj Tech</title>
+<meta name="description" content="My very first project: an Arduino trash can that opens when your hand gets close. Try it in your browser, running the real code line by line, with the wiring, the code and the bug I found in it.">
+<meta property="og:title" content="Automatic Trash Can · Akshaj Tech">
+<meta property="og:description" content="An Arduino Uno, an ultrasonic sensor and a servo: a touchless trash can. Wave at it in your browser and watch the real code run.">
+<meta property="og:image" content="https://akshajtripathi24-ui.github.io/automatic-trash-can/images/how-it-works.svg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E🗑️%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/project.css">
+<style>
+/* ---------- the scene ---------- */
+.scene svg { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #050d1a; touch-action: none; user-select: none; }
+.scene .grab { cursor: grab; } .scene .grab:active { cursor: grabbing; }
+.hero-wrap { position: relative; }
+.hchip { position: absolute; right: 22px; top: 22px; padding: 7px 12px; border-radius: 9px; background: rgba(2, 8, 18, .85); border: 1px solid var(--line2);
+  font: 700 12px var(--mono); letter-spacing: .06em; color: var(--accent); box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
+.hchip.open { color: var(--good); border-color: rgba(74, 222, 128, .5); }
+
+/* ---------- the simulator ---------- */
+.sim { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 22px; }
+.simtop { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 14px; margin-bottom: 12px; flex-wrap: wrap; }
+.state { font: 800 clamp(15px, 2vw, 19px) var(--disp); letter-spacing: .06em; color: #9fb3c8; }
+.state.open { color: var(--good); } .state.moving { color: var(--accent); } .state.pause { color: var(--warn); }
+.state.warn { color: var(--bad); animation: pulse 1s infinite; } .state.boot { color: var(--accent2); }
+.clock { font: 700 12px var(--mono); color: var(--muted); white-space: nowrap; }
+.clock b { color: var(--text); }
+.lbl { font: 700 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.handctl { margin: 14px 0 12px; }
+.handctl .row { display: flex; align-items: center; gap: 12px; }
+.handctl label[for] { font: 700 13px var(--mono); white-space: nowrap; }
+.handctl label b { color: var(--accent); display: inline-block; min-width: 64px; }
+input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; }
+.handctl .btns { margin-top: 8px; gap: 8px; }
+.chk { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 10px; border: 1px dashed var(--line2); font: 700 12px var(--mono); cursor: pointer; }
+.chk input { accent-color: var(--bad); width: 16px; height: 16px; margin: 0; }
+.chk:has(input:checked) { border-color: var(--bad); color: var(--bad); background: rgba(251, 113, 133, .08); }
+.outs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.out { padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: #040b17; font: 600 12.5px/1.45 var(--mono); min-width: 0; overflow-wrap: anywhere; }
+.out small { display: block; font: 700 9.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.out .yes { color: var(--good); } .out .no { color: var(--muted); } .out .bad { color: var(--bad); }
+.events { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font: 500 12px var(--mono); color: #b8cde2; min-height: 118px; }
+.events li { padding: 5px 8px; border-radius: 7px; background: #040b17; border: 1px solid var(--line); }
+.events li b { color: var(--accent); margin-right: 6px; }
+.segs { display: flex; flex-wrap: wrap; gap: 6px; }
+.segs button { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line2); background: transparent; color: var(--muted); font: 700 12px var(--mono); cursor: pointer; }
+.segs button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: rgba(34, 211, 238, .12); box-shadow: 0 0 12px rgba(34, 211, 238, .2); }
+.pnote { margin: 8px 0 10px; font: 500 13px var(--mono); color: var(--muted); min-height: 20px; }
+.pnote b { color: var(--warn); }
+.runctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.runctl .segs { margin-left: auto; }
+.nowrun { margin-top: 8px; font: 600 12px var(--mono); color: var(--muted); min-height: 18px; overflow-wrap: anywhere; }
+.nowrun b { color: var(--accent); }
+
+/* ---------- code views ---------- */
+.codebox { position: relative; max-height: 420px; overflow: auto; border-radius: 12px; border: 1px solid var(--line); background: #01040a; overscroll-behavior: contain; }
+.codev { list-style: none; margin: 0; padding: 8px 0; font: 500 12.5px/1.65 var(--mono); color: #c8d6e5; min-width: max-content; }
+.codev li { display: grid; grid-template-columns: 40px 1fr; padding-right: 14px; border-left: 3px solid transparent; transition: background .15s; }
+.codev .ln { color: #3d5774; text-align: right; padding-right: 12px; user-select: none; }
+.codev code { font: inherit; background: none; border: 0; padding: 0; color: inherit; white-space: pre; }
+.codev li.cur { background: rgba(34, 211, 238, .16); border-left-color: var(--accent); }
+.codev li.cur .ln { color: var(--accent); }
+.codev li.hl { background: rgba(129, 140, 248, .14); border-left-color: var(--accent2); }
+.codev li.bugline { background: rgba(251, 113, 133, .1); }
+.codev li.fixline { background: rgba(74, 222, 128, .1); }
+.k { color: #c792ea; } .f { color: #82aaff; } .n { color: #f78c6c; } .c { color: #546e7a; font-style: italic; } .s { color: #c3e88d; } .ty { color: #ffcb6b; }
+
+/* ---------- the bug ---------- */
+.bug { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 22px; align-items: start; }
+.diff { border-radius: 12px; border: 1px solid var(--line); background: #01040a; font: 500 12.5px/1.7 var(--mono); padding: 10px 0; overflow-x: auto; }
+.diff div { padding: 0 14px; white-space: pre; }
+.diff .del { background: rgba(251, 113, 133, .12); color: #fecdd3; }
+.diff .add { background: rgba(74, 222, 128, .12); color: #bbf7d0; }
+.diff .tagl { display: block; font: 700 10px var(--mono); letter-spacing: .16em; color: var(--muted); padding-top: 6px; }
+.bug ul { margin: 14px 0; padding-left: 20px; color: #c2d3e4; }
+.bug li { margin-bottom: 8px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font: 700 12px var(--mono); margin: 10px 0 0; }
+.legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+/* ---------- wiring ---------- */
+.wire { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+#wsvg svg { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+#wsvg .w { cursor: pointer; transition: opacity .15s; }
+#wsvg.focus .w:not(.on) { opacity: .14; }
+#wsvg .w.on .core { stroke-width: 6; }
+.conns { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.conns button { width: 100%; display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 9px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: rgba(6, 16, 31, .85); font: 600 13px var(--mono); cursor: pointer; }
+.conns button:hover, .conns button[aria-pressed="true"] { border-color: var(--accent); background: rgba(34, 211, 238, .08); }
+.conns i { width: 12px; height: 12px; border-radius: 3px; }
+.conns em { font-style: normal; color: var(--accent); font-weight: 800; }
+
+/* ---------- code section ---------- */
+.codewrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.codewrap .codebox { max-height: 640px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.walk { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.walk button { width: 100%; text-align: left; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--line); background: rgba(6, 16, 31, .85); cursor: pointer; transition: border-color .15s; }
+.walk button:hover, .walk button[aria-pressed="true"] { border-color: var(--accent2); background: rgba(129, 140, 248, .08); }
+.walk b { display: block; font: 700 13px var(--mono); color: var(--text); }
+.walk b span { color: var(--accent2); margin-right: 8px; }
+.walk p { margin: 3px 0 0; font-size: 14px; color: var(--muted); }
+
+/* ---------- video + what it grew into ---------- */
+.vid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.vid h3 { font-size: 19px; }
+.vid ol { margin: 0; padding-left: 22px; color: #c2d3e4; }
+.vid ol li { margin-bottom: 6px; }
+.vid ol b { color: var(--text); }
+.cmp { width: 100%; border-collapse: collapse; font-size: 15px; }
+.cmp th, .cmp td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cmp thead th { font: 700 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.cmp tbody th { font: 700 13px var(--mono); color: var(--muted); font-weight: 600; width: 32%; }
+.cmp td.up { color: var(--good); }
+.tablewrap { overflow-x: auto; }
+.hint { font: 500 12px/1.5 var(--mono); color: var(--muted); }
+.note { margin-top: 14px; font: 500 13px var(--mono); color: var(--muted); }
+.note b { color: var(--accent); }
+
+@media (max-width: 960px) {
+  .sim, .bug, .wire, .codewrap, .vid { grid-template-columns: minmax(0, 1fr); }
+  .codebox { max-height: 360px; }
+}
+@media (max-width: 480px) { .outs { grid-template-columns: 1fr; } .runctl .segs { margin-left: 0; } .hchip { right: 16px; top: 16px; font-size: 11px; } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Page">
+  <div class="wrap">
+    <a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="40" rx="10" fill="#06101f" stroke="#22d3ee" stroke-width="4"/><circle cx="24" cy="34" r="5" fill="#22d3ee"/><circle cx="40" cy="34" r="5" fill="#22d3ee"/><path d="M32 4v10" stroke="#22d3ee" stroke-width="4"/></svg><span>AKSHAJ TECH</span></a>
+    <div class="navlinks">
+      <a href="#features">Features</a><a href="#try">Try it</a><a href="#bug">The bug</a><a href="#how">How it works</a><a href="#wiring">Wiring</a>
+      <a href="#code">Code</a><a href="#parts">Parts</a><a href="#start">Build it</a><a href="#log">Build log</a><a href="#video">Video</a>
+    </div>
+    <a class="btn small gh" href="https://github.com/akshajtripathi24-ui/akshajtripathi24-ui.github.io/tree/main/automatic-trash-can/code" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <div class="kicker"><span class="dot"></span>Open source · Done · Arduino Uno · My first project</div>
+      <h1>Automatic <span class="grad">Trash Can</span></h1>
+      <p class="lead">My very first project: the OG! Bring your hand close and the lid opens by itself, so you never touch a germy lid. An Arduino Uno, an ultrasonic sensor and a servo, in 48 lines of code.</p>
+      <div class="badges"><span class="badge">Arduino Uno</span><span class="badge">HC-SR04 ultrasonic</span><span class="badge">Servo motor</span><span class="badge">Arduino C++</span><span class="badge">Cardboard</span></div>
+      <div class="btns">
+        <a class="btn primary" href="#try">▶ Try the simulator</a>
+        <a class="btn" href="#code">⬇ Get the code</a>
+      </div>
+    </div>
+    <div class="hero-wrap">
+      <div class="frame"><div class="scene" id="heroScene" role="img" aria-label="A side view of the trash can. A hand comes close to the sensor, and the lid opens."></div></div>
+      <div class="hchip" id="heroChip" aria-hidden="true">CLOSED · WATCHING</div>
+    </div>
+  </header>
+
+  <div class="stats reveal">
+    <div class="stat"><b>3</b><span>parts do all the work</span></div>
+    <div class="stat"><b>48</b><span>lines of code</span></div>
+    <div class="stat"><b>5 cm</b><span>wave this close</span></div>
+    <div class="stat"><b>5 s</b><span>the lid stays open</span></div>
+  </div>
+
+  <section id="features" class="reveal">
+    <div class="head"><p class="label">Features</p><h2>A brain, eyes and a muscle</h2>
+      <p>Three parts do all the work. Here's what each one does, the same way I explain it in my video.</p></div>
+    <div class="cards">
+      <div class="card"><span class="ico">🧠</span><h3>The brain: Arduino Uno</h3><p>Stores and runs the C++ code, powers the sensor and the servo, and decides what to do about 10 times a second.</p></div>
+      <div class="card"><span class="ico">👀</span><h3>The eyes: ultrasonic sensor</h3><p>Sends out sound too high for people to hear, and times how long the echo takes to come back. That's how far away your hand is.</p></div>
+      <div class="card"><span class="ico">💪</span><h3>The muscle: servo motor</h3><p>Turns to an exact angle when the Arduino says so: 150° to open the lid, 0° to close it.</p></div>
+      <div class="card"><span class="ico">✋</span><h3>Touchless</h3><p>Bring your hand within 5 cm of the sensor and the lid opens by itself. No germy lid to touch.</p></div>
+      <div class="card"><span class="ico">⏱️</span><h3>Open for 5 seconds</h3><p>Plenty of time to throw your trash away. Then the lid closes, waits a second, and looks again.</p></div>
+      <div class="card"><span class="ico">📦</span><h3>Made of cardboard</h3><p>The can and the lid are cardboard and tape, so you can build one with what's at home.</p></div>
+    </div>
+  </section>
+
+  <section id="try" class="reveal">
+    <div class="head"><p class="label">Try it</p><h2>Wave at the trash can</h2>
+      <p>This runs my real code, line by line, on a pretend Arduino. Drag the hand, or use the slider, and watch the line that's running light up. Start with <b>Original</b> to see the bug, then try <b>Upgrade</b> and hold your hand there.</p></div>
+    <div class="panel sim" id="sim">
+      <div>
+        <div class="simtop"><div class="state boot" id="sState">POWERING ON</div><div class="clock">t = <b id="sClock">0.000 s</b> · opened <b id="sOpens">0</b>×</div></div>
+        <div class="scene" id="simScene" role="img" aria-label="The trash can, side view. The hand's distance from the sensor is set with the slider below."></div>
+        <div class="handctl">
+          <div class="row"><label for="hand">✋ Hand: <b id="handVal">away</b></label><input type="range" id="hand" min="2" max="31" step="0.5" value="31" aria-describedby="handHelp"></div>
+          <p class="hint" id="handHelp" style="margin:4px 0 0">All the way right = nothing there. The green zone opens the lid. Under 2 cm the real sensor can't measure.</p>
+          <div class="btns">
+            <button class="btn small" type="button" data-hand="wave">✋ Quick wave</button>
+            <button class="btn small" type="button" data-hand="hold">🖐️ Hold at 4 cm</button>
+            <button class="btn small" type="button" data-hand="away">🚶 Walk away</button>
+            <label class="chk"><input type="checkbox" id="unplug"> 🔌 Unplug the sensor</label>
+          </div>
+        </div>
+        <div class="outs">
+          <div class="out"><small>Echo pin was HIGH for</small><span id="oEcho">…</span></div>
+          <div class="out"><small>dist2 = duration × 0.034 ÷ 2</small><span id="oMath">…</span></div>
+          <div class="out"><small>dist2 &gt; 0 &amp;&amp; dist2 &lt; 5</small><span id="oTest">…</span></div>
+          <div class="out"><small>The servo</small><span id="oServo">…</span></div>
+        </div>
+        <ul class="events" id="events" aria-label="What just happened"></ul>
+      </div>
+      <div>
+        <p class="lbl">Which code</p>
+        <div class="segs" role="group" aria-label="Which code to run" id="progBtns">
+          <button type="button" data-prog="original" aria-pressed="true">Original (my video)</button>
+          <button type="button" data-prog="fixed" aria-pressed="false">Fixed</button>
+          <button type="button" data-prog="upgrade" aria-pressed="false">Upgrade</button>
+        </div>
+        <p class="pnote" id="pNote"></p>
+        <div class="codebox" id="simBox"><ol class="codev" id="simCode" aria-label="The code, with the running line highlighted"></ol></div>
+        <p class="nowrun" id="nowRun" aria-live="off"></p>
+        <div class="runctl">
+          <button class="btn small" type="button" id="powerBtn">⏻ Power on again</button>
+          <button class="btn small" type="button" id="pauseBtn" aria-pressed="false">⏸ Pause</button>
+          <button class="btn small" type="button" id="stepBtn" disabled>⏭ Next line</button>
+          <div class="segs" role="group" aria-label="Speed" id="speedBtns">
+            <button type="button" data-speed="1" aria-pressed="true">1×</button>
+            <button type="button" data-speed="0.25" aria-pressed="false">¼×</button>
+            <button type="button" data-speed="0.05" aria-pressed="false">1⁄20×</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>Real timing at 1×.</b> Slow it to 1⁄20× to watch every step, or pause and go one line at a time. It matches the real code call for call: I ran both side by side for 67,814 Arduino calls. The picture is a side view; the servo's real angle is the number by the servo.</p>
+  </section>
+
+  <section id="bug" class="reveal">
+    <div class="head"><p class="label">The bug</p><h2>A mix-up in line 18</h2>
+      <p>I came back to my first code to make this page, and found one. Line 18 says 150° is the closed position. But the loop uses 150° to <b>open</b> the lid, and 0° to close it.</p></div>
+    <div class="bug">
+      <div>
+        <div class="diff" aria-label="The fix">
+          <span class="tagl">&nbsp;&nbsp;ORIGINAL</span>
+          <div class="del">16   // Attach servo and set to closed position</div>
+          <div class="del">18   myServo.write(150);  // Set to 150 degrees as the closed position</div>
+          <span class="tagl">&nbsp;&nbsp;FIXED</span>
+          <div class="add">16   // Attach servo and start with the lid closed (0 degrees)</div>
+          <div class="add">18   myServo.write(0);    // 0 degrees = closed, the same as in loop()</div>
+        </div>
+        <ul>
+          <li>So every time it powers on, the first thing it does is tell the lid to <b>open</b>. The loop only says "close" after its first measurement.</li>
+          <li><b>Nothing in front:</b> that's 38.5 ms later. The arm only gets about 24° before it turns back: a twitch, or nothing you'd notice.</li>
+          <li><b>Sensor unplugged, or a loose wire:</b> <code>pulseIn()</code> waits a whole second for an echo, so the lid swings all the way open for a second, every time.</li>
+          <li><b>The fix is one number:</b> <code>write(0)</code>. My video already explains line 18 as <code>write(0)</code>, so now the code matches the video too.</li>
+        </ul>
+        <div class="btns"><button class="btn primary" type="button" id="slowBug">▶ Watch it in slow motion</button><button class="btn" type="button" id="unplugBug">🔌 Try it unplugged</button></div>
+      </div>
+      <div class="panel chart">
+        <p class="lbl">The servo arm, right after power-on</p>
+        <div class="segs" role="group" aria-label="What's in front of the sensor" id="chartBtns">
+          <button type="button" data-chart="none" aria-pressed="true">Nothing in front</button>
+          <button type="button" data-chart="unplugged" aria-pressed="false">Sensor unplugged</button>
+        </div>
+        <div id="chart" style="margin-top:12px"></div>
+        <div class="legend"><span><i style="background:#fb7185"></i>Original</span><span><i style="background:#4ade80"></i>Fixed</span></div>
+        <p class="note" style="margin-top:8px">Worked out by the simulator from the real code, with an arm that turns 600° a second, like an SG90. Real servos vary a little.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="reveal">
+    <div class="head"><p class="label">How it works</p><h2>Measure, decide, move</h2>
+      <p>The Arduino does the same few things over and over, about 10 times a second. The clever part is how the sensor measures: with an echo.</p></div>
+    <div class="tabs" role="tablist" aria-label="Diagrams">
+      <button role="tab" id="t-loop" aria-controls="p-loop" aria-selected="true">The loop</button>
+      <button role="tab" id="t-sound" aria-controls="p-sound" aria-selected="false" tabindex="-1">How the sensor measures</button>
+    </div>
+    <div class="panel">
+      <figure role="tabpanel" id="p-loop" aria-labelledby="t-loop"><img src="images/how-it-works.svg" data-zoom alt="Power on, then over and over: measure; if a hand is closer than 5 cm, open, wait 5 s, close and pause 1 s; if not, stay closed; wait 0.1 s" loading="lazy" width="1200" height="680"><figcaption>Click a diagram to see it bigger.</figcaption></figure>
+      <figure role="tabpanel" id="p-sound" aria-labelledby="t-sound" hidden><img src="images/sound.svg" data-zoom alt="The sensor sends 8 clicks of 40 kHz sound; the echo pin stays HIGH for 233 µs for a hand 4 cm away; 233 × 0.034 ÷ 2 = 3.96, which becomes 3 cm" loading="lazy" width="1200" height="600"><figcaption>The numbers are for a hand 4 cm away.</figcaption></figure>
+    </div>
+    <div class="callouts">
+      <div class="callout info"><b>ℹ️ Why ÷ 2?</b> The sound goes to your hand and back, so the time is for twice the distance.</div>
+      <div class="callout info"><b>ℹ️ Why it opens a little past 5 cm.</b> The code uses 340 m/s for sound (it's about 343 m/s in a room), and the Uno drops the decimals. So 4 cm reads as 3 cm, and anything closer than about 5.05 cm opens the lid.</div>
+    </div>
+  </section>
+
+  <section id="wiring" class="reveal">
+    <div class="head"><p class="label">Wiring</p><h2>Wire it up</h2>
+      <p>Seven wires to the parts, and two to the breadboard. Everything shares 5V and GND through the breadboard's + and − rails, like in my video. Tap a wire to follow it.</p></div>
+    <div class="wire">
+      <div class="panel"><div id="wsvg"><img src="images/wiring.svg" data-zoom alt="The wiring: the sensor's Trig on pin 5 and Echo on pin 6, the servo's orange wire on pin 3, and every red wire on 5V and every black or brown wire on GND" width="960" height="560"></div></div>
+      <ul class="conns" id="conns">
+        <li><button type="button" data-w="trig" aria-pressed="false"><i style="background:#facc15"></i><span>Sensor <b>Trig</b></span><em>pin 5</em></button></li>
+        <li><button type="button" data-w="echo" aria-pressed="false"><i style="background:#22c55e"></i><span>Sensor <b>Echo</b></span><em>pin 6</em></button></li>
+        <li><button type="button" data-w="vcc" aria-pressed="false"><i style="background:#ef4444"></i><span>Sensor <b>VCC</b></span><em>5V (+)</em></button></li>
+        <li><button type="button" data-w="hgnd" aria-pressed="false"><i style="background:#9ca3af"></i><span>Sensor <b>GND</b></span><em>GND (−)</em></button></li>
+        <li><button type="button" data-w="sig" aria-pressed="false"><i style="background:#fb923c"></i><span>Servo <b>orange</b> (signal)</span><em>pin 3</em></button></li>
+        <li><button type="button" data-w="s5v" aria-pressed="false"><i style="background:#ef4444"></i><span>Servo <b>red</b></span><em>5V (+)</em></button></li>
+        <li><button type="button" data-w="sgnd" aria-pressed="false"><i style="background:#a16207"></i><span>Servo <b>brown</b></span><em>GND (−)</em></button></li>
+        <li><button type="button" data-w="u5v" aria-pressed="false"><i style="background:#ef4444"></i><span>Uno <b>5V</b></span><em>+ rail</em></button></li>
+        <li><button type="button" data-w="ugnd" aria-pressed="false"><i style="background:#9ca3af"></i><span>Uno <b>GND</b></span><em>− rail</em></button></li>
+      </ul>
+    </div>
+    <div class="callouts">
+      <div class="callout"><b>⚠️ Unplug the USB cable while you wire.</b> And check Trig and Echo: swapped, the lid never opens.</div>
+      <div class="callout info"><b>ℹ️ Some servos have black, red and white wires.</b> Black is GND, red is 5V and white (or yellow) is the signal.</div>
+      <div class="callout info"><b>ℹ️ Uno restarts when the lid moves?</b> The servo is pulling too much power from the USB. A 100–470 µF capacitor across its red and brown wires, or a separate 5 V supply with the GNDs joined, fixes it.</div>
+    </div>
+  </section>
+
+  <section id="code" class="reveal">
+    <div class="head"><p class="label">The code</p><h2>Three versions</h2>
+      <p><b>Original</b> is exactly my video's code. <b>Fixed</b> changes one line. <b>Upgrade</b> keeps the lid open while your hand is there, like my Pi Smart Home. Click a step to see its lines.</p></div>
+    <div class="tabs" role="tablist" aria-label="Code versions">
+      <button role="tab" id="t-c-original" aria-controls="p-c-original" aria-selected="true">Original</button>
+      <button role="tab" id="t-c-fixed" aria-controls="p-c-fixed" aria-selected="false" tabindex="-1">Fixed ✓</button>
+      <button role="tab" id="t-c-upgrade" aria-controls="p-c-upgrade" aria-selected="false" tabindex="-1">Upgrade</button>
+    </div>
+    <div class="panel">
+      <div role="tabpanel" id="p-c-original" aria-labelledby="t-c-original" data-code="original"></div>
+      <div role="tabpanel" id="p-c-fixed" aria-labelledby="t-c-fixed" data-code="fixed" hidden></div>
+      <div role="tabpanel" id="p-c-upgrade" aria-labelledby="t-c-upgrade" data-code="upgrade" hidden></div>
+    </div>
+    <p class="note">All three compile for a real Arduino Uno with no warnings, using under 5 KB of its 32 KB. The Servo library comes with the Arduino IDE.</p>
+  </section>
+
+  <section id="parts" class="reveal">
+    <div class="head"><p class="label">Parts</p><h2>What you need</h2>
+      <p>Tick the parts off as you find them: this page remembers your list.</p></div>
+    <div class="panel">
+      <div class="parts-top"><b id="tc-parts-count">0 of 7 parts ready</b><div class="meter"><i id="tc-parts-bar"></i></div></div>
+      <ul class="parts" data-checklist="tc-parts">
+        <li><label><input type="checkbox"><span><span class="nm">Arduino Uno + USB cable</span><span class="ds">The brain. The cable uploads the code and powers everything</span></span><span class="pin">USB</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">HC-SR04 ultrasonic sensor</span><span class="ds">The eyes: measures from 2 to 400 cm</span></span><span class="pin">pins 5, 6</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Servo motor (like an SG90)</span><span class="ds">The muscle: lifts the lid</span></span><span class="pin">pin 3</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Breadboard</span><span class="ds">Shares 5V and GND with every part</span></span><span class="pin">+ −</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Jumper wires (about 9)</span><span class="ds">7 to the parts, 2 for the Uno's 5V and GND</span></span><span class="pin">9</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Cardboard</span><span class="ds">A box for the can, and a flap for the lid</span></span><span class="pin">box</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Tape or hot glue</span><span class="ds">The lid's hinge, and holding the servo and sensor (hot glue with an adult)</span></span><span class="pin">hinge</span></label></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="start" class="reveal">
+    <div class="head"><p class="label">Build it</p><h2>Build your own in five steps</h2>
+      <p>No soldering. You need the free Arduino IDE on a computer.</p></div>
+    <div class="steps">
+      <div class="step"><h3>Wire it</h3><p>Follow the wiring above, with the USB cable unplugged. Check that Trig is on pin 5 and Echo is on pin 6.</p></div>
+      <div class="step"><h3>Upload the code</h3><p>Download <a href="code/automatic_trash_can/automatic_trash_can.ino" download>automatic_trash_can.ino</a> and open it in the Arduino IDE. Pick <b>Tools › Board › Arduino Uno</b> and your port under <b>Tools › Port</b>, then press <b>Upload</b> (→).</p></div>
+      <div class="step"><h3>Line up the servo</h3><p>With the code running and nothing in front of the sensor, the servo sits at 0°. Now push the servo's arm on so the lid is just closed. Then 150° will open it.</p></div>
+      <div class="step"><h3>Build the can</h3><p>Tape the lid on at the back as a hinge. Fix the servo at the back so its arm lifts the lid. Mount the sensor on the front, facing out, with nothing within 5 cm of it.</p></div>
+      <div class="step"><h3>Test it</h3><p>Hold your hand 2 to 4 cm from the sensor. The lid opens to 150°, stays open 5 seconds, then closes.</p></div>
+    </div>
+    <div class="callouts">
+      <div class="callout"><b>Lid never opens?</b> Your hand has to be really close: 2 to 5 cm. Under 2 cm the sensor can't measure. And check Trig and Echo aren't swapped.</div>
+      <div class="callout"><b>Lid keeps opening by itself?</b> Something is within 5 cm of the sensor, like a wall or the can's own lid.</div>
+      <div class="callout"><b>Lid opens for a second when you plug it in?</b> That's the line 18 bug. Use the fixed code.</div>
+      <div class="callout"><b>Servo buzzes when it's closed?</b> The lid is pushing back on it. Put the arm back on so 0° is just closed.</div>
+    </div>
+  </section>
+
+  <section id="log" class="reveal">
+    <div class="head"><p class="label">Build log</p><h2>What I found, and how I fixed it</h2>
+      <p>In December 2026 I came back to my very first code to make this page. I ran it on a computer with a pretend sensor and servo, and this is what I found. Click one to open it.</p></div>
+    <div class="log">
+      <details><summary><span class="n">01</span><span class="t">150° meant "open" in one place and "closed" in another</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Line 18 said 150° was closed, but <code>loop()</code> opens the lid with 150°. So at every power-on it told the lid to open: a twitch with nothing in front, and a whole second wide open with the sensor unplugged.</p><p class="fx">Line 18 is now <code>myServo.write(0);</code>. One number. Both versions are on this page.</p></div></details>
+      <details><summary><span class="n">02</span><span class="t">My video and my code didn't match</span><span class="chev">▶</span></summary><div class="body"><p class="pb">In the video I explain line 18 as <code>myServo.write(0)</code>, but the code said <code>write(150)</code>.</p><p class="fx">The fixed code matches the video now.</p></div></details>
+      <details><summary><span class="n">03</span><span class="t">Checking the code without the parts</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Make sure the code works, and that this page's simulator really does what the Arduino does.</p><p class="fx">All three versions compile for a real Uno with no warnings. Then the real code ran on a computer with a pretend sensor and servo, next to the simulator: 102 runs and 67,814 Arduino calls, every one the same, to the microsecond. Plus 18 checks of what the lid should do: 120 of 120 passed.</p></div></details>
+      <details><summary><span class="n">04</span><span class="t">A hand at 4 cm reads as 3 cm</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The code uses 340 m/s for the speed of sound (it's about 343 m/s in a room), and an <code>int</code> drops the decimals.</p><p class="fx">Nothing to fix: it just means the lid opens for anything closer than about 5.05 cm, not exactly 5. Good to know when you test it.</p></div></details>
+      <details><summary><span class="n">05</span><span class="t">The lid can close on your hand</span><span class="chev">▶</span></summary><div class="body"><p class="pb">During <code>delay(5000)</code> the Arduino can't see anything. After 5 seconds it closes even if your hand is still there, then opens again 1.1 seconds later.</p><p class="fx">The upgrade remembers when it last saw your hand, and closes 5 seconds after your hand is gone. My Pi Smart Home's trash can works that way too.</p></div></details>
+      <details><summary><span class="n">06</span><span class="t">A blind spot under 2 cm</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The HC-SR04 measures from 2 to 400 cm, so a hand right on the sensor may not open the lid.</p><p class="fx">Hold your hand 2 to 4 cm away. My Pi Smart Home opens at 15 cm, so you don't have to get as close.</p></div></details>
+    </div>
+  </section>
+
+  <section id="video" class="reveal">
+    <div class="head"><p class="label">Video</p><h2>Watch me build it</h2>
+      <p>The whole build is on my YouTube channel, from the parts to the code to the test.</p></div>
+    <div class="panel vid">
+      <div>
+        <h3>DIY Automatic Trash Can! Using Arduino &amp; Ultrasonic Sensor</h3>
+        <p style="color:var(--muted);margin:0 0 18px">How it works, setting up the cardboard and sensors, and wiring everything together to make a smart automatic trash can for your workspace.</p>
+        <div class="btns"><a class="btn primary" id="videoLink" href="https://www.youtube.com/results?search_query=%22DIY+Automatic+Trash+Can%21+Using+Arduino+%26+Ultrasonic+Sensor%22" target="_blank" rel="noopener">▶ Watch on YouTube ↗</a></div>
+      </div>
+      <div>
+        <p class="lbl">In the video</p>
+        <ol>
+          <li><b>The idea:</b> a trash can you never have to touch</li>
+          <li><b>The parts:</b> the brain, the eyes and the muscle</li>
+          <li><b>Wiring and building:</b> every pin, and mounting it on the lid</li>
+          <li><b>The code:</b> step by step, and uploading it</li>
+          <li><b>The test:</b> hands-free opening and closing</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="next" class="reveal">
+    <div class="head"><p class="label">What came next</p><h2>It grew into a smart home</h2>
+      <p>This trash can became one part of my Pi Smart Home, with a Raspberry Pi 5 as the brain.</p></div>
+    <div class="panel tablewrap">
+      <table class="cmp">
+        <thead><tr><th scope="col"></th><th scope="col">🗑️ This trash can</th><th scope="col">🏠 In my Pi Smart Home</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">The brain</th><td>Arduino Uno</td><td class="up">Raspberry Pi 5</td></tr>
+          <tr><th scope="row">Opens when your hand is within</th><td>5 cm</td><td class="up">15 cm</td></tr>
+          <tr><th scope="row">The lid opens to</th><td>150°</td><td>150°</td></tr>
+          <tr><th scope="row">Closes</th><td>5 s after opening, even if your hand is there</td><td class="up">5 s after your hand is gone</td></tr>
+          <tr><th scope="row">Counts how often it's used</th><td>No</td><td class="up">Yes, on its website</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="btns" style="margin-top:16px"><a class="btn" href="../pi-smart-home/">🏠 See the Pi Smart Home →</a></div>
+  </section>
+
+  <section class="reveal">
+    <div class="cta">
+      <h2>Build your own</h2>
+      <p>All three versions of the code, the diagrams and the tests are on GitHub. MIT licensed.</p>
+      <div class="btns"><a class="btn primary" href="https://github.com/akshajtripathi24-ui/akshajtripathi24-ui.github.io/tree/main/automatic-trash-can/code" target="_blank" rel="noopener">The code on GitHub ↗</a><a class="btn" href="../">See all my projects</a></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="head"><p class="label">More projects</p><h2>Every project page</h2></div>
+    <div class="more" data-more><a href="../"><span>🤖</span>All my projects</a></div>
+  </section>
+</main>
+
+<footer><div><b>AKSHAJ TECH</b></div><div>Automatic Trash Can · MIT License · <span id="year">2026</span></div></footer>
+<script src="../assets/project.js"></script>
+<script src="programs.js"></script>
+<script src="sim.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

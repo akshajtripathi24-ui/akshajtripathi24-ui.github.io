@@ -1,0 +1,20 @@
+# Akshaj Tech: standing rules
+
+These are Akshaj's standing instructions for working on this site and on his projects. Follow them without being asked.
+
+## Keep the projects page up to date, every time
+Whenever a project **starts**, **changes status**, hits a **milestone**, or a **bug is found or fixed**:
+1. Update `projects.json` (status, milestones, highlights, `page`, `github`, and `updated`). The main page, the "Project pages" section
+   and every page's "Every project page" strip are all built from it.
+2. If the project has a page (`<project>/index.html`), add the problem and the fix to its **Build log**.
+3. Update the same project on the monday.com **My Projects** board (board 18442674130; the project page link is the `link_mm9pa0b2` column).
+4. Commit, push, and check that the GitHub Pages deploy succeeded (`gh run list -R akshajtripathi24-ui/akshajtripathi24-ui.github.io -L 1`).
+
+## Raspberry Pi projects
+- Each one has its own GitHub repo with all the instructions and a build log of every problem.
+- Deliver code to the Pi with `git pull` from that repo.
+
+## Project pages
+- Use the shared look: `assets/project.css` and `assets/project.js`.
+- Be honest: build logs only list real problems, and demos say what is simulated or recorded.
+- Before pushing, test with Playwright at desktop and phone width: no console errors and no sideways scrolling.
