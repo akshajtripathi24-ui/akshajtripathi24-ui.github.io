@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const NS = "http://www.w3.org/2000/svg";
-  const GH = "https://github.com/akshajtripathi24-ui/akshajtripathi24-ui.github.io";
+  const GH = "https://github.com/akshajtripathi24-ui/automatic-trash-can";
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const setText = (e, s) => { if (e.textContent !== s) e.textContent = s; };
   const setHTML = (e, s) => { if (e._h !== s) { e.innerHTML = s; e._h = s; } };
@@ -407,7 +407,7 @@
     const id = panel.dataset.code, file = S.PROGRAMS[id].file;
     panel.innerHTML = `<div class="tools"><button class="btn small" type="button" data-copy>📋 Copy the code</button>
       <a class="btn small" href="code/${file}/${file}.ino" download>⬇ ${file}.ino</a>
-      <a class="btn small" href="${GH}/blob/main/automatic-trash-can/code/${file}/${file}.ino" target="_blank" rel="noopener">GitHub ↗</a></div>
+      <a class="btn small" href="${GH}/blob/main/${file}/${file}.ino" target="_blank" rel="noopener">GitHub ↗</a></div>
       <div class="codewrap"><div class="codebox"><ol class="codev" aria-label="${file}.ino"></ol></div>
       <ul class="walk">${WALK[id].map(([[a, b], t, d], i) => `<li><button type="button" aria-pressed="false" data-i="${i}"><b><span>${a === b ? a : a + "–" + b}</span>${esc(t)}</b><p>${esc(d)}</p></button></li>`).join("")}</ul></div>`;
     const ol = panel.querySelector("ol"), box = panel.querySelector(".codebox");

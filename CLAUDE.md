@@ -14,6 +14,11 @@ Whenever a project **starts**, **changes status**, hits a **milestone**, or a **
 - Each one has its own GitHub repo with all the instructions and a build log of every problem.
 - Deliver code to the Pi with `git pull` from that repo.
 
+## Every project has its own repo
+- The code's home is the project's own repo (the `github` link in `projects.json`), with a README, the instructions and a build log.
+- The Automatic Trash Can's repo is `akshajtripathi24-ui/automatic-trash-can`. `automatic-trash-can/code/` on this site is a copy for the page:
+  change the repo first, copy the `.ino` files over, run `automatic-trash-can/tools/embed.py`, and re-run the parity check.
+
 ## Project pages
 - Use the shared look: `assets/project.css` and `assets/project.js`.
 - Be honest: build logs only list real problems, and demos say what is simulated or recorded.
