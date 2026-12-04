@@ -355,13 +355,19 @@
     for (let ms = 0; ms <= until; ms += stepMs) g += `<text x="${X(ms)}" y="${y1 + 18}" text-anchor="middle">${ms}</text>`;
     const close = uo.events.find((e) => e[2] === "write" && e[3] === 0), closeMs = close[0] / 1000;
     const peak = Math.max(...o.map((p) => p[1])), peakAt = o.find((p) => p[1] === peak)[0];
-    g += `<line x1="${X(closeMs)}" y1="${y0}" x2="${X(closeMs)}" y2="${y1}" stroke="#fb7185" stroke-dasharray="4 4" opacity=".7"/>`;
-    const right = X(closeMs) < (x0 + x1) / 2;
-    g += `<text x="${X(closeMs) + (right ? 6 : -6)}" y="${y0 + 30}" fill="#fecdd3" text-anchor="${right ? "start" : "end"}">loop() says 0° at ${closeMs.toFixed(1)} ms</text>`;
-    g += `<text x="${X(0) + 6}" y="${y0 + 10}" fill="#fecdd3">line 18 says 150° at 0 ms</text>`;
+    const right = X(closeMs) < (x0 + x1) / 2, big = peak >= 149;
+    g += `<line x1="${X(closeMs)}" y1="${big ? y0 : y0 + 16}" x2="${X(closeMs)}" y2="${y1}" stroke="#fb7185" stroke-dasharray="4 4" opacity=".7"/>`;
+    // Wide open (sensor unplugged): the labels go above and under the flat top, so they don't sit on each other.
+    const loopY = big ? Y(peak) + 40 : y0 + 30;
+    g += `<text x="${X(closeMs) + (right ? 6 : -6)}" y="${loopY}" fill="#fecdd3" text-anchor="${right ? "start" : "end"}">loop() says 0° at ${closeMs.toFixed(1)} ms</text>`;
+    g += big ? `<text x="${X(peakAt) + 10}" y="${Y(peak) + 22}" fill="#fecdd3">line 18 says 150° at 0 ms</text>`
+      : `<text x="${X(0) + 6}" y="${y0 + 10}" fill="#fecdd3">line 18 says 150° at 0 ms</text>`;
     g += `<path d="${path(f)}" fill="none" stroke="#4ade80" stroke-width="3"/>`;
     g += `<path d="${path(o)}" fill="none" stroke="#fb7185" stroke-width="3" stroke-linejoin="round"/>`;
-    g += `<circle cx="${X(peakAt)}" cy="${Y(peak)}" r="4.5" fill="#fb7185"/><text x="${X(peakAt) + 9}" y="${Y(peak) - 8}" fill="#fb7185" font-weight="800">${peak >= 149 ? "150°: wide open" : "+" + Math.round(peak) + "°: a twitch"}</text>`;
+    const topEnd = o.filter((p) => p[1] === peak).pop()[0];
+    g += `<circle cx="${X(peakAt)}" cy="${Y(peak)}" r="4.5" fill="#fb7185"/>` + (big
+      ? `<text x="${(X(peakAt) + X(topEnd)) / 2}" y="${Y(peak) - 9}" fill="#fb7185" font-weight="800" text-anchor="middle">150°: wide open</text>`
+      : `<text x="${X(peakAt) + 9}" y="${Y(peak) - 8}" fill="#fb7185" font-weight="800">+${Math.round(peak)}°: a twitch</text>`);
     g += `<text x="${(x0 + x1) / 2}" y="${H - 6}" text-anchor="middle">milliseconds after power-on</text>`;
     $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${mode === "none" ? `Nothing in front: the original's arm twitches to about ${Math.round(peak)}° and back within ${Math.round(closeMs * 2)} ms. The fixed one stays at 0°.` : "Sensor unplugged: the original's arm goes all the way to 150° and stays there for a second. The fixed one stays at 0°."}" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" fill="#8aa3bd">${g}</svg>`;
   }
