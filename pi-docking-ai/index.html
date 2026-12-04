@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pi Docking AI · Akshaj Tech</title>
+<meta name="description" content="A Raspberry Pi that teaches itself to dock a space capsule with a space station, using evolution and tiny neural networks. Train it and race it in your browser.">
+<meta property="og:title" content="Pi Docking AI · Akshaj Tech">
+<meta property="og:description" content="An AI that teaches itself to dock with a space station. Watch it learn in your browser, then race it.">
+<meta property="og:image" content="https://akshajtripathi24-ui.github.io/pi-docking-ai/images/docked.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E🛸%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/project.css">
+<style>
+/* ---------- hero: a pilot that taught itself ---------- */
+.herocv { display: block; width: 100%; border-radius: 10px; background: #01030a; }
+.herocard { position: absolute; right: -14px; bottom: -22px; padding: 12px 16px; border-radius: 12px; background: #01040a; border: 1px solid var(--line2);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .55); font: 600 13px/1.8 var(--mono); max-width: 260px; }
+.herocard b { color: var(--accent); }
+
+/* ---------- the lab ---------- */
+.labbar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 14px; }
+.labbar.under { margin: 14px 0 0; }
+.labbar[hidden] { display: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: #040b17; }
+.seg button, .tog { padding: 7px 11px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); font: 700 12px var(--mono); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: rgba(34, 211, 238, .16); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tog { border: 1px solid var(--line); background: #040b17; }
+.tog[aria-pressed="true"] { color: var(--accent); border-color: var(--line2); }
+.labbar select, .xp select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line2); background: #040b17; color: var(--text); font: 600 13px var(--mono); max-width: 100%; }
+.labbar label { font: 600 12px var(--mono); color: var(--muted); display: inline-flex; gap: 8px; align-items: center; }
+.btn[disabled] { opacity: .6; cursor: default; }
+.stagebox { position: relative; border-radius: 12px; border: 1px solid var(--line); overflow: hidden; background: #01030a; }
+.stagebox canvas { display: block; width: 100%; touch-action: manipulation; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font: 700 12px var(--mono); color: var(--good); border: 1px solid #14532d; background: #04190d; }
+.pill.off { color: var(--muted); border-color: var(--line); background: #040b17; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.pad[hidden] { display: none; }
+.pad button { padding: 16px 6px; border-radius: 12px; border: 1px solid var(--line2); background: #06101f; color: var(--text); font: 700 14px var(--mono); user-select: none; -webkit-user-select: none; touch-action: none; }
+.pad button.held { background: rgba(34, 211, 238, .2); border-color: var(--accent); }
+.result { margin: 0; font-size: 15px; color: #c2d3e4; min-height: 24px; }
+.result .pb { color: var(--warn); font-weight: 600; }
+.result .muted { color: var(--muted); }
+.keys { font: 600 12px var(--mono); color: var(--muted); }
+.keys kbd { font: 700 11px var(--mono); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line2); background: #06101f; color: var(--text); }
+.labgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; margin-top: 16px; }
+.labgrid2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.box { padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: #040b17; min-width: 0; }
+.box .lbl { font: 700 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.bignum { font: 800 40px/1 var(--disp); color: var(--accent); margin: 0 0 10px; }
+.lvlrow { font: 600 13px var(--mono); margin: 0 0 6px; }
+.lvlrow b { color: var(--text); }
+.lvlbar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0 0 6px; }
+.lvlbar span { height: 9px; border-radius: 99px; background: #0d2238; }
+.lvlbar span.done { background: var(--accent); }
+.lvlbar span.now { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+.note { font: 500 12px var(--mono); color: var(--muted); margin: 0 0 10px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; font: 600 13px var(--mono); margin: 0; }
+.kv dt { color: var(--muted); font-weight: 500; }
+.kv dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 250px; overflow: auto; font-size: 14px; }
+.feed li { padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); background: #01040a; color: #c2d3e4; }
+.feed li span { display: block; font: 700 11px var(--mono); color: var(--muted); }
+.feed li.big { border-color: #14532d; background: #04190d; color: #bbf7d0; }
+.feed:empty::before { content: "Milestones show up here: the first docking, every level-up…"; color: var(--muted); font-size: 14px; }
+.chart { display: block; width: 100%; height: 230px; }
+.chart .grid { stroke: #123049; stroke-width: 1; }
+.chart .grid.dock { stroke: #14532d; stroke-dasharray: 4 4; }
+.chart .lvl { stroke: #4b6b8a; stroke-width: 1; stroke-dasharray: 3 4; }
+.chart .ax { fill: var(--muted); font: 600 11px var(--mono); }
+.chart .ax.good { fill: var(--good); }
+.chart .bestl { fill: none; stroke: #22d3ee; stroke-width: 2; stroke-linejoin: round; }
+.chart .avg { fill: none; stroke: #818cf8; stroke-width: 1.5; stroke-linejoin: round; opacity: .85; }
+.key { display: flex; gap: 14px; font: 600 11px var(--mono); color: var(--muted); letter-spacing: 0; text-transform: none; }
+.key i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.brain svg { display: block; width: 100%; height: auto; }
+.brain text { fill: #9fb4c9; font: 500 15px var(--sans); }
+.brain text.v { fill: var(--text); font-weight: 700; }
+.xp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.xp label { display: grid; gap: 4px; font: 600 12px var(--mono); color: var(--muted); }
+.xp .chk { grid-column: 1 / -1; display: flex; gap: 8px; align-items: flex-start; font: 500 13px var(--sans); color: #c2d3e4; }
+.xp .chk input { margin-top: 3px; accent-color: var(--accent); }
+.runs { width: 100%; border-collapse: collapse; font: 600 12px var(--mono); margin-top: 12px; }
+.runs th, .runs td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.runs th { color: var(--muted); font-weight: 700; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+.runs tr.cur td { color: var(--accent); }
+.tscroll { overflow-x: auto; }
+.ideas { margin: 12px 0 0; padding-left: 18px; color: #c2d3e4; font-size: 14px; }
+.ideas li { margin: 4px 0; }
+
+/* ---------- how it learns, levels ---------- */
+.pipe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.pipe .st { position: relative; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(6, 16, 31, .9); }
+.pipe .st span { font-size: 26px; display: block; margin-bottom: 6px; }
+.pipe .st b { display: block; font: 800 13px var(--disp); color: var(--accent); margin-bottom: 6px; }
+.pipe .st p { margin: 0; color: var(--muted); font-size: 14px; }
+.pipe .st:not(:last-child)::after { content: "→"; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); color: var(--accent); font: 800 16px var(--mono); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; margin-top: 22px; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tbl th, .tbl td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.tbl td.n { font: 800 15px var(--disp); color: var(--accent); }
+.tbl td small { display: block; color: var(--muted); font-size: 13px; }
+.sc { font: 700 13px var(--mono); white-space: nowrap; }
+.sc.g { color: var(--good); } .sc.w { color: var(--warn); } .sc.b { color: var(--bad); } .sc.m { color: var(--muted); }
+
+@media (max-width: 1000px) { .labgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .labgrid > :last-child { grid-column: 1 / -1; } .labgrid2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 960px) { .pipe { grid-template-columns: 1fr 1fr; } .pipe .st::after { display: none; } .two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .labgrid { grid-template-columns: minmax(0, 1fr); } .herocard { right: 8px; } .bignum { font-size: 32px; } }
+@media (max-width: 520px) { .pipe { grid-template-columns: 1fr; } .xp { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Page">
+  <div class="wrap">
+    <a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="40" rx="10" fill="#06101f" stroke="#22d3ee" stroke-width="4"/><circle cx="24" cy="34" r="5" fill="#22d3ee"/><circle cx="40" cy="34" r="5" fill="#22d3ee"/><path d="M32 4v10" stroke="#22d3ee" stroke-width="4"/></svg><span>AKSHAJ TECH</span></a>
+    <div class="navlinks">
+      <a href="#features">Features</a><a href="#try">Try it</a><a href="#how">How it learns</a><a href="#levels">Levels</a>
+      <a href="#screens">Screens</a><a href="#log">Build log</a><a href="#start">Get started</a>
+    </div>
+    <a class="btn small gh" href="https://github.com/akshajtripathi24-ui/pi-docking-ai" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <div class="kicker"><span class="dot"></span>Open source · Done · Raspberry Pi</div>
+      <h1>Pi <span class="grad">Docking</span> AI</h1>
+      <p class="lead">A Raspberry Pi that teaches itself to dock a space capsule with a space station. Nobody tells it how to fly: generations of tiny AI pilots try, the best ones have "children", and it goes from spinning and crashing to gliding into the port at walking speed. You can train one right here, then race it.</p>
+      <div class="badges"><span class="badge">Raspberry Pi</span><span class="badge">Python</span><span class="badge">Neural networks</span><span class="badge">Evolution</span><span class="badge">No packages</span><span class="badge">No extra parts</span></div>
+      <div class="btns">
+        <a class="btn primary" href="#try">▶ Train your own AI</a>
+        <a class="btn" href="#try" id="raceLink">🎮 Race the AI</a>
+        <a class="btn" href="https://github.com/akshajtripathi24-ui/pi-docking-ai" target="_blank" rel="noopener">View on GitHub ↗</a>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div class="frame"><canvas class="herocv" id="heroCv" role="img" aria-label="An AI pilot flying a capsule up to the space station's docking port"></canvas></div>
+      <div class="herocard"><b>🤖 Nobody programmed this.</b><br>It learned to fly by evolution.<br><span id="heroLvl" style="color:var(--muted)">Loading the pilot…</span></div>
+    </div>
+  </header>
+
+  <div class="stats reveal">
+    <div class="stat"><b>7</b><span>levels, up to real astronaut rules</span></div>
+    <div class="stat"><b>60</b><span>AI pilots per generation</span></div>
+    <div class="stat"><b>147</b><span>numbers in its whole brain</span></div>
+    <div class="stat"><b>19</b><span>problems solved (build log)</span></div>
+  </div>
+
+  <section id="features" class="reveal">
+    <div class="head"><p class="label">Features</p><h2>Watch an AI learn to fly</h2>
+      <p>It's written from scratch in plain Python, with no AI libraries and no training data. All you need is the Pi.</p></div>
+    <div class="cards">
+      <div class="card"><span class="ico">🧠</span><h3>Learns by itself</h3><p>Generations of AI pilots try to dock. The best ones survive and have children with small random changes. Nobody tells it how to fly.</p></div>
+      <div class="card"><span class="ico">🚀</span><h3>Real physics</h3><p>Thrusters, momentum, spin and limited fuel. In space nothing slows you down, so it has to learn to brake.</p></div>
+      <div class="card"><span class="ico">🎯</span><h3>7 levels</h3><p>From a short final approach to spinning from 100 m away, real astronaut rules (0.1 m/s), and flying all the way around the station.</p></div>
+      <div class="card"><span class="ico">🌍</span><h3>Realistic look</h3><p>Solar arrays, radiators and docking lights, Earth turning below with clouds and city lights, exhaust, and a capture animation.</p></div>
+      <div class="card"><span class="ico">🐝</span><h3>Swarm</h3><p>Watch all 60 pilots of a generation fly at once, colored by how each one ended.</p></div>
+      <div class="card"><span class="ico">🆚</span><h3>Then vs now</h3><p>Generation 1 and today's champion, side by side, from the same start.</p></div>
+      <div class="card"><span class="ico">🎥</span><h3>Docking camera</h3><p>The view from the capsule's nose, with a crosshair and a docking target, like real astronauts use.</p></div>
+      <div class="card"><span class="ico">🔬</span><h3>See inside its brain</h3><p>A live picture of the neural network, with neurons lighting up as it flies.</p></div>
+      <div class="card"><span class="ico">🎮</span><h3>Race the AI</h3><p>Fly it yourself with the keyboard (or buttons on a phone) against the AI's ghost, with a top-10 leaderboard for each level.</p></div>
+      <div class="card"><span class="ico">📱</span><h3>Phone alerts</h3><p>Your phone buzzes when it docks for the first time and at every level-up.</p></div>
+      <div class="card"><span class="ico">🧪</span><h3>Experiments</h3><p>Change the neurons, the population or the mutations, start over, and compare, like a real AI researcher.</p></div>
+      <div class="card"><span class="ico">🌡️</span><h3>Pi-friendly</h3><p>Uses 3 of the Pi's 4 cores, rests if it gets hotter than 75 °C, saves its progress, and starts when the Pi boots.</p></div>
+    </div>
+  </section>
+
+  <section id="try" class="reveal">
+    <div class="head"><p class="label">Try it</p><h2>Train your own docking AI</h2>
+      <p>This is the real project's physics, brain and evolution, running in your browser. Training starts when you scroll here. Every couple of seconds you'll see the newest champion fly. The first docking usually comes within the first 40 generations.</p></div>
+    <div class="panel" id="lab">
+      <div class="labbar">
+        <div class="seg" role="group" aria-label="Mode" id="modeBtns">
+          <button type="button" data-mode="watch" aria-pressed="true">👀 Watch it learn</button><button type="button" data-mode="race" aria-pressed="false">🎮 Race the AI</button>
+        </div>
+        <button class="tog" type="button" id="cam" aria-pressed="true">🎥 Docking camera: on</button>
+        <button class="tog" type="button" id="sound" aria-pressed="false">🔇 Sound off</button>
+        <span class="pill off" id="trainState">Ready</span>
+      </div>
+      <div class="stagebox"><canvas id="stage" aria-label="The docking simulator"></canvas></div>
+      <div class="pad" id="pad" hidden>
+        <button type="button" data-k="turnL">⟲ Turn</button><button type="button" data-k="fwd">▲ Main</button><button type="button" data-k="turnR">Turn ⟳</button>
+        <button type="button" data-k="side-">◀ Slide</button><button type="button" data-k="rev">▼ Brake</button><button type="button" data-k="side+">Slide ▶</button>
+      </div>
+      <div class="labbar under" id="watchBar">
+        <button class="btn small primary" type="button" id="run">▶️ Start training</button>
+        <div class="seg" role="group" aria-label="Training speed" id="gpsBtns">
+          <button type="button" data-gps="1" aria-pressed="false">🐢 1 gen/s</button><button type="button" data-gps="5" aria-pressed="true">🚶 5 gens/s</button><button type="button" data-gps="1000" aria-pressed="false">🚀 Max</button>
+        </div>
+        <label>Replay <select id="replaySpd"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option></select></label>
+        <button class="btn small" type="button" id="replayAgain">⟲ Replay</button>
+      </div>
+      <div class="labbar under" id="raceBar" hidden>
+        <label for="raceLevel" class="sr">Level</label><select id="raceLevel"></select>
+        <button class="btn small primary" type="button" id="raceGo">🚀 Start race</button>
+        <label>Speed <select id="raceSpd"><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+        <span class="keys"><kbd>↑</kbd> main · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> turn · <kbd>A</kbd><kbd>D</kbd> slide</span>
+        <p class="result" id="raceResult" style="flex-basis:100%">Fly up to the port and touch it gently: slower than the RATE limit, centered and straight. The see-through capsule is the AI.</p>
+      </div>
+      <div class="labgrid">
+        <div class="box"><p class="lbl">Training</p>
+          <p class="bignum" id="gen">0</p>
+          <p class="lvlrow">Level <b id="lvlNum">1 of 7</b>: <span id="lvlName"></span></p>
+          <div class="lvlbar" id="lvlBar"></div>
+          <p class="note" id="lvlNote"></p>
+          <dl class="kv">
+            <dt>Best score</dt><dd id="best">–</dd><dt>Champion docked</dt><dd id="champ">–</dd><dt>First docking</dt><dd id="first">Not yet</dd>
+            <dt>Flights so far</dt><dd id="tries">0</dd><dt>Brain</dt><dd id="bsize">–</dd>
+          </dl>
+        </div>
+        <div class="box"><p class="lbl">Milestones</p><ul class="feed" id="feed" aria-live="polite"></ul></div>
+        <div class="box"><p class="lbl"><span>Score per generation</span><span class="key"><span><i style="background:#22d3ee"></i>best</span><span><i style="background:#818cf8"></i>average</span></span></p>
+          <svg class="chart" id="chart" role="img" aria-label="Best and average score for every generation, with level-ups marked"></svg>
+          <p class="note" style="margin:6px 0 0">Up to 65 for getting close, 70–95 for touching the port too hard, 100+ for a real docking. Dashed lines are level-ups.</p>
+        </div>
+      </div>
+      <div class="labgrid2">
+        <div class="box"><p class="lbl">🔬 Inside the champion's brain</p>
+          <div class="brain" id="brain"><p class="note">The brain shows up with the first champion.</p></div>
+          <p class="note" style="margin:8px 0 0">Left: what it senses. Middle: its hidden neurons. Right: the thrusters it fires. <span style="color:#3b9cf0">Blue</span> pushes a neuron up, <span style="color:#e8743a">orange</span> pushes it down, and thicker lines matter more.</p>
+        </div>
+        <div class="box"><p class="lbl">🧪 Experiments</p>
+          <p class="note">Change one thing, press <b>Start over</b>, and compare the runs in the table. Guess what will happen first!</p>
+          <div class="xp">
+            <label>Hidden neurons<select id="xHid"><option value="2">2</option><option value="4">4</option><option value="12" selected>12 (normal)</option><option value="24">24</option></select></label>
+            <label>Pilots per generation<select id="xPop"><option value="15">15</option><option value="60" selected>60 (normal)</option><option value="150">150</option></select></label>
+            <label>Mutation size<select id="xAmt"><option value="0.02">0.02 (tiny)</option><option value="0.3" selected>0.3 (normal)</option><option value="1.5">1.5 (huge)</option></select></label>
+            <label class="chk"><input type="checkbox" id="xStrict"><span><b>Only reward perfect dockings.</b> No points for getting close or touching too hard. Can it still learn? (See build log #1.)</span></label>
+          </div>
+          <button class="btn small primary" type="button" id="restart">⟲ Start over with these settings</button>
+          <div class="tscroll"><table class="runs"><thead><tr><th>Run</th><th>Neurons</th><th>Pilots</th><th>Mutation</th><th>Points</th><th>First dock</th><th>Level</th><th>Gens</th></tr></thead><tbody id="runs"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+    <p style="font:500 13px var(--mono);color:var(--muted);margin-top:14px"><b style="color:var(--warn)">Same code, smaller stage:</b> this page runs the real project's physics, scoring and evolution (ported from Python to JavaScript) in a background thread. On the Pi it runs on 3 cores, day and night, and keeps practicing after it masters a level. The race uses the pilot that mastered your level: yours from the lab if it got there, otherwise one trained earlier with this same code.</p>
+  </section>
+
+  <section id="how" class="reveal">
+    <div class="head"><p class="label">How it learns</p><h2>Evolution, one generation at a time</h2>
+      <p>Each pilot's brain is a tiny neural network: <b>8 senses</b> (where the port is, its speed, tilt, spin and fuel) → <b>12 hidden neurons</b> → <b>3 thrusters</b> (main, side and turn). Its whole brain is just 147 numbers. Evolution finds good numbers.</p></div>
+    <div class="pipe">
+      <div class="st"><span>🎲</span><b>Random brains</b><p>Generation 1 is 60 pilots with random numbers. They spin, drift and crash.</p></div>
+      <div class="st"><span>🚀</span><b>4 flights each</b><p>Every pilot flies the same 4 random starts, so it's fair.</p></div>
+      <div class="st"><span>🏁</span><b>Score them</b><p>Getting close, touching gently and docking all earn points. Docking earns the most.</p></div>
+      <div class="st"><span>👑</span><b>The best survive</b><p>The top 10% go straight to the next generation. The top third become parents.</p></div>
+      <div class="st"><span>🧬</span><b>Children</b><p>Mix two parents' numbers and change 15% of them a little (mutation). Repeat!</p></div>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3 style="margin-top:0">The score: a trail of breadcrumbs</h3>
+        <p style="color:var(--muted);margin-top:0">If only perfect dockings scored, random pilots would all get 0 and evolution would have nothing to follow. So every bit of progress earns something.</p>
+        <div class="tscroll"><table class="tbl"><thead><tr><th>How the flight ended</th><th>Points</th></tr></thead><tbody>
+          <tr><td>✅ Docked: slow, centered, straight, not spinning<small>+ bonus for fuel left and speed</small></td><td class="sc g">100–130</td></tr>
+          <tr><td>💥 Touched the port, too hard or crooked<small>gentler and straighter touches score more</small></td><td class="sc w">70–95</td></tr>
+          <tr><td>🎯 Got close, but didn't touch<small>closer and slower is better</small></td><td class="sc m">0–65</td></tr>
+          <tr><td>💫 Crashed or flew away<small>half of the "got close" points</small></td><td class="sc b">0–32</td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">Why touching is always worth more than hovering</h3>
+        <p style="color:#c2d3e4">The first version gave points for ending up close and slow. After 300 generations, not one pilot had docked: they'd learned to <b>hover next to the port</b> and never touch it, because a bad touch scored less than hovering.</p>
+        <p style="color:#c2d3e4">That's called <b>reward hacking</b>: an AI does exactly what you reward, not what you meant. Now any touch beats hovering, and the touch score is half the average and half the <b>worst</b> of the 5 checks, so fixing the biggest problem pays the most.</p>
+        <p style="color:var(--muted);margin-bottom:0">Try it: tick <b>Only reward perfect dockings</b> in the experiments above.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="levels" class="reveal">
+    <div class="head"><p class="label">Levels</p><h2>Seven levels, up to real astronaut rules</h2>
+      <p>It moves up a level after its champion docks 4 out of 4 times, 3 generations in a row. To dock, it must touch the port slower than 0.4 m/s, within 0.5 m of the center, tilted less than 8° and barely spinning.</p></div>
+    <div class="panel"><div class="tscroll"><table class="tbl"><thead><tr><th>#</th><th>Level</th><th>Where it starts</th><th>The hard part</th></tr></thead><tbody>
+      <tr><td class="n">1</td><td><b>Final approach</b></td><td>5–10 m below the port, lined up</td><td>Learning to brake</td></tr>
+      <tr><td class="n">2</td><td><b>Straight in</b></td><td>15–25 m below</td><td>Coming in from farther away</td></tr>
+      <tr><td class="n">3</td><td><b>A bit off to the side</b></td><td>25–45 m, up to 10 m sideways, tilted up to 30°</td><td>Steering and a little drift</td></tr>
+      <tr><td class="n">4</td><td><b>Drifting and tilted</b></td><td>40–70 m, tilted up to 90°</td><td>Stopping a drift first</td></tr>
+      <tr><td class="n">5</td><td><b>Spinning from far away</b></td><td>60–100 m away, pointing any way, spinning</td><td>Stopping the spin</td></tr>
+      <tr><td class="n">6</td><td><b>Real astronaut rules</b></td><td>Like level 5, 3 minutes</td><td>Touch at 0.1 m/s, within 0.2 m, under 4°</td></tr>
+      <tr><td class="n">7</td><td><b>Around the station</b></td><td>60–120 m in any direction, even above it</td><td>Fly around the station without hitting it</td></tr>
+    </tbody></table></div></div>
+  </section>
+
+  <section id="screens" class="reveal">
+    <div class="head"><p class="label">The website</p><h2>The real web app</h2>
+      <p>The project's own website, which the Pi serves at <code>http://raspberrypi.local:8090</code>. Click any picture to see it bigger.</p></div>
+    <div class="gallery">
+      <figure><img src="images/docked.jpg" data-zoom alt="The capsule docked to the station, with the capture animation and the docking camera" loading="lazy" width="1336" height="828"><figcaption>✅ Docked! With the docking camera</figcaption></figure>
+      <figure><img src="images/race.jpg" data-zoom alt="Racing the AI: your capsule and the AI's see-through ghost" loading="lazy" width="1336" height="828"><figcaption>🎮 Racing the AI's ghost</figcaption></figure>
+      <figure><img src="images/swarm.jpg" data-zoom alt="All 60 pilots of a generation flying at once" loading="lazy" width="1336" height="828"><figcaption>🐝 The swarm: 60 pilots at once</figcaption></figure>
+      <figure><img src="images/then.jpg" data-zoom alt="Generation 1 next to generation 1,208, from the same start" loading="lazy" width="1336" height="828"><figcaption>🆚 Generation 1 vs generation 1,208</figcaption></figure>
+      <figure><img src="images/brain.jpg" data-zoom alt="The live picture of the AI's neural network" loading="lazy" width="768" height="474"><figcaption>🔬 Inside its brain, while it flies</figcaption></figure>
+      <figure><img src="images/progress.jpg" data-zoom alt="Charts of the best and average score and the docking rate for 483 generations, with level-ups marked" loading="lazy" width="1168" height="616"><figcaption>📈 483 generations, level-ups marked</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="log" class="reveal">
+    <div class="head"><p class="label">Build log</p><h2>19 problems, and how they got fixed</h2>
+      <p>Here are 16 favorites. Click one to open it. All 19 are in the <a href="https://github.com/akshajtripathi24-ui/pi-docking-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
+    <div class="log">
+      <details><summary><span class="n">01</span><span class="t">It never docked once in 300 generations</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Touching the port at the wrong speed counted as a crash, which scored less than hovering nearby. So the pilots learned to hover and never touch.</p><p class="fx">Any touch now scores 70 to 95, more for gentler touches. The first docking came at generation 170. Lesson: an AI does what you reward, not what you meant (<i>reward hacking</i>).</p></div></details>
+      <details><summary><span class="n">02</span><span class="t">Every pilot learned to ram the station</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The score was stuck at 70 for 500 generations: full speed into the port. The 5 checks were multiplied together, so slowing down a little barely changed anything.</p><p class="fx">It uses the average of the 5 checks, so getting better at any one earns points. Lesson: the AI needs a trail of small rewards, not one big jump.</p></div></details>
+      <details><summary><span class="n">03</span><span class="t">Picking the learning method</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Two kinds of evolution were tested: a genetic algorithm (a population with children) and evolution strategies (one brain, nudged).</p><p class="fx">The genetic algorithm learned all 4 levels in about 300 generations. Evolution strategies didn't dock once in 500. It's also easier to explain, so it won.</p></div></details>
+      <details><summary><span class="n">04</span><span class="t">It learned too fast</span><span class="chev">▶</span></summary><div class="body"><p class="pb">It mastered all 4 levels in about a minute on a fast computer. Not much of a challenge!</p><p class="fx">Two expert levels were added: real astronaut rules (0.1 m/s) and flying around the station. The last one took about 1,000 more generations.</p></div></details>
+      <details><summary><span class="n">05</span><span class="t">Saving would wear out the SD card</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Saving 3 MB every 10 generations is about 3 GB of writing a day. SD cards wear out.</p><p class="fx">One short line per generation, plus a full save every 5 minutes and at every milestone: about 60 MB a day.</p></div></details>
+      <details><summary><span class="n">06</span><span class="t">"KeyError: 'history'"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The trainer had a function called <code>history()</code> and a list called <code>history</code>. The list replaced the function.</p><p class="fx">The function is now <code>history_since()</code>. Lesson: give different things different names!</p></div></details>
+      <details><summary><span class="n">07</span><span class="t">Stopping the program froze it</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The next start failed with <code>Address already in use</code>: the frozen copy still had port 8090. The stop code and the training thread were waiting for each other forever.</p><p class="fx">It saves in a separate thread, then tells the helpers to quit. Stopping takes under 2 seconds.</p></div></details>
+      <details><summary><span class="n">09</span><span class="t">Racing the AI has to be fair</span><span class="chev">▶</span></summary><div class="body"><p class="pb">You fly in the browser (JavaScript) and the AI flies on the Pi (Python). Any difference in the physics would be unfair.</p><p class="fx">39 test flights on all 7 levels: results and scores matched exactly, positions to 0.00000000000001 m. (This page uses the same JavaScript physics.)</p></div></details>
+      <details><summary><span class="n">10</span><span class="t">The info box covered the game on phones</span><span class="chev">▶</span></summary><div class="body"><p class="pb">On a phone, the readings covered most of the game.</p><p class="fx">On small screens they're shorter and smaller.</p></div></details>
+      <details><summary><span class="n">12</span><span class="t">Sometimes it never learned at all</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Every early test used the same random seed. With 6 seeds, 3 got stuck ramming the port for 800 generations.</p><p class="fx">Thrusters now accept tiny pushes, the touch score counts the <b>worst</b> check, and the easy Level 1 was added. All 6 seeds docked by generation 42. Lesson: one lucky test isn't proof!</p></div></details>
+      <details><summary><span class="n">13</span><span class="t">It worked the first time on the Pi</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The big test: installing it on a real Raspberry Pi.</p><p class="fx">No errors, and in its first session it worked its way up to level 6. Sometimes the best entry is "no problems"!</p></div></details>
+      <details><summary><span class="n">14</span><span class="t">On an easy level, the AI ran out of time</span><span class="chev">▶</span></summary><div class="body"><p class="pb">After lots of practice on level 7 (5 minutes), the newest pilot flew so carefully it timed out on level 3 (2 minutes). That's called <i>forgetting</i>.</p><p class="fx">Races on easier levels use the pilot that mastered that level. This page does the same.</p></div></details>
+      <details><summary><span class="n">15</span><span class="t">"PORT NOT IN VIEW" while docked</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The camera was at the tip of the nose, so in the last half meter the target's cross was behind it.</p><p class="fx">The camera now sits 1.5 m back inside the capsule, like real docking cameras.</p></div></details>
+      <details><summary><span class="n">16</span><span class="t">The split screen's exhaust used the wrong camera</span><span class="chev">▶</span></summary><div class="body"><p class="pb">In then vs now, both capsules' exhaust was drawn with one camera.</p><p class="fx">Each half has its own exhaust and sparks. It was caught by reading the code before testing.</p></div></details>
+      <details><summary><span class="n">17</span><span class="t">The lens flare looked like dirt</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Faint circles meant to look like a lens flare looked like gray smudges.</p><p class="fx">They were removed. The Sun's glow looks better on its own.</p></div></details>
+      <details><summary><span class="n">18</span><span class="t">"DOCKED!" was hidden on phones</span><span class="chev">▶</span></summary><div class="body"><p class="pb">On small screens, the docking camera covered the banner.</p><p class="fx">The banner now shows higher up on phones. (Here too.)</p></div></details>
+    </div>
+  </section>
+
+  <section id="start" class="reveal">
+    <div class="head"><p class="label">Get started</p><h2>Up and running in four steps</h2>
+      <p>Any Raspberry Pi with Raspberry Pi OS. No packages to install. Every command has a copy button.</p></div>
+    <div class="steps">
+      <div class="step"><h3>Get your Pi ready</h3><p>Install Raspberry Pi OS and turn on SSH. The <a href="https://github.com/akshajtripathi24-ui/pi-docking-ai/blob/main/docs/00-start-here.md" target="_blank" rel="noopener">start-here checklist</a> walks you through it.</p></div>
+      <div class="step"><h3>Install it</h3><p>Run these on the Pi. It then starts by itself whenever the Pi turns on.</p>
+        <div class="code"><pre>sudo apt update && sudo apt install -y git</pre></div>
+        <div class="code"><pre>git clone https://github.com/akshajtripathi24-ui/pi-docking-ai ~/dockingai</pre></div>
+        <div class="code"><pre>cd ~/dockingai && bash setup-autostart.sh</pre></div></div>
+      <div class="step"><h3>Watch it learn</h3><p>Open <code>http://raspberrypi.local:8090</code> (or your Pi's IP address with <code>:8090</code>) on any phone or computer at home. Leave it running and check back: it keeps practicing day and night.</p></div>
+      <div class="step"><h3>Update it later</h3><p>Training continues where it left off.</p>
+        <div class="code"><pre>cd ~/dockingai && git pull && sudo systemctl restart dockingai</pre></div></div>
+    </div>
+    <div class="callouts">
+      <div class="callout"><b>🌡️ It works the Pi hard.</b> It uses 3 of the 4 cores and rests above 75 °C. A small heatsink or fan helps, and you can change both in <b>🧪 Experiments</b>.</div>
+      <div class="callout info"><b>📖 All the guides</b> (how the AI learns, the game, experiments, troubleshooting, the build log) are in the <a href="https://github.com/akshajtripathi24-ui/pi-docking-ai/tree/main/docs" target="_blank" rel="noopener">docs folder</a>.</div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="cta">
+      <h2>Build your own</h2>
+      <p>All the code and every guide are on GitHub, MIT licensed. A student project, not affiliated with NASA. The physics is simplified (no gravity or orbit effects).</p>
+      <div class="btns"><a class="btn primary" href="https://github.com/akshajtripathi24-ui/pi-docking-ai" target="_blank" rel="noopener">akshajtripathi24-ui/pi-docking-ai ↗</a><a class="btn" href="../">See all my projects</a></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="head"><p class="label">More projects</p><h2>Every project page</h2></div>
+    <div class="more" data-more><a href="../"><span>🤖</span>All my projects</a></div>
+  </section>
+</main>
+
+<footer><div><b>AKSHAJ TECH</b></div><div>Pi Docking AI · MIT License · <span id="year">2026</span></div></footer>
+<script src="../assets/project.js"></script>
+<script src="dock.js"></script>
+<script src="scene.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

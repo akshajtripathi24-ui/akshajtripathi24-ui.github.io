@@ -136,7 +136,7 @@
       "what": "A Raspberry Pi that teaches itself to dock a space capsule with a space station, with no human help and no training data.",
       "highlights": "It uses evolution and tiny neural networks, written from scratch in plain Python. You watch it learn in your browser, from spinning wildly and crashing to gliding into the docking port.",
       "github": "https://github.com/akshajtripathi24-ui/pi-docking-ai",
-      "page": null,
+      "page": "https://akshajtripathi24-ui.github.io/pi-docking-ai/",
       "nextStep": "",
       "grewOutOf": [],
       "milestones": []
