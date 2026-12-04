@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pi Space Station Tracker · Akshaj Tech</title>
+<meta name="description" content="A Raspberry Pi that tracks the ISS, Tiangong, Hubble and Starlink trains, predicts when you can see them fly over your town, and alerts your phone.">
+<meta property="og:title" content="Pi Space Station Tracker · Akshaj Tech">
+<meta property="og:description" content="Track the ISS on a Raspberry Pi, get a phone alert before it flies over, and try the orbit simulator in your browser.">
+<meta property="og:image" content="https://akshajtripathi24-ui.github.io/pi-space-station-tracker/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E🛰️%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/project.css">
+<style>
+/* ---------- hero: an orbit around a little Earth ---------- */
+.space { position: relative; aspect-ratio: 1; border-radius: 10px; background: radial-gradient(circle at 50% 50%, #071a33, #01040a 70%); overflow: hidden; }
+.space svg { width: 100%; height: 100%; display: block; }
+.herocard { position: absolute; right: -14px; bottom: -22px; padding: 12px 16px; border-radius: 12px; background: #01040a; border: 1px solid var(--line2);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .55); font: 600 13px/1.8 var(--mono); }
+.herocard b { color: var(--accent); }
+
+/* ---------- the orbit lab ---------- */
+.labbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 14px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: #040b17; }
+.seg button { padding: 7px 11px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); font: 700 12px var(--mono); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: rgba(34, 211, 238, .16); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.labbar select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line2); background: #040b17; color: var(--text); font: 600 13px var(--mono); max-width: 100%; }
+.mapbox { position: relative; border-radius: 12px; border: 1px solid var(--line); overflow: hidden; background: #041427; }
+.mapbox canvas { display: block; width: 100%; aspect-ratio: 2 / 1; cursor: crosshair; }
+.mapnote { position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 7px; background: rgba(1, 4, 10, .75); font: 600 11px var(--mono); color: var(--muted); pointer-events: none; }
+.clock { position: absolute; right: 8px; top: 8px; padding: 5px 9px; border-radius: 7px; background: rgba(1, 4, 10, .8); font: 700 12px var(--mono); color: var(--accent); pointer-events: none; }
+.labgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.box { padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: #040b17; }
+.box .lbl { font: 700 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font: 600 13px var(--mono); margin: 0; }
+.kv dt { color: var(--muted); font-weight: 500; }
+.kv dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.big { font: 800 22px var(--disp); color: var(--accent); margin: 0 0 6px; }
+.say { margin: 0 0 10px; font-size: 15px; color: #c2d3e4; }
+.say b { color: var(--text); }
+.stars { letter-spacing: 1px; }
+.sky { display: block; width: 100%; max-width: 280px; margin: 6px auto 0; }
+.passes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 330px; overflow: auto; }
+.passes button { width: 100%; text-align: left; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: #01040a; cursor: pointer; display: grid; gap: 2px; font: 600 12px var(--mono); color: var(--text); }
+.passes button:hover { border-color: var(--line2); }
+.passes button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 12px rgba(34, 211, 238, .2); }
+.passes .yes { color: var(--good); } .passes .nope { color: var(--muted); font-weight: 500; }
+.now { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font: 700 13px var(--mono); border: 1px solid #14532d; background: #04190d; color: #bbf7d0; }
+.now.off { border-color: var(--line); background: #040b17; color: var(--muted); font-weight: 600; }
+
+/* ---------- spot it ---------- */
+.fists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; }
+.fist { padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(6, 16, 31, .9); text-align: center; }
+.fist b { display: block; font: 800 24px var(--disp); color: var(--accent); }
+.fist span { display: block; font-size: 22px; letter-spacing: -4px; margin: 6px 0; min-height: 30px; }
+.fist small { font: 600 12px var(--mono); color: var(--muted); }
+.mags { display: grid; gap: 8px; }
+.mag { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(6, 16, 31, .85); }
+.mag i { width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+.mag small { font: 600 12px var(--mono); color: var(--muted); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+
+/* ---------- how it works, versions, badges ---------- */
+.pipe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.pipe .st { position: relative; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(6, 16, 31, .9); }
+.pipe .st span { font-size: 26px; display: block; margin-bottom: 6px; }
+.pipe .st b { display: block; font: 800 13px var(--disp); color: var(--accent); margin-bottom: 6px; }
+.pipe .st p { margin: 0; color: var(--muted); font-size: 14px; }
+.pipe .st:not(:last-child)::after { content: "→"; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); color: var(--accent); font: 800 16px var(--mono); }
+.acc { width: 100%; border-collapse: collapse; font-size: 15px; }
+.acc th, .acc td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+.acc th { font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.acc td:last-child { font: 600 13px var(--mono); color: var(--good); }
+.versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ver { padding: 18px; border-radius: 14px; border: 1px solid var(--line); background: rgba(6, 16, 31, .9); }
+.ver .v { font: 800 26px var(--disp); color: var(--accent); }
+.ver ul { margin: 10px 0 0; padding-left: 18px; color: #c2d3e4; font-size: 14px; }
+.badges15 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 8px; }
+.bdg { display: flex; gap: 10px; align-items: center; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: rgba(6, 16, 31, .85); font-size: 13px; }
+.bdg span { font-size: 22px; }
+.bdg b { display: block; font-size: 13px; }
+.bdg small { color: var(--muted); font-size: 12px; }
+@media (max-width: 1000px) { .labgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .labgrid > :last-child { grid-column: 1 / -1; } }
+@media (max-width: 960px) { .pipe { grid-template-columns: 1fr 1fr; } .pipe .st::after { display: none; } .versions { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .labgrid, .two { grid-template-columns: minmax(0, 1fr); } .herocard { right: 8px; }
+  .mapnote { position: static; display: block; background: #01040a; border-radius: 0; padding: 7px 10px; } .clock { font-size: 10px; padding: 3px 6px; } }
+@media (max-width: 520px) { .pipe { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Page">
+  <div class="wrap">
+    <a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="40" rx="10" fill="#06101f" stroke="#22d3ee" stroke-width="4"/><circle cx="24" cy="34" r="5" fill="#22d3ee"/><circle cx="40" cy="34" r="5" fill="#22d3ee"/><path d="M32 4v10" stroke="#22d3ee" stroke-width="4"/></svg><span>AKSHAJ TECH</span></a>
+    <div class="navlinks">
+      <a href="#features">Features</a><a href="#try">Try it</a><a href="#spot">Spot it</a><a href="#how">How it works</a>
+      <a href="#versions">Versions</a><a href="#log">Build log</a><a href="#start">Get started</a>
+    </div>
+    <a class="btn small gh" href="https://github.com/akshajtripathi24-ui/pi-space-station-tracker" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <div class="kicker"><span class="dot"></span>Open source · Done · Raspberry Pi 4</div>
+      <h1>Pi <span class="grad">Space Station</span> Tracker</h1>
+      <p class="lead">Tracks the International Space Station live, plus China's Tiangong, the Hubble Space Telescope and the newest Starlink train. It predicts when they'll fly over your town, checks the clouds, and buzzes your phone a few minutes before a pass you can actually see. Thanks to it, I saw the ISS fly over my house!</p>
+      <div class="badges"><span class="badge">Raspberry Pi 4</span><span class="badge">Python</span><span class="badge">SGP4</span><span class="badge">Leaflet map</span><span class="badge">ntfy alerts</span><span class="badge">No extra parts</span></div>
+      <div class="btns">
+        <a class="btn primary" href="#try">▶ Try the orbit simulator</a>
+        <a class="btn" href="https://github.com/akshajtripathi24-ui/pi-space-station-tracker" target="_blank" rel="noopener">View on GitHub ↗</a>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div class="frame"><div class="space">
+        <svg viewBox="0 0 400 400" role="img" aria-label="A space station orbiting the Earth">
+          <defs>
+            <radialGradient id="earth" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#3b8ff0"/><stop offset=".55" stop-color="#155bb5"/><stop offset="1" stop-color="#06204d"/></radialGradient>
+            <linearGradient id="night" x1="0" y1="0" x2="1" y2="0"><stop offset=".45" stop-color="#01040a" stop-opacity="0"/><stop offset="1" stop-color="#01040a" stop-opacity=".8"/></linearGradient>
+            <radialGradient id="glow" r=".5"><stop offset=".78" stop-color="#22d3ee" stop-opacity=".35"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+            <clipPath id="backHalf"><rect x="-100" y="-100" width="600" height="300"/></clipPath>
+            <clipPath id="frontHalf"><rect x="-100" y="200" width="600" height="300"/></clipPath>
+            <path id="orbitPath" d="M30,200 A170,52 0 1,0 370,200 A170,52 0 1,0 30,200"/>
+          </defs>
+          <g fill="#fff" id="starsG"></g>
+          <g transform="rotate(-22 200 200)">
+            <use href="#orbitPath" fill="none" stroke="#22d3ee" stroke-opacity=".35" stroke-width="2" stroke-dasharray="5 6" clip-path="url(#backHalf)"/>
+            <g clip-path="url(#backHalf)"><g><circle r="7" fill="#fff"/><circle r="14" fill="#22d3ee" opacity=".3"/><animateMotion dur="9s" repeatCount="indefinite" rotate="0"><mpath href="#orbitPath"/></animateMotion></g></g>
+          </g>
+          <circle cx="200" cy="200" r="132" fill="url(#glow)"/>
+          <circle cx="200" cy="200" r="110" fill="url(#earth)"/>
+          <path d="M148 150c18-14 40-12 52 2 8 9 2 22-12 24-10 2-14 12-26 10-16-3-26-22-14-36zM226 222c14-6 34 2 36 18 2 14-10 30-24 30-12 0-16-12-22-22-6-10-2-22 10-26zM236 130c10-4 24 0 26 10 1 8-8 12-16 10-8-2-18-14-10-20z" fill="#2fa36b" opacity=".85"/>
+          <circle cx="200" cy="200" r="110" fill="url(#night)"/>
+          <g transform="rotate(-22 200 200)">
+            <use href="#orbitPath" fill="none" stroke="#22d3ee" stroke-opacity=".8" stroke-width="2.5" clip-path="url(#frontHalf)"/>
+            <g clip-path="url(#frontHalf)"><g><circle r="7" fill="#fff"/><circle r="14" fill="#22d3ee" opacity=".35"/><animateMotion dur="9s" repeatCount="indefinite" rotate="0"><mpath href="#orbitPath"/></animateMotion></g></g>
+          </g>
+        </svg>
+      </div></div>
+      <div class="herocard" aria-hidden="true">🛰️ <b>27,600</b> km/h<br>⬆️ <b>420</b> km up<br>🌅 <b>16</b> sunrises a day</div>
+    </div>
+  </header>
+
+  <div class="stats reveal">
+    <div class="stat"><b>4</b><span>spacecraft to track</span></div>
+    <div class="stat"><b>~1 s</b><span>pass times vs a pro library</span></div>
+    <div class="stat"><b>15</b><span>spotter badges to earn</span></div>
+    <div class="stat"><b>29</b><span>problems solved (build log)</span></div>
+  </div>
+
+  <section id="features" class="reveal">
+    <div class="head"><p class="label">Features</p><h2>Everything you need to see it yourself</h2>
+      <p>It only needs the Pi: no sensors, wires or add-on boards. Open it on any phone, tablet or computer at home.</p></div>
+    <div class="cards">
+      <div class="card"><span class="ico">🌍</span><h3>Live map</h3><p>Where it is right now, where it's been, where it's going next, and a circle showing everywhere on Earth that can see it. Day and night are shaded.</p></div>
+      <div class="card"><span class="ico">🛰️</span><h3>Four to track</h3><p>The ISS, China's Tiangong, the Hubble Space Telescope and the newest Starlink train: a line of satellites right after a SpaceX launch.</p></div>
+      <div class="card"><span class="ico">🔭</span><h3>Pass predictions</h3><p>Every pass over your town in the next 4 days: when, which way to look, how high it gets, and whether you can actually see it.</p></div>
+      <div class="card"><span class="ico">⭐</span><h3>Ratings and brightness</h3><p>Every visible pass gets 1 to 5 stars and a brightness forecast, like "Super bright, like Venus".</p></div>
+      <div class="card"><span class="ico">🧭</span><h3>Sky chart</h3><p>A compass-style picture of the pass across your sky, with the Moon and planets as landmarks.</p></div>
+      <div class="card"><span class="ico">☁️</span><h3>Cloud check</h3><p>The cloud forecast for each pass you could see, so you know if it's worth going outside.</p></div>
+      <div class="card"><span class="ico">📱</span><h3>Phone alerts</h3><p>A notification a few minutes before a visible pass, through the free ntfy app, plus a morning summary of the day's passes.</p></div>
+      <div class="card"><span class="ico">🔊</span><h3>Talking countdown</h3><p>The page tells you out loud when to look up and where: 5 minutes before, 1 minute before, when it appears, and at the top.</p></div>
+      <div class="card"><span class="ico">🏅</span><h3>Spotter log and badges</h3><p>Tap "I saw it!" after a pass and earn up to 15 badges, from First Sighting to Hat Trick.</p></div>
+      <div class="card"><span class="ico">📉</span><h3>Watch the ISS fall</h3><p>A chart of its height over the weeks: thin air drags it down, and you can see the jumps when it fires its engines.</p></div>
+      <div class="card"><span class="ico">📺</span><h3>Live view and crew</h3><p>NASA's live video from the ISS, and the names of the astronauts on the ISS and Tiangong right now.</p></div>
+      <div class="card"><span class="ico">🔒</span><h3>Private</h3><p>Your location stays on your Pi and is never uploaded. It restarts itself, updates its orbit data twice a day, and starts when the Pi boots.</p></div>
+    </div>
+  </section>
+
+  <section id="try" class="reveal">
+    <div class="head"><p class="label">Try it</p><h2>Orbit simulator</h2>
+      <p>Pick a spacecraft and a town (or click anywhere on the map), then speed up time. It finds every pass, decides which ones you could see, and rates them, using the tracker's own formulas. Press <b>▶ Watch it</b> to fly through a pass on the sky chart.</p></div>
+    <div class="panel" id="lab">
+      <div class="labbar">
+        <div class="seg" role="group" aria-label="Spacecraft" id="craftBtns">
+          <button type="button" data-craft="iss" aria-pressed="true">🛰️ ISS</button><button type="button" data-craft="tiangong" aria-pressed="false">🚀 Tiangong</button><button type="button" data-craft="hubble" aria-pressed="false">🔭 Hubble</button>
+        </div>
+        <label class="sr" for="town">Your town</label>
+        <select id="town"></select>
+        <div class="seg" role="group" aria-label="Speed" id="speedBtns">
+          <button type="button" data-speed="0" aria-pressed="false">Pause</button><button type="button" data-speed="1" aria-pressed="false">1×</button><button type="button" data-speed="60" aria-pressed="true">60×</button><button type="button" data-speed="600" aria-pressed="false">600×</button><button type="button" data-speed="3600" aria-pressed="false">1 h/s</button>
+        </div>
+      </div>
+      <div class="mapbox"><canvas id="map" width="1100" height="550" aria-label="World map with the spacecraft, its path and day and night. Click to move your town."></canvas>
+        <div class="clock" id="clock"></div><div class="mapnote">Click the map to move 📍 · dashed: where it's been · solid: where it's going</div></div>
+      <div class="labgrid">
+        <div class="box"><p class="lbl">Right now</p>
+          <dl class="kv">
+            <dt>Over</dt><dd id="sOver">–</dd><dt>Position</dt><dd id="sPos">–</dd><dt>Height</dt><dd id="sAlt">–</dd><dt>Speed</dt><dd id="sSpeed">–</dd>
+            <dt>Sunlight</dt><dd id="sLit">–</dd><dt id="sCrewL">Crew's next sunset</dt><dd id="sCrew">–</dd><dt>From 📍</dt><dd id="sFrom">–</dd>
+          </dl>
+          <div class="now off" id="sNow">Not over your town right now</div>
+        </div>
+        <div class="box"><p class="lbl" id="nextLbl">Next time you can see it</p>
+          <p class="big" id="nextIn">–</p>
+          <p class="say" id="nextSay">Working it out…</p>
+          <svg class="sky" id="sky" viewBox="0 0 300 300" role="img" aria-label="Sky chart of the chosen pass"></svg>
+          <div class="btns" style="justify-content:center;margin-top:8px"><button class="btn small primary" type="button" id="watch">▶ Watch it</button></div>
+        </div>
+        <div class="box"><p class="lbl">Passes in the next 4 days</p><ul class="passes" id="passes"></ul></div>
+      </div>
+    </div>
+    <p class="note" style="font:500 13px var(--mono);color:var(--muted);margin-top:14px"><b style="color:var(--warn)">A model, not the real thing:</b> each orbit here is a perfect circle at the right height and tilt, so it isn't where the spacecraft really is right now. The real tracker downloads each one's real orbit (a TLE) twice a day and runs SGP4. The Sun, Earth's shadow, brightness, star ratings and country names use the same formulas as the real tracker.</p>
+  </section>
+
+  <section id="spot" class="reveal">
+    <div class="head"><p class="label">Spot it</p><h2>How to see it with your own eyes</h2>
+      <p>A bright, steady white dot, often brighter than any star, moving smoothly across the sky in 2 to 6 minutes. No blinking lights: if it blinks, it's a plane. You can only see it when <b>your sky is dark</b> and <b>it's still in sunlight</b>, high above you. That's why most passes are a "no".</p></div>
+    <div class="two">
+      <div>
+        <h3>The fist trick: how high to look</h3>
+        <p style="color:var(--muted);margin-top:0">Hold your arm straight out and make a fist. One fist is about 10°.</p>
+        <div class="fists">
+          <div class="fist"><b>10–20°</b><span>✊✊</span><small>low, above the roofs</small></div>
+          <div class="fist"><b>40°</b><span>✊✊✊✊</span><small>halfway up</small></div>
+          <div class="fist"><b>70°+</b><span>✊✊✊✊✊✊✊</span><small>almost straight up</small></div>
+          <div class="fist"><b>90°</b><span>⬆️</span><small>straight overhead</small></div>
+        </div>
+        <div class="callout info" style="margin-top:14px"><b>ℹ️ It can vanish mid-sky.</b> That's the moment it flies into Earth's shadow: a sunset for the space station.</div>
+      </div>
+      <div>
+        <h3>How bright it will be</h3>
+        <p style="color:var(--muted);margin-top:0">Astronomers' magnitude: the smaller the number, the brighter it is.</p>
+        <div class="mags">
+          <div class="mag"><i style="box-shadow:0 0 18px 6px #fff"></i><span>Super bright, like Venus</span><small>−3 or brighter</small></div>
+          <div class="mag"><i style="box-shadow:0 0 12px 3px #fff;opacity:.95"></i><span>Very bright, brighter than any star</span><small>−1.5 to −3</small></div>
+          <div class="mag"><i style="box-shadow:0 0 8px 1px #fff;opacity:.8;transform:scale(.8)"></i><span>Bright, like the brightest stars</span><small>+0.5 to −1.5</small></div>
+          <div class="mag"><i style="opacity:.6;transform:scale(.6)"></i><span>Like an ordinary star</span><small>+0.5 to +2.5</small></div>
+          <div class="mag"><i style="opacity:.35;transform:scale(.45)"></i><span>Faint, you need a dark sky</span><small>fainter than +2.5</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="reveal">
+    <div class="head"><p class="label">How it works</p><h2>From radar to your back yard</h2>
+      <p>Everything runs on the Pi in Python, with one package (<code>sgp4</code>). Every 20 seconds it checks for a pass worth an alert.</p></div>
+    <div class="pipe">
+      <div class="st"><span>📡</span><b>Orbit data</b><p>Space agencies track it with radar and publish its orbit as a TLE. The Pi downloads it from CelesTrak twice a day.</p></div>
+      <div class="st"><span>🧮</span><b>SGP4</b><p>The same standard orbit model space agencies use turns the TLE into a position for any moment.</p></div>
+      <div class="st"><span>🌐</span><b>Over Earth</b><p>Earth spins underneath, so it's turned by sidereal time, then into latitude, longitude and height.</p></div>
+      <div class="st"><span>📍</span><b>From your home</b><p>Which way to look (azimuth) and how high (elevation), checked every 20 s for the next 4 days.</p></div>
+      <div class="st"><span>👀</span><b>Can you see it?</b><p>It must be in sunlight (Earth's shadow is a cylinder), and the Sun must be 6° below your horizon.</p></div>
+    </div>
+    <div class="panel" style="margin-top:22px">
+      <h3>How accurate is it?</h3>
+      <p style="color:var(--muted);margin-top:0">Checked against Skyfield, a professional astronomy library, over 2 days of passes.</p>
+      <div class="scroll" style="overflow-x:auto"><table class="acc"><thead><tr><th>Check</th><th>Difference</th></tr></thead><tbody>
+        <tr><td>ISS latitude and longitude</td><td>under 0.001° (about 50 m)</td></tr>
+        <tr><td>Pass start, peak and end times</td><td>about 1 second</td></tr>
+        <tr><td>Highest point of each pass</td><td>under 0.5°</td></tr>
+        <tr><td>In sunlight or in shadow</td><td>matched every time</td></tr>
+        <tr><td>Crew's next sunrise or sunset</td><td>within 15 seconds</td></tr>
+        <tr><td>Planets' positions (2014–2034)</td><td>under 0.1°</td></tr>
+        <tr><td>The Moon's position</td><td>under 0.8°</td></tr>
+      </tbody></table></div>
+    </div>
+  </section>
+
+  <section id="versions" class="reveal">
+    <div class="head"><p class="label">Versions</p><h2>It kept growing</h2></div>
+    <div class="versions">
+      <div class="ver"><div class="v">1.0</div><ul><li>The ISS on a live world map</li><li>Pass predictions for your town</li><li>Phone alerts before a visible pass</li><li>Starts by itself when the Pi boots</li></ul></div>
+      <div class="ver"><div class="v">1.1</div><ul><li>Tiangong and Hubble</li><li>Kilometers or miles, day and night shading</li><li>The sky chart and the cloud check</li><li>Morning summary, fun stats, NASA's live video</li></ul></div>
+      <div class="ver"><div class="v">1.2</div><ul><li>Pass ratings and brightness</li><li>Country and ocean names, the Moon and planets</li><li>Talking countdown, spotter log and badges</li><li>Starlink trains, calendar files, a home screen app, "watch it fall"</li></ul></div>
+    </div>
+    <div class="head" style="margin-top:36px"><h3 style="font-size:22px">The 15 spotter badges</h3></div>
+    <div class="badges15">
+      <div class="bdg"><span>👀</span><div><b>First Sighting</b><small>your first pass</small></div></div>
+      <div class="bdg"><span>🖐️</span><div><b>High Five</b><small>5 passes</small></div></div>
+      <div class="bdg"><span>🔟</span><div><b>Perfect Ten</b><small>10 passes</small></div></div>
+      <div class="bdg"><span>🏆</span><div><b>Spotter Legend</b><small>25 passes</small></div></div>
+      <div class="bdg"><span>🛰️</span><div><b>ISS Spotter</b><small>see the ISS</small></div></div>
+      <div class="bdg"><span>🚀</span><div><b>Tiangong Spotter</b><small>see Tiangong</small></div></div>
+      <div class="bdg"><span>🔭</span><div><b>Hubble Hunter</b><small>see Hubble</small></div></div>
+      <div class="bdg"><span>✨</span><div><b>Train Spotter</b><small>a Starlink train</small></div></div>
+      <div class="bdg"><span>🌌</span><div><b>Full Set</b><small>all four</small></div></div>
+      <div class="bdg"><span>⬆️</span><div><b>Straight Up</b><small>70° or higher</small></div></div>
+      <div class="bdg"><span>🌟</span><div><b>Super Bright</b><small>as bright as Venus</small></div></div>
+      <div class="bdg"><span>🌅</span><div><b>Early Bird</b><small>before 6 AM</small></div></div>
+      <div class="bdg"><span>🦉</span><div><b>Night Owl</b><small>after 10 PM</small></div></div>
+      <div class="bdg"><span>☁️</span><div><b>Cloud Buster</b><small>when it said cloudy</small></div></div>
+      <div class="bdg"><span>🔥</span><div><b>Hat Trick</b><small>3 days in a row</small></div></div>
+    </div>
+  </section>
+
+  <section id="log" class="reveal">
+    <div class="head"><p class="label">Build log</p><h2>29 problems, and how they got fixed</h2>
+      <p>Here are 16 favorites. Click one to open it. All 29 are in the <a href="https://github.com/akshajtripathi24-ui/pi-space-station-tracker/blob/main/docs/08-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
+    <div class="log">
+      <details><summary><span class="n">01</span><span class="t">The space-data websites were blocked</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The computer used to write the code couldn't reach CelesTrak, so there was no live data to test with.</p><p class="fx">A saved ISS orbit from 2014, with the clock set back, compared with Skyfield: positions within 0.001°, pass times within about 1 second.</p></div></details>
+      <details><summary><span class="n">02</span><span class="t">One website being down broke the whole page</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The map library came from unpkg. When it couldn't load, the stats and passes vanished too.</p><p class="fx">The library is now part of the project and served by the Pi. Only the map pictures come from the internet.</p></div></details>
+      <details><summary><span class="n">03</span><span class="t">The path drew a stripe across the whole map</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Crossing from +180° to −180° longitude in the Pacific, the line jumped from one side of the map to the other.</p><p class="fx">The line is split wherever the longitude jumps by more than 180°. (The simulator above does it too.)</p></div></details>
+      <details><summary><span class="n">04</span><span class="t">Alerts could repeat every 20 seconds</span><span class="chev">▶</span></summary><div class="body"><p class="pb">With no memory, the same pass would trigger again and again.</p><p class="fx">It saves which passes it already alerted for. Three checks before one pass sent exactly one alert.</p></div></details>
+      <details><summary><span class="n">05</span><span class="t">"Look N at 10:31 AM" for a 5:31 AM pass</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The test computer's clock was set to UTC.</p><p class="fx">The Pi uses its own time zone, so the guide has a "set your time zone" step.</p></div></details>
+      <details><summary><span class="n">08</span><span class="t">Keeping your location private</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Pass predictions need your location, and the code is public.</p><p class="fx">It's only saved in a file git ignores, and you enter your town rounded to 2 decimals (about 1 km), not your address.</p></div></details>
+      <details><summary><span class="n">10</span><span class="t">No internet: a one-minute wait to start</span><span class="chev">▶</span></summary><div class="body"><p class="pb">It downloaded orbits before starting the website, waiting up to 20 seconds for each spacecraft.</p><p class="fx">It loads the saved orbits, starts the website straight away, and downloads in the background.</p></div></details>
+      <details><summary><span class="n">12</span><span class="t">The sky chart crashed the page</span><span class="chev">▶</span></summary><div class="body"><p class="pb"><code>Cannot read properties of null</code>: it drew the chart before the pass's path had arrived.</p><p class="fx">The chart waits until the path is there.</p></div></details>
+      <details><summary><span class="n">14</span><span class="t">"Highest" pointed at a part you can't see</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The top of some passes happens in Earth's shadow, so "highest 18°" was really 15° for your eyes.</p><p class="fx">Visible passes use the highest point you can actually see.</p></div></details>
+      <details><summary><span class="n">16</span><span class="t">"−41,400 trips around Earth since launch"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The 2014 test clock was before Tiangong's launch in 2021, so it counted backward.</p><p class="fx">The count can never go below zero.</p></div></details>
+      <details><summary><span class="n">18</span><span class="t">"Could not resolve host: github.com"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">An update failed under a wall of yellow text.</p><p class="fx">The Pi had lost its internet. Lesson: read the <b>last line</b> of an error first.</p></div></details>
+      <details><summary><span class="n">19</span><span class="t">Tiangong and Hubble showed the ISS's video</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The live video stayed on, so it looked like it came from Tiangong or Hubble.</p><p class="fx">Only the ISS has a live video. The others now explain why (Hubble has no video camera at all) with a "watch the ISS instead" button.</p></div></details>
+      <details><summary><span class="n">20</span><span class="t">"Over: Russia" above Iceland</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Russia crosses the 180° line, so its outline wrapped around the world and "covered" half the planet.</p><p class="fx">Russia and Fiji are stored from 0° to 360°. Over 30 places checked. (The simulator uses the same fix.)</p></div></details>
+      <details><summary><span class="n">21</span><span class="t">"Venus: Super bright, like Venus"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The brightness words were written for spacecraft.</p><p class="fx">For Venus itself: "Super bright, the brightest planet".</p></div></details>
+      <details><summary><span class="n">22</span><span class="t">Mercury "5:16 PM to 5:16 PM"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Mercury was above the trees for only a few minutes after dark.</p><p class="fx">"Around 5:16 PM, only for a short time".</p></div></details>
+      <details><summary><span class="n">29</span><span class="t">Starlink: "HTTP Error 404"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The TLE format has room for 5-digit catalog numbers, and the world has run out: new Starlinks have 6 digits.</p><p class="fx">Starlink uses CelesTrak's newer OMM format. Lesson: 50-year-old data formats can run out of room, like Y2K.</p></div></details>
+    </div>
+  </section>
+
+  <section id="start" class="reveal">
+    <div class="head"><p class="label">Get started</p><h2>Up and running in five steps</h2>
+      <p>Any Raspberry Pi with Raspberry Pi OS. Every command has a copy button.</p></div>
+    <div class="steps">
+      <div class="step"><h3>Get your Pi ready</h3><p>Install Raspberry Pi OS, turn on SSH, and <b>set your time zone</b> (otherwise alert times come out wrong). The <a href="https://github.com/akshajtripathi24-ui/pi-space-station-tracker/blob/main/docs/01-prepare-the-pi.md" target="_blank" rel="noopener">guide</a> shows how.</p></div>
+      <div class="step"><h3>Install it</h3><p>It then starts by itself whenever the Pi turns on.</p>
+        <div class="code"><pre>sudo apt update && sudo apt install -y git python3-venv</pre></div>
+        <div class="code"><pre>git clone https://github.com/akshajtripathi24-ui/pi-space-station-tracker ~/isstracker</pre></div>
+        <div class="code"><pre>cd ~/isstracker && python3 -m venv venv && venv/bin/pip install -r requirements.txt && bash setup-autostart.sh</pre></div></div>
+      <div class="step"><h3>Set your town</h3><p>Open <code>http://raspberrypi.local:8080</code> and enter your town's latitude and longitude at the bottom, rounded to 2 decimals. Keep the minus signs!</p></div>
+      <div class="step"><h3>Get phone alerts</h3><p>Install the free <b>ntfy</b> app (no account), copy the topic from <b>📱 Phone alerts</b>, subscribe to it in the app, and press <b>Send test notification</b>.</p></div>
+      <div class="step"><h3>Update it later</h3>
+        <div class="code"><pre>cd ~/isstracker && git pull && sudo systemctl restart isstracker</pre></div></div>
+    </div>
+    <div class="callouts">
+      <div class="callout"><b>⚠️ Keep it at home.</b> It has no password and knows your location, so don't forward ports or put it on the internet.</div>
+      <div class="callout info"><b>📖 All the guides</b> (start here, spotting the ISS, how it works, troubleshooting) are in the <a href="https://github.com/akshajtripathi24-ui/pi-space-station-tracker/tree/main/docs" target="_blank" rel="noopener">docs folder</a>.</div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="cta">
+      <h2>Build your own</h2>
+      <p>All the code and every guide are on GitHub, MIT licensed. Data comes from CelesTrak, Open-Meteo, Open Notify, Natural Earth, OpenStreetMap and NASA. A student project, not affiliated with NASA.</p>
+      <div class="btns"><a class="btn primary" href="https://github.com/akshajtripathi24-ui/pi-space-station-tracker" target="_blank" rel="noopener">akshajtripathi24-ui/pi-space-station-tracker ↗</a><a class="btn" href="../">See all my projects</a></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="head"><p class="label">More projects</p><h2>Every project page</h2></div>
+    <div class="more" data-more><a href="../"><span>🤖</span>All my projects</a></div>
+  </section>
+</main>
+
+<footer><div><b>AKSHAJ TECH</b></div><div>Pi Space Station Tracker · MIT License · Country borders: Natural Earth (public domain) · <span id="year">2026</span></div></footer>
+<script src="../assets/project.js"></script>
+<script src="orbit.js"></script>
+<script src="sim.js"></script>
+</body>
+</html>

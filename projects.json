@@ -112,7 +112,7 @@
       "what": "Tracks the International Space Station live, plus China's Tiangong, the Hubble Space Telescope and the newest Starlink train, on a world map.",
       "highlights": "It predicts when they'll fly over your town, checks the cloud forecast, and sends a phone alert a few minutes before a pass you can see. Thanks to it, I saw the ISS fly over my house!",
       "github": "https://github.com/akshajtripathi24-ui/pi-space-station-tracker",
-      "page": null,
+      "page": "https://akshajtripathi24-ui.github.io/pi-space-station-tracker/",
       "nextStep": "",
       "grewOutOf": [],
       "milestones": []
