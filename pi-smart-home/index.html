@@ -95,7 +95,7 @@
     <div class="stat"><b>3 → 1</b><span>earlier projects combined</span></div>
     <div class="stat"><b>10</b><span>features, one website</span></div>
     <div class="stat"><b>99</b><span>automated checks passed</span></div>
-    <div class="stat"><b>16</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>18</b><span>problems solved (build log)</span></div>
   </div>
 
   <section id="features" class="reveal">
@@ -185,9 +185,9 @@
         <li><label><input type="checkbox"><span><span class="nm">Joystick module</span><span class="ds">Pages, the secret code and the game</span></span><span class="pin">A2 A3 D3</span></label></li>
         <li><label><input type="checkbox"><span><span class="nm">Passive buzzer</span><span class="ds">The siren and the beeps</span></span><span class="pin">GPIO26</span></label></li>
         <li><label><input type="checkbox"><span><span class="nm">Green, red and white LEDs + 220 Ω</span><span class="ds">Armed, alarm and the night light</span></span><span class="pin">GPIO5/6/25</span></label></li>
-        <li><label><input type="checkbox"><span><span class="nm">RGB LED + 3 × 220 Ω</span><span class="ds">The color light you control from the website</span></span><span class="pin">GPIO16/20/7</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">RGB LED + 3 × 220 Ω</span><span class="ds">The color light you control from the website. GPIO7 may be marked CE1</span></span><span class="pin">GPIO16/20/7</span></label></li>
         <li><label><input type="checkbox"><span><span class="nm">Relay with a 12 V coil</span><span class="ds">Switches the floodlight. Jumper on H!</span></span><span class="pin">GPIO22</span></label></li>
-        <li><label><input type="checkbox"><span><span class="nm">RGBW LED strip + 12 V battery pack</span><span class="ds">The floodlight: a short piece, white channel only</span></span><span class="pin">relay NO</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">RGBW LED strip + 12 V battery pack</span><span class="ds">The floodlight: a short piece, white channel only. Black is +12V</span></span><span class="pin">relay NO</span></label></li>
       </ul>
     </div>
   </section>
@@ -244,6 +244,8 @@
       <details><summary><span class="n">14</span><span class="t">Unplugging the Arduino</span><span class="chev">▶</span></summary><div class="body"><p class="pb">While reconnecting, the parts check said "LCD missing", which would send you to check the wrong wires.</p><p class="fx">It says "waiting for the Arduino" until the Arduino says HELLO again.</p></div></details>
       <details><summary><span class="n">15</span><span class="t">Pictures that found bugs</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Making the diagrams showed two LCD messages longer than 16 letters, a chart going below 0%, and cut-off times.</p><p class="fx">"Motion! Code  3s", "Cam: stranger", charts that stop at 0 and 100, and times that fit.</p></div></details>
       <details><summary><span class="n">16</span><span class="t">The original trash can, and a lid that would have fallen shut</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Letting go of the servo stopped it buzzing, but a servo that lets go can't hold a lid up.</p><p class="fx">The lid opens to 150° like my original, and its servo keeps holding until the lid is closed.</p></div></details>
+      <details><summary><span class="n">17</span><span class="t">Wiring day: labels that didn't match the guide</span><span class="chev">▶</span></summary><div class="body"><p class="pb">My T-Cobbler prints GPIO7 as CE1, and the LED strip's black wire is +12V, not ground.</p><p class="fx">Found from photos while wiring. The guide and the wiring card now say GPIO7 / CE1, black → the relay's NO and white → battery −, and how to set the HW-131's jumpers.</p></div></details>
+      <details><summary><span class="n">18</span><span class="t">The relay's DC+ ended up in the ground row</span><span class="chev">▶</span></summary><div class="body"><p class="pb">DC+ and COM both need the battery's +12V, but DC+'s jumper was in the GND row, so the relay would never turn on.</p><p class="fx">The DC+ jumper shares the COM screw with the battery's red wire. Battery on: the relay's light comes on and the strip stays off, as it should.</p></div></details>
     </div>
   </section>
 
