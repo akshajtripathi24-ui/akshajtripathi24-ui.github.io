@@ -211,7 +211,7 @@
       "highlights": "It combines my trash can, security system and weather station. DeepFace face recognition (encrypted, and only with everyone's permission), an Arduino Uno as the Pi's helper, and a test mode that runs everything with pretend parts.",
       "github": "https://github.com/akshajtripathi24-ui/pi-smart-home",
       "page": "https://akshajtripathi24-ui.github.io/pi-smart-home/",
-      "nextStep": "Finish wiring the trash can's sensor and lid servo, plug in the webcam, then install it on the Pi 5 and put the helper program on the Arduino.",
+      "nextStep": "Start the program and run the parts check, then finish the lid servo and plug in the webcam.",
       "grewOutOf": [
         "Automatic Trash Can",
         "Arduino Keypad Security System",
@@ -232,11 +232,11 @@
         },
         {
           "name": "Install it on the Pi 5",
-          "status": ""
+          "status": "Working on it"
         },
         {
           "name": "Put the helper program on the Arduino",
-          "status": ""
+          "status": "Done"
         },
         {
           "name": "Wire the parts to the T-Cobbler and the Arduino",
