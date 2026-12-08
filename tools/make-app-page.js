@@ -72,5 +72,9 @@ swap("</body>", `<div id="install" class="install hidden" role="region" aria-lab
 </script>
 </body>`);
 
+// 5. The site's own images (banner, logo) live on the site, so point to them there.
+if (!/(src|href)="assets\//.test(html)) throw new Error("no site images found to point at the site");
+html = html.replace(/(src|href)="assets\//g, '$1="https://akshajtripathi24-ui.github.io/assets/');
+
 fs.writeFileSync(out, html);
 console.log("patched", src, "->", out, html.length, "bytes");
