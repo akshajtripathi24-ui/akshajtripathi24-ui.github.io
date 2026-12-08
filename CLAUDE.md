@@ -23,3 +23,12 @@ Whenever a project **starts**, **changes status**, hits a **milestone**, or a **
 - Use the shared look: `assets/project.css` and `assets/project.js`.
 - Be honest: build logs only list real problems, and demos say what is simulated or recorded.
 - Before pushing, test with Playwright at desktop and phone width: no console errors and no sideways scrolling.
+
+## The Akshaj Tech app (Base44)
+- A web app version of the main page that people can add to their home screen: https://akshaj-tech-cfd95968.base44.app
+  (Base44 app "Akshaj Tech", id `6b1875ae592688ebcfd95968`). Change it with the Base44 code tools, not the builder AI (that uses credits).
+- It loads `projects.json` live from this site, so project updates show up in the app by themselves.
+- Its page (`public/index.html` in the app) is a copy of `index.html` plus app extras. When `index.html` changes, rebuild it in the app's
+  sandbox: download the new `index.html` and `projects.json` from the live site, run `tools/make-app-page.js <index.html> public/index.html`,
+  copy `projects.json` to `public/` (the offline copy), then checkpoint and publish.
+- Base44 serves its own `/apple-touch-icon.png`, so the app's home-screen icon is `/akshaj-tech-icon-180.png`.
