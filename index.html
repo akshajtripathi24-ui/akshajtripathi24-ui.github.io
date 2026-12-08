@@ -77,6 +77,25 @@ a.counter:hover { border-color: var(--accent); box-shadow: 0 0 22px rgba(34, 211
 .belief q { display: block; font: 600 clamp(16px, 2.4vw, 19px)/1.5 var(--sans); color: var(--text); quotes: "\201C" "\201D"; }
 .belief cite { display: block; margin-top: 6px; font: 600 12px var(--mono); letter-spacing: .08em; color: var(--accent); font-style: normal; }
 #aboutLinks:empty { display: none; }
+
+/* ---------- how I got into robotics + quotes ---------- */
+.story-text p { margin: 0 0 12px; font-size: 16px; max-width: 760px; }
+.story-text p:last-child { margin-bottom: 0; }
+.fails-title { margin: 22px 0 12px; font: 700 13px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--warn); }
+.fails { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.fail { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--line2);
+  background: rgba(2, 5, 12, .45); color: var(--text); text-decoration: none; transition: border-color .2s, box-shadow .2s; }
+a.fail:hover, a.fail:focus-visible { border-color: var(--warn); box-shadow: 0 0 20px rgba(251, 191, 36, .18); }
+.fail .fi { font-size: 26px; line-height: 1.1; }
+.fail span:nth-child(2) { font-size: 14px; color: #b8cde2; }
+.fail .go { grid-column: 2; font: 700 12px var(--mono); letter-spacing: .06em; color: var(--warn); }
+.fails-note { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+.quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.quote { margin: 0; display: grid; align-content: center; justify-items: center; gap: 10px; min-height: 160px; padding: 22px 18px; text-align: center; }
+.quote .qi { font-size: 34px; line-height: 1; }
+.quote .qfrom { font: 800 clamp(18px, 4.6vw, 22px) var(--disp); letter-spacing: .08em; color: var(--muted); text-decoration: line-through; text-decoration-color: var(--bad); opacity: .75; }
+.quote .qto { font: 800 clamp(20px, 5vw, 26px) var(--disp); letter-spacing: .08em; color: var(--accent); text-shadow: 0 0 16px rgba(34, 211, 238, .55); }
+.quote q { font: 600 clamp(16px, 2.4vw, 19px)/1.45 var(--sans); quotes: "\201C" "\201D"; }
 .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
 .ptile { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; gap: 6px 14px; padding: 16px 16px 14px;
   border-radius: 14px; border: 1px solid var(--line2); background: linear-gradient(180deg, rgba(10, 24, 48, .92), rgba(6, 16, 31, .92));
@@ -271,6 +290,23 @@ footer b { color: var(--accent); font-family: var(--disp); letter-spacing: .1em;
     </div>
   </section>
 
+  <section id="story" class="hidden" aria-labelledby="storyTitle">
+    <h2 id="storyTitle">🚀 How I got into robotics</h2>
+    <div class="panel">
+      <div class="story-text" id="storyText"></div>
+      <div id="failsBox" class="hidden">
+        <p class="fails-title">⚠️ Some of my failures</p>
+        <div class="fails" id="fails"></div>
+        <p class="fails-note" id="failsNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="quotesBox" class="hidden" aria-labelledby="quotesTitle">
+    <h2 id="quotesTitle">💡 Quotes I live by</h2>
+    <div class="quotes" id="quotes"></div>
+  </section>
+
   <section aria-label="Search and filters">
     <div class="panel controls">
       <label class="search">
@@ -408,6 +444,20 @@ function renderChannel() {
     </div>`).join("");
   $("belief").textContent = ch.belief || "";
   $("beliefBy").textContent = ch.by || "";
+  const story = ch.story || [], fails = ch.failures || [], quotes = ch.quotes || [];
+  $("story").classList.toggle("hidden", !story.length && !fails.length);
+  $("storyText").innerHTML = story.map((t) => `<p>${esc(t)}</p>`).join("");
+  $("failsBox").classList.toggle("hidden", !fails.length);
+  $("fails").innerHTML = fails.map((f) => {
+    const inner = `<span class="fi" aria-hidden="true">${esc(f.icon)}</span><span>${esc(f.text)}</span>`;
+    return f.page ? `<a class="fail" href="${esc(f.page)}">${inner}<span class="go">Read what happened →</span></a>` : `<div class="fail">${inner}</div>`;
+  }).join("");
+  $("failsNote").textContent = ch.failuresNote || "";
+  $("quotesBox").classList.toggle("hidden", !quotes.length);
+  $("quotes").innerHTML = quotes.map((q) => `<figure class="panel quote">
+      ${q.from ? `<span class="qfrom" aria-hidden="true">${esc(q.from)}</span><span class="qto" aria-hidden="true">${esc(q.to)}</span>` : `<span class="qi" aria-hidden="true">${esc(q.icon)}</span>`}
+      <q>${esc(q.text)}</q>
+    </figure>`).join("");
   $("aboutLinks").innerHTML = ch.youtube ? `<a class="btn primary" href="${esc(ch.youtube)}" target="_blank" rel="noopener">▶ Watch on YouTube ↗</a>` : "";
 }
 

@@ -12,7 +12,22 @@
     ],
     "belief": "The best way to learn technology is to understand it, build it and improve it.",
     "by": "Created by Akshaj, a student engineer.",
-    "youtube": ""
+    "youtube": "",
+    "story": [
+      "I'm always scared to try new things. When my mom told me she'd signed me up for robotics, I was like, \"What in the world did you sign me up for?\" I wasn't interested in it at all.",
+      "But as time went on, my interest grew and grew. Now look where I am: tons of failures along the way, but that is part of the journey."
+    ],
+    "failures": [
+      { "icon": "🗑️", "text": "My very first project had a bug in line 18: it told the trash can lid to open every time it powered on. I found it and fixed it with one number.", "page": "https://akshajtripathi24-ui.github.io/automatic-trash-can/" },
+      { "icon": "🏠", "text": "An ultrasonic sensor that never answered froze my whole smart home: everything had power, but nothing worked. I changed the code so it never waits forever again.", "page": "https://akshajtripathi24-ui.github.io/pi-smart-home/" },
+      { "icon": "🧠", "text": "My Self-Learning AI's build log has 53 problems I ran into and fixed.", "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/" }
+    ],
+    "failuresNote": "Every project page has a build log of what went wrong and how I fixed it: more than 120 problems so far.",
+    "quotes": [
+      { "text": "Impossible stands for I'm possible.", "from": "IMPOSSIBLE", "to": "I'M POSSIBLE" },
+      { "icon": "🛤️", "text": "If there is a will, there is always a way." },
+      { "icon": "💪", "text": "Never give up." }
+    ]
   },
   "projects": [
     {
