@@ -381,7 +381,11 @@ function renderStatic() {
   $("counters").innerHTML = [[fin.length, "Finished<br>projects"], [up.length, "Upcoming<br>projects"], [Object.keys(skillCount).length, "Skills<br>used"]]
     .map(([n, l]) => `<div class="counter"><b>${String(n).padStart(2, "0")}</b><span>${l}</span></div>`).join("") +
     (withPage.length ? `<a class="counter" href="#pages"><b>${String(withPage.length).padStart(2, "0")}</b><span>Project<br>pages</span></a>` : "");
+  // The "Get the app" button links to the Akshaj Tech web app, and hides itself inside the app.
+  let appHost = "";
+  try { appHost = new URL(DATA.app).hostname; } catch (e) {}
   $("links").innerHTML = (withPage.length ? `<a class="btn primary" href="#pages">🌐 Project pages ↓</a>` : "") +
+    (appHost && location.hostname !== appHost ? `<a class="btn" href="${esc(DATA.app)}" target="_blank" rel="noopener">📲 Get the app ↗</a>` : "") +
     `<a class="btn" href="${esc(DATA.githubProfile)}" target="_blank" rel="noopener">All my code on GitHub ↗</a>`;
   $("pages").classList.toggle("hidden", !withPage.length);
   $("pageTiles").innerHTML = withPage.map((p) => `<a class="ptile" href="${esc(p.page)}">

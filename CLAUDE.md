@@ -25,7 +25,7 @@ Whenever a project **starts**, **changes status**, hits a **milestone**, or a **
 - Before pushing, test with Playwright at desktop and phone width: no console errors and no sideways scrolling.
 
 ## The Akshaj Tech app (Base44)
-- A web app version of the main page that people can add to their home screen: https://akshaj-tech-cfd95968.base44.app
+- A web app version of the main page that people can add to their home screen: https://akshajtech.base44.app
   (Base44 app "Akshaj Tech", id `6b1875ae592688ebcfd95968`). Change it with the Base44 code tools, not the builder AI (that uses credits).
 - It loads `projects.json` live from this site, so project updates show up in the app by themselves.
 - Its page (`public/index.html` in the app) is a copy of `index.html` plus app extras. When `index.html` changes, rebuild it in the app's

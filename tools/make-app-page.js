@@ -1,4 +1,4 @@
-// Makes the Akshaj Tech app page (Base44 app "Akshaj Tech", https://akshaj-tech-cfd95968.base44.app)
+// Makes the Akshaj Tech app page (Base44 app "Akshaj Tech", https://akshajtech.base44.app)
 // from this site's index.html: adds the manifest, home-screen icon, theme color, an "add to home screen" bar,
 // and loads projects.json live from this site (falling back to the copy saved in the app).
 // Run it in the Base44 app's sandbox: node make-app-page.js <site index.html> public/index.html
