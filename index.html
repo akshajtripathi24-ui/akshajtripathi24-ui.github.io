@@ -96,6 +96,7 @@ a.fail:hover, a.fail:focus-visible { border-color: var(--warn); box-shadow: 0 0 
 .quote .qfrom { font: 800 clamp(18px, 4.6vw, 22px) var(--disp); letter-spacing: .08em; color: var(--muted); text-decoration: line-through; text-decoration-color: var(--bad); opacity: .75; }
 .quote .qto { font: 800 clamp(20px, 5vw, 26px) var(--disp); letter-spacing: .08em; color: var(--accent); text-shadow: 0 0 16px rgba(34, 211, 238, .55); }
 .quote q { font: 600 clamp(16px, 2.4vw, 19px)/1.45 var(--sans); quotes: "\201C" "\201D"; }
+.quote .qwhy { margin: 0; font-size: 14px; line-height: 1.5; color: #b8cde2; max-width: 340px; }
 .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
 .ptile { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; gap: 6px 14px; padding: 16px 16px 14px;
   border-radius: 14px; border: 1px solid var(--line2); background: linear-gradient(180deg, rgba(10, 24, 48, .92), rgba(6, 16, 31, .92));
@@ -456,7 +457,8 @@ function renderChannel() {
   $("quotesBox").classList.toggle("hidden", !quotes.length);
   $("quotes").innerHTML = quotes.map((q) => `<figure class="panel quote">
       ${q.from ? `<span class="qfrom" aria-hidden="true">${esc(q.from)}</span><span class="qto" aria-hidden="true">${esc(q.to)}</span>` : `<span class="qi" aria-hidden="true">${esc(q.icon)}</span>`}
-      <q>${esc(q.text)}</q>
+      <q>${esc(q.text)}</q>${q.why ? `
+      <figcaption class="qwhy">${esc(q.why)}</figcaption>` : ""}
     </figure>`).join("");
   $("aboutLinks").innerHTML = ch.youtube ? `<a class="btn primary" href="${esc(ch.youtube)}" target="_blank" rel="noopener">▶ Watch on YouTube ↗</a>` : "";
 }

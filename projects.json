@@ -24,9 +24,9 @@
     ],
     "failuresNote": "Every project page has a build log of what went wrong and how I fixed it: more than 120 problems so far.",
     "quotes": [
-      { "text": "Impossible stands for I'm possible.", "from": "IMPOSSIBLE", "to": "I'M POSSIBLE" },
-      { "icon": "🛤️", "text": "If there is a will, there is always a way." },
-      { "icon": "💪", "text": "Never give up." }
+      { "text": "Impossible stands for I'm possible.", "from": "IMPOSSIBLE", "to": "I'M POSSIBLE", "why": "The word says it itself: add an apostrophe and a space, and \"impossible\" becomes \"I'm possible\". Something only looks impossible until you start working on it." },
+      { "icon": "🛤️", "text": "If there is a will, there is always a way.", "why": "If you really want something, you will find a way to get there, even if the first way doesn't work. When one of my projects breaks, I try another way until it works." },
+      { "icon": "💪", "text": "Never give up.", "why": "Every failure gets you one step closer to something that works. I almost didn't try robotics at all, and now look where I am." }
     ]
   },
   "projects": [
