@@ -2,6 +2,18 @@
   "updated": "2026-12-06",
   "githubProfile": "https://github.com/akshajtripathi24-ui",
   "app": "https://akshajtech.base44.app",
+  "channel": {
+    "about": "Akshaj Tech is a YouTube channel about robotics, artificial intelligence and the Internet of Things. Here you'll find clear explanations of how modern technology works, along with hands-on projects built with Raspberry Pi, Arduino, ESP32, sensors and code.",
+    "series": [
+      { "icon": "🤖", "name": "Robotics Decoded", "what": "How robots see, move, navigate and make decisions, explained step by step." },
+      { "icon": "🧠", "name": "AI Decoded", "what": "How artificial intelligence works, from neural networks to the future of AI.", "soon": true },
+      { "icon": "🔧", "name": "Builds", "what": "Real engineering projects, from design to working prototype." },
+      { "icon": "❓", "name": "Question of the Week", "what": "A new robotics or technology question every Friday." }
+    ],
+    "belief": "The best way to learn technology is to understand it, build it and improve it.",
+    "by": "Created by Akshaj, a student engineer.",
+    "youtube": ""
+  },
   "projects": [
     {
       "group": "finished",

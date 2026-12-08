@@ -63,6 +63,20 @@ a.counter:hover { border-color: var(--accent); box-shadow: 0 0 22px rgba(34, 211
 
 /* ---------- project pages ---------- */
 .intro { margin: -8px 0 18px; color: var(--muted); max-width: 720px; }
+
+/* ---------- about my channel ---------- */
+.about-lead { margin: 0 0 18px; font-size: 16px; max-width: 760px; }
+.series { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; margin-bottom: 20px; }
+.serie { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 4px 12px; align-content: start; padding: 14px; border-radius: 12px;
+  border: 1px solid var(--line2); background: rgba(2, 5, 12, .45); }
+.serie .si { grid-row: span 2; font-size: 28px; line-height: 1.1; }
+.serie b { font: 700 14px/1.35 var(--disp); letter-spacing: .03em; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.serie span:last-child { font-size: 14px; color: #b8cde2; }
+.serie .pill { color: var(--planned); font-size: 10px; padding: 2px 8px; }
+.belief { margin: 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--accent); }
+.belief q { display: block; font: 600 clamp(16px, 2.4vw, 19px)/1.5 var(--sans); color: var(--text); quotes: "\201C" "\201D"; }
+.belief cite { display: block; margin-top: 6px; font: 600 12px var(--mono); letter-spacing: .08em; color: var(--accent); font-style: normal; }
+#aboutLinks:empty { display: none; }
 .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
 .ptile { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; gap: 6px 14px; padding: 16px 16px 14px;
   border-radius: 14px; border: 1px solid var(--line2); background: linear-gradient(180deg, rgba(10, 24, 48, .92), rgba(6, 16, 31, .92));
@@ -247,6 +261,16 @@ footer b { color: var(--accent); font-family: var(--disp); letter-spacing: .1em;
     <div class="pages" id="pageTiles"></div>
   </section>
 
+  <section id="about" class="hidden" aria-labelledby="aboutTitle">
+    <h2 id="aboutTitle">📺 About my channel</h2>
+    <div class="panel">
+      <p class="about-lead" id="aboutLead"></p>
+      <div class="series" id="series"></div>
+      <blockquote class="belief"><q id="belief"></q><cite id="beliefBy"></cite></blockquote>
+      <div class="links" id="aboutLinks"></div>
+    </div>
+  </section>
+
   <section aria-label="Search and filters">
     <div class="panel controls">
       <label class="search">
@@ -372,6 +396,21 @@ function card(p) {
   </article>`;
 }
 
+function renderChannel() {
+  const ch = DATA.channel;
+  $("about").classList.toggle("hidden", !ch);
+  if (!ch) return;
+  $("aboutLead").textContent = ch.about || "";
+  $("series").innerHTML = (ch.series || []).map((s) => `<div class="serie">
+      <span class="si" aria-hidden="true">${esc(s.icon)}</span>
+      <b>${esc(s.name)}${s.soon ? ` <span class="pill">Coming soon</span>` : ""}</b>
+      <span>${esc(s.what)}</span>
+    </div>`).join("");
+  $("belief").textContent = ch.belief || "";
+  $("beliefBy").textContent = ch.by || "";
+  $("aboutLinks").innerHTML = ch.youtube ? `<a class="btn primary" href="${esc(ch.youtube)}" target="_blank" rel="noopener">▶ Watch on YouTube ↗</a>` : "";
+}
+
 function renderStatic() {
   const all = DATA.projects;
   const fin = all.filter((p) => p.group === "finished"), up = all.filter((p) => p.group === "upcoming");
@@ -433,6 +472,7 @@ function renderStatic() {
   const path = [];
   fin.forEach((p) => { if (path[path.length - 1] !== p.boards[0]) path.push(p.boards[0]); });
   $("journeyPath").innerHTML = "Path so far: " + path.map((b) => `<b>${esc(b)}</b>`).join(" → ");
+  renderChannel();
   $("updated").textContent = "This page comes from my project board · last updated " + new Date(DATA.updated + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
 }
 
