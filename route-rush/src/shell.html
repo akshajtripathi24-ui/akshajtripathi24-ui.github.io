@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Route Rush</title>
+<meta name="claude:search" content="Route Rush is a realistic 3D city bus driving game. Drive a city bus, double-decker or electric bus through five levels and an endless mode: steer with a real steering wheel, obey traffic lights and speed limits, pull into named bus stops, open the doors for riders and keep to the timetable. A Three.js street with oncoming traffic, rain, sunset and night, chase and driver-cab cameras, and a garage of buses and paint colours. A bus simulator crossed with an arcade driving game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f4f8f8;--mute:#b4c7ca;--panel:rgba(9,24,29,.78);--solid:#0b2a31;--well:#123c46;--sun:#ffc53d;--coral:#ff6b5b;--blue:#5cc8ff}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b2a31}
+body{color:var(--ink);font:16px/1.45 Overpass,"Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;font-weight:800;color:var(--ink);background:var(--well);border:0;border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+button:hover{background:#185060}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--sun);color:#0b2a31}
+button.go:hover{background:#ffd466}
+.pan{background:var(--panel);border-radius:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:#0b2a31;z-index:50}
+#load h1{margin:0;font-size:46px;line-height:1.05;font-weight:900;color:var(--sun)}
+#load p{color:var(--mute);margin:8px 0 0}
+
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#hud button{pointer-events:auto}
+.top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.info{padding:6px 14px 8px;min-width:0}
+.info b{display:block;font-size:13px;color:var(--mute);font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info strong{font-size:22px;font-weight:900;line-height:1.15;white-space:nowrap}
+.info em{font-style:normal;font-size:14px;color:var(--mute);font-weight:700;margin-left:8px}
+#nxt{flex:1;max-width:560px;margin:0 auto;padding:7px 14px 8px;display:flex;gap:10px;align-items:center}
+#nxt .dot{flex:none;width:34px;height:34px;border-radius:9px;background:var(--sun);color:#0b2a31;display:grid;place-items:center;font-weight:900;font-size:15px}
+#nxt .tx{min-width:0;flex:1}
+#nxt .tx b{display:block;font-size:17px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nxt .tx span{display:block;font-size:14px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nxt.warn{background:rgba(160,36,28,.88)}#nxt.warn .tx span{color:#ffe1dc}
+#nxt.ok{background:rgba(255,197,61,.95);color:#0b2a31}#nxt.ok .tx span{color:#3b3216}#nxt.ok .dot{background:#0b2a31;color:var(--sun)}
+.tools{display:flex;gap:6px}
+.tools button{min-width:44px;padding:0 12px;background:var(--panel)}
+.tools svg{width:20px;height:20px;fill:currentColor;display:block}
+#msg{position:absolute;left:50%;top:30%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:min(92vw,520px)}
+#msg div{padding:8px 18px 9px;border-radius:12px;font-weight:900;font-size:20px;background:var(--panel);text-align:center;animation:pop 2.6s forwards}
+#msg div.bad{background:rgba(180,40,30,.92)}#msg div.good{background:rgba(255,197,61,.95);color:#0b2a31}
+@keyframes pop{0%{opacity:0;transform:translateY(8px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.bot{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.gauge{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px}
+#spdo{width:116px;height:116px;flex:none}
+.gside{display:grid;gap:6px;min-width:110px}
+.lim{width:46px;height:46px;border-radius:50%;background:#fff;border:6px solid #d62828;color:#111;display:grid;place-items:center;font-weight:900;font-size:17px}
+.row{display:flex;gap:8px;align-items:center}
+.gear{font-weight:900;font-size:20px;color:var(--sun);width:30px;text-align:center}
+.meter{font-size:13px;color:var(--mute);font-weight:600}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:2px}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:4px}
+.bar.low i{background:var(--coral)}
+.route{padding:8px 14px 10px;width:min(360px,40vw)}
+.route b{font-size:13px;color:var(--mute);font-weight:600}
+#line{position:relative;height:34px;margin-top:4px}
+#line .tr{position:absolute;left:6px;right:6px;top:15px;height:5px;border-radius:3px;background:rgba(255,255,255,.22)}
+#line .st{position:absolute;top:10px;width:15px;height:15px;margin-left:-7px;border-radius:50%;background:#0b2a31;border:3px solid #fff}
+#line .st.done{background:#fff}
+#line .st.req{border-color:var(--sun);background:var(--sun)}
+#line .bus{position:absolute;top:5px;width:22px;height:25px;margin-left:-11px;border-radius:5px;background:var(--sun);box-shadow:0 0 0 2px #0b2a31}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.stats3 strong{display:block;font-size:18px;font-weight:900;color:var(--ink)}
+
+/* touch controls */
+#touch{position:absolute;inset:auto 0 0 0;height:0}
+.wheel{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(150px,calc(env(safe-area-inset-bottom) + 150px));width:150px;height:150px;pointer-events:auto;touch-action:none}
+.wheel svg{width:100%;height:100%}
+.pedals{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(150px,calc(env(safe-area-inset-bottom) + 150px));display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
+.pedal{width:70px;height:110px;border-radius:14px;background:rgba(30,36,40,.85);border:2px solid rgba(255,255,255,.25);color:#fff;font-weight:900;font-size:14px;display:grid;place-items:end center;padding-bottom:10px;touch-action:none}
+.pedal.gas{height:130px;width:62px}
+.pedal.on{background:var(--sun);color:#0b2a31}
+.tbtns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(300px,calc(env(safe-area-inset-bottom) + 300px));display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.tbtns button{background:var(--panel);min-width:76px}
+
+/* menus */
+.scr{position:fixed;inset:0;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px;background:linear-gradient(180deg,rgba(6,20,24,.55),rgba(6,20,24,.82) 70%)}
+.wrap{max-width:980px;margin:0 auto}
+.brand{font-size:clamp(40px,7vw,64px);line-height:1;font-weight:900;color:var(--sun);margin:clamp(10px,4vh,40px) 0 6px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:60ch;font-size:17px}
+.scr h2{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:8px 0 6px;font-weight:900;color:var(--sun)}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.lc{text-align:left;padding:14px 16px;border-radius:16px;background:var(--panel);min-height:150px;display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.lc:hover{background:rgba(20,60,70,.9)}
+.lc .n{font-size:13px;color:var(--mute);font-weight:700}
+.lc .t{font-size:21px;font-weight:900;line-height:1.15}
+.lc .d{font-size:14px;color:var(--mute);font-weight:600;line-height:1.35;flex:1}
+.lc .s{font-size:20px;letter-spacing:2px;color:var(--sun)}
+.lc .s i{font-style:normal;color:rgba(255,255,255,.25)}
+.lc.lock{opacity:.55}
+.lc .tag{display:inline-block;font-size:13px;font-weight:800;padding:1px 8px;border-radius:6px;background:var(--well);color:var(--ink);margin-right:4px}
+.navrow{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.buses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.bc{text-align:left;padding:14px 16px;border-radius:16px;background:var(--panel);display:grid;gap:6px;border:3px solid transparent}
+.bc.sel{border-color:var(--sun)}
+.bc .t{font-size:20px;font-weight:900}
+.bc .d{font-size:14px;color:var(--mute);font-weight:600}
+.st5{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;align-items:center;font-size:13px;color:var(--mute);font-weight:600}
+.st5 .bar{margin:0}
+.paints{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.paints button{width:48px;height:48px;padding:0;border-radius:50%;border:4px solid transparent}
+.paints button.sel{border-color:#fff}
+.card{max-width:520px;margin:clamp(10px,8vh,90px) auto 0;background:var(--solid);border-radius:20px;padding:22px clamp(18px,4vw,30px)}
+.card p{color:var(--mute);margin:0 0 14px}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.res div{background:var(--well);border-radius:12px;padding:8px 12px}
+.res b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.res span{font-size:22px;font-weight:900}
+.res .big{grid-column:1/-1}.res .big span{font-size:34px;color:var(--sun)}
+.stars{font-size:44px;letter-spacing:6px;color:var(--sun);line-height:1;margin:6px 0}
+.stars i{font-style:normal;color:rgba(255,255,255,.2)}
+.how{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.how div{background:var(--panel);border-radius:14px;padding:12px 14px;font-size:15px;color:var(--mute)}
+.how b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var(--ink);border-radius:6px;padding:1px 7px;border-bottom:2px solid #04161b;white-space:nowrap}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns button{flex:1 1 140px;min-height:50px}
+
+@media (max-width:760px){
+  .route{display:none}
+  #nxt .tx b{font-size:15px}#nxt .tx span{font-size:13px}
+  .info strong{font-size:18px}
+  .info em{display:none}
+  #spdo{width:86px;height:86px}
+  .gside{min-width:86px}
+  .lim{width:38px;height:38px;font-size:14px;border-width:5px}
+}
+@media (max-width:560px){
+  .top{flex-wrap:wrap}
+  #nxt{order:3;flex-basis:100%;max-width:none}
+  .info.cl{display:none}
+}
+@media (pointer:fine){#touch{display:none}}
+@media (prefers-reduced-motion:reduce){#msg div{animation:none}}
+</style>
+</head>
+<body>
+<div id="load"><div><h1>Route Rush</h1><p id="loadp">Loading the 3D city…</p></div></div>
+<canvas id="gl" tabindex="0" aria-label="3D view of the bus and the street"></canvas>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="info pan"><b id="hLvl">Old Town Loop</b><strong id="hCash">$0</strong><em id="hRiders">0/20 riders</em></div>
+    <div id="nxt" class="pan"><div class="dot" id="nDot">1</div><div class="tx"><b id="nTitle">Next stop</b><span id="nSub"></span></div></div>
+    <div class="info pan cl"><b>Clock</b><strong id="hClock">8:00</strong><em id="hDue"></em></div>
+    <div class="tools">
+      <button id="bCam" type="button" aria-label="Change camera" title="Camera (C)"><svg viewBox="0 0 24 24"><path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></button>
+      <button id="bSnd" type="button" aria-label="Sound on" title="Sound"><svg viewBox="0 0 24 24"><path id="sndPath" d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+      <button id="bPause" type="button" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+    </div>
+  </div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="bot">
+    <div class="gauge pan">
+      <svg id="spdo" viewBox="0 0 120 120" aria-label="Speedometer"></svg>
+      <div class="gside">
+        <div class="row"><div class="lim" id="hLim">50</div><div class="gear" id="hGear">D</div></div>
+        <div class="meter"><span id="hFuelL">Fuel</span><div class="bar" id="hFuelB"><i id="hFuel"></i></div></div>
+        <div class="meter">Bus condition<div class="bar" id="hCondB"><i id="hCond"></i></div></div>
+      </div>
+    </div>
+    <div class="route pan">
+      <b id="hRoute">Route</b>
+      <div id="line"><div class="tr"></div></div>
+      <div class="stats3 meter"><div>Comfort<strong id="hComf">100%</strong></div><div>On time<strong id="hOnt">–</strong></div><div>Fines<strong id="hFine">$0</strong></div></div>
+    </div>
+  </div>
+  <div id="touch">
+    <div class="wheel" id="tWheel"><svg viewBox="0 0 100 100"><g id="tWheelG"><circle cx="50" cy="50" r="44" fill="none" stroke="#1d2328" stroke-width="10"/><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M8 52h28M64 52h28M50 60v32" stroke="#1d2328" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="52" r="12" fill="#1d2328"/><rect x="46" y="4" width="8" height="10" rx="2" fill="#ffc53d"/></g></svg></div>
+    <div class="tbtns"><button id="tDoor" type="button">Doors</button><button id="tHorn" type="button">Horn</button><button id="tGear" type="button">Gear</button></div>
+    <div class="pedals"><div class="pedal" id="tBrake">Brake</div><div class="pedal gas" id="tGas">Gas</div></div>
+  </div>
+</div>
+
+<section id="sMenu" class="scr" hidden>
+  <div class="wrap">
+    <div class="brand">Route Rush</div>
+    <p class="lede">Drive a real-feeling city bus: steer with the wheel, stop at red lights, pull into named stops, open the doors and keep to the timetable.</p>
+    <div class="navrow"><button class="go" id="mGarage" type="button">Garage</button><button id="mHow" type="button">How to drive</button><button id="mSnd2" type="button">Sound on</button></div>
+    <div class="lv" id="levels"></div>
+  </div>
+</section>
+
+<section id="sGarage" class="scr" hidden>
+  <div class="wrap">
+    <h2>Garage</h2>
+    <p class="lede">Pick your bus and its paint. Finish levels to unlock more buses.</p>
+    <div class="buses" id="buses"></div>
+    <h2 style="font-size:24px;margin-top:18px">Paint</h2>
+    <div class="paints" id="paints"></div>
+    <div class="navrow"><button class="go" id="gBack" type="button">Done</button></div>
+  </div>
+</section>
+
+<section id="sHow" class="scr" hidden>
+  <div class="wrap">
+    <h2>How to drive</h2>
+    <div class="how">
+      <div><b>Steer</b><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> turn the wheel; let go and it returns to centre. On a phone, drag the wheel.</div>
+      <div><b>Gas and brake</b><kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake. Let go of both to coast. Rain means longer braking and less grip.</div>
+      <div><b>Bus stops</b>Pull into the yellow bay in the right lane, stop fully, then press <kbd>Space</kbd> to open the doors. Close them when everyone is aboard.</div>
+      <div><b>Stop requests</b>A bell rings when a rider wants the next stop. If nobody is waiting and nobody rang, you may drive past.</div>
+      <div><b>Rules of the road</b>Stop at red lights and keep under the speed limit, or you pay a fine. Oncoming traffic uses the left two lanes.</div>
+      <div><b>Stars</b>1 star for finishing, 2 for no missed stops and a healthy bus, 3 for also being on time, smooth and fine-free.</div>
+      <div><b>More keys</b><kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>C</kbd> camera, <kbd>P</kbd> pause.</div>
+    </div>
+    <div class="navrow"><button class="go" id="hBack" type="button">Back</button></div>
+  </div>
+</section>
+
+<section id="sPause" class="scr" hidden>
+  <div class="card">
+    <h2>Paused</h2>
+    <p>The bus is idling.</p>
+    <div class="btns"><button class="go" id="pRes" type="button">Resume</button><button id="pRetry" type="button">Restart</button><button id="pMenu" type="button">Menu</button></div>
+  </div>
+</section>
+
+<section id="sRes" class="scr" hidden>
+  <div class="card">
+    <h2 id="rTitle">Route complete</h2>
+    <p id="rWhy"></p>
+    <div class="stars" id="rStars"></div>
+    <div class="res" id="rGrid"></div>
+    <div class="btns"><button class="go" id="rNext" type="button">Next level</button><button id="rRetry" type="button">Drive again</button><button id="rMenu" type="button">Menu</button></div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+<!--SCRIPT-->
+</script>
+</body>
+</html>
