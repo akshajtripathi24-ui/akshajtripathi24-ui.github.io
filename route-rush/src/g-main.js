@@ -52,22 +52,28 @@ function rainFrame(dt){
 }
 /* flow */
 function show(id){for(const s of ['sMenu','sGarage','sHow','sPause','sRes'])$(s).hidden=s!==id;$('hud').hidden=!(MODE==='drive'||MODE==='pause')}
-function setupRun(lv,menu){
-  LV=lv;setTime(lv.hour,lv.rain);setWet(lv.rain>0?1:0);
+function setupRun(lv,menu,ck){
+  LV=lv;if(ck){const b=BUSES.find(x=>x.id===ck.bus);if(b&&busUnlocked(b))PROG.bus=ck.bus}setTime(lv.hour,lv.rain);setWet(lv.rain>0?1:0);
   clearTraffic();for(const w of RUN.walkers)world.remove(w.f);
-  Object.assign(RUN,{on:!menu,cash:0,fines:0,t:0,clock:lv.hour*3600,startClock:lv.hour*3600,served:0,missed:0,onTime:0,timed:0,comfSum:0,comfN:0,delivered:0,boarded:0,speedT:0,speedCd:0,walkers:[],cur:null,shake:0,nextWeather:200});
-  clearWorld();genAhead(480);buildBus();
+  Object.assign(RUN,{on:!menu,cash:0,fines:0,t:0,clock:lv.hour*3600,startClock:lv.hour*3600,served:0,missed:0,onTime:0,timed:0,comfSum:0,comfN:0,delivered:0,boarded:0,speedT:0,speedCd:0,walkers:[],cur:null,shake:0,nextWeather:200,dist0:0,saveT:10});
+  if(ck){Object.assign(RUN,{cash:ck.cash,fines:ck.fines,served:ck.served,missed:ck.missed,onTime:ck.onTime,timed:ck.timed,delivered:ck.delivered,boarded:ck.boarded,comfSum:ck.comfSum,comfN:ck.comfN,clock:ck.clock,startClock:ck.clock-18*ck.next,t:ck.t||0,dist0:ck.dist||0})}
+  clearWorld(ck?ck.next:0);genAhead(480);buildBus();
   Object.assign(BUS,{s:menu?W.stops[0]?W.stops[0].s+12:20:0,x:LANES[3],yaw:0,v:0,fdir:1,steer:0,doorOpen:false,doors:0,fuel:100,cond:100,comfort:100,riders:[],lat:0,lon:0,hitCd:0});
   if(menu){BUS.s=26}
-  const n=menu?0:2+(Math.random()*3|0);for(let i=0;i<n;i++)BUS.riders.push({dest:Math.random()*Math.min(3,lv.stops-1)|0});
+  if(ck){Object.assign(BUS,{cond:ck.cond,fuel:Math.max(ck.fuel,8),comfort:ck.comfort,riders:ck.riders.map(r=>({dest:r.dest}))})}
+  const n=menu||ck?0:2+(Math.random()*3|0);for(let i=0;i<n;i++)BUS.riders.push({dest:Math.random()*Math.min(3,lv.stops-1)|0});
   spawnTraffic(BUS.s,true);setLimitArc(lv.limit);$('hLvl').textContent=lv.name;hc.rl=null;$('msg').innerHTML='';snapCam=true;
 }
-function goMenu(){MODE='menu';setupRun(LEVELS[0],true);renderLevels();show('sMenu')}
-function startLevel(lv){au();MODE='drive';setupRun(lv,false);show(null);cv.focus({preventScroll:true});say(lv.name+': drive safely',null)}
+function goMenu(){if(MODE==='drive'||MODE==='pause')saveCk();MODE='menu';setupRun(LEVELS[0],true);renderLevels();renderCont();show('sMenu')}
+function startLevel(lv,ck){au();if(!ck)clearCk();MODE='drive';setupRun(lv,false,ck);show(null);cv.focus({preventScroll:true});
+  if(ck)say('Welcome back: '+lv.name+', stop '+(ck.next+1)+(lv.stops===Infinity?'':' of '+lv.stops),'good');else say(lv.name+': drive safely',null);saveCk()}
+function lvById(id){return id===0?ENDLESS:LEVELS.find(l=>l.id===id)}
+function renderCont(){const c=loadCk(),b=$('mCont');if(!c){b.hidden=true;return}const lv=lvById(c.lv);
+  b.hidden=false;b.textContent='Continue '+lv.name+' • stop '+(c.next+1)+(lv.stops===Infinity?'':' of '+lv.stops)+' • $'+Math.round(c.cash);b.onclick=()=>startLevel(lv,c)}
 function pause(){if(MODE!=='drive')return;MODE='pause';for(const k in INP)if(k!=='tSteer')INP[k]=0;show('sPause')}
 function resume(){if(MODE!=='pause')return;MODE='drive';show(null);cv.focus({preventScroll:true})}
 function endRun(ok,why){
-  if(MODE!=='drive')return;MODE='result';RUN.on=false;
+  if(MODE!=='drive')return;MODE='result';RUN.on=false;clearCk();
   const comf=RUN.comfN?RUN.comfSum/RUN.comfN:100,ont=RUN.timed?RUN.onTime/RUN.timed:1;
   let stars=0;if(ok){stars=1;if(RUN.missed===0&&BUS.cond>=60){stars=2;if(ont>=.75&&comf>=70&&RUN.fines===0)stars=3}}
   const id=LV.id;
@@ -76,7 +82,7 @@ function endRun(ok,why){
   $('rTitle').textContent=ok?'Route complete':LV.cycle?'Shift over':'Route abandoned';
   $('rWhy').textContent=why||(ok?'Every rider is off at the depot.':'');
   $('rStars').innerHTML=LV.cycle?'':[1,2,3].map(i=>i<=stars?'★':'<i>★</i>').join('');
-  const cells=[['big','Fares earned','$'+score],['','Riders delivered',RUN.delivered],['','Riders boarded',RUN.boarded],['','On time',RUN.timed?RUN.onTime+' of '+RUN.timed:'–'],['','Missed stops',RUN.missed],['','Ride comfort',Math.round(comf)+'%'],['','Bus condition',Math.round(BUS.cond)+'%'],['','Fines','$'+RUN.fines],['','Distance',(BUS.s/1000).toFixed(2)+' km'],['','Best on this route','$'+Math.max(best,score)]];
+  const cells=[['big','Fares earned','$'+score],['','Riders delivered',RUN.delivered],['','Riders boarded',RUN.boarded],['','On time',RUN.timed?RUN.onTime+' of '+RUN.timed:'–'],['','Missed stops',RUN.missed],['','Ride comfort',Math.round(comf)+'%'],['','Bus condition',Math.round(BUS.cond)+'%'],['','Fines','$'+RUN.fines],['','Distance',((RUN.dist0+Math.max(0,BUS.s))/1000).toFixed(2)+' km'],['','Best on this route','$'+Math.max(best,score)]];
   $('rGrid').innerHTML=cells.map(c=>'<div class="'+c[0]+'"><b>'+c[1]+'</b><span>'+c[2]+'</span></div>').join('');
   const nx=LEVELS.find(l=>l.id===id+1);$('rNext').hidden=!(ok&&nx);$('rNext').onclick=()=>nx&&startLevel(nx);
   if(ok&&stars)SFX.chime();show('sRes');
@@ -100,7 +106,7 @@ $('mGarage').onclick=()=>{renderGarage();show('sGarage')};$('gBack').onclick=()=
 $('mHow').onclick=()=>show('sHow');$('hBack').onclick=()=>show('sMenu');
 $('mSnd2').onclick=$('bSnd').onclick=()=>{au();PROG.sound=!PROG.sound;saveProg();setSound()};
 $('bPause').onclick=pause;$('bCam').onclick=nextCam;
-$('pRes').onclick=resume;$('pRetry').onclick=()=>startLevel(LV);$('pMenu').onclick=goMenu;
+$('pRes').onclick=resume;$('pRetry').onclick=()=>{clearCk();startLevel(LV)};$('pMenu').onclick=goMenu;
 $('rRetry').onclick=()=>startLevel(LV);$('rMenu').onclick=goMenu;
 
 function step(dt){
@@ -111,6 +117,7 @@ function step(dt){
   genAhead(BUS.s+480);trimBehind(BUS.s);spawnTraffic(BUS.s);
   if(LV.cycle){const h=(LV.hour+RUN.t/60)%24;if(Math.abs(h-ENV.hour)>.02)setTime(h,ENV.rain);
     if(RUN.t>RUN.nextWeather){RUN.nextWeather=RUN.t+rnd(150,260);const r=ENV.rain?0:rnd(.5,1);setTime(ENV.hour,r);setWet(r?1:0);say(r?'Rain is coming down':'The rain has stopped')}}
+  RUN.saveT-=dt;if(RUN.saveT<=0){RUN.saveT=10;saveCk()}
   if(BUS.cond<=0)endRun(false,'The bus is too damaged to drive and was towed back to the depot.');
   else if(BUS.fuel<=0&&BUS.v<.2)endRun(LV.cycle?false:false,'Out of '+(BUS.spec.fuel==='Battery'?'charge':'fuel')+'.');
 }
@@ -123,6 +130,21 @@ function frame(now){
   R.render(scene,cam);
   requestAnimationFrame(frame);
 }
+/* save on the way out */
+addEventListener('pagehide',()=>{saveCk();saveProg()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveCk();saveProg()}});
+/* update check: compares this page's build stamp with the one on the server */
+const BUILD=document.querySelector('meta[name=rr-build]')?.content||'';
+async function checkUpdate(){
+  if(!BUILD||!/^https?:/.test(location.protocol))return;
+  try{const r=await fetch(location.href.split('#')[0],{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/<meta name="rr-build" content="([^"]+)"/);
+    if(m&&m[1]!==BUILD){$('upd').hidden=false}}catch(e){}
+}
+$('upd').onclick=()=>{$('upd').firstChild.textContent='Updating…';saveCk();saveProg();location.reload()};
+setInterval(checkUpdate,60000);setTimeout(checkUpdate,4000);
+addEventListener('focus',checkUpdate);
+window.RR={RUN,saveCk,checkUpdate,get BUILD(){return BUILD}};
 function boot(data){
   if(data&&data.prog)Object.assign(PROG,data.prog);
   setSound();goMenu();

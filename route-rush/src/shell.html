@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="rr-build" content="<!--BUILD-->">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Route Rush</title>
 <meta name="claude:search" content="Route Rush is a realistic 3D city bus driving game. Drive a city bus, double-decker or electric bus through five levels and an endless mode: steer with a real steering wheel, obey traffic lights and speed limits, pull into named bus stops, open the doors for riders and keep to the timetable. A Three.js street with oncoming traffic, rain, sunset and night, chase and driver-cab cameras, and a garage of buses and paint colours. A bus simulator crossed with an arcade driving game.">
@@ -23,6 +24,10 @@ button:disabled{opacity:.45;cursor:default}
 button.go{background:var(--sun);color:#0b2a31}
 button.go:hover{background:#ffd466}
 .pan{background:var(--panel);border-radius:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#upd{position:fixed;z-index:60;top:calc(max(10px,env(safe-area-inset-top)) + 70px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px);background:#2adf6a;color:#062016;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:updin .4s}
+#upd:hover{background:#5bef8e}
+@media (max-width:560px){#upd{top:max(10px,env(safe-area-inset-top));padding:0 12px}#upd span{display:none}}
+@keyframes updin{from{opacity:0;transform:translate(-50%,-14px)}}
 #load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:#0b2a31;z-index:50}
 #load h1{margin:0;font-size:46px;line-height:1.05;font-weight:900;color:var(--sun)}
 #load p{color:var(--mute);margin:8px 0 0}
@@ -144,6 +149,7 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
 </style>
 </head>
 <body>
+<button id="upd" type="button" hidden aria-label="Update available: tap to update. Your progress is saved.">Update<span> available: tap to update. Your progress is saved.</span></button>
 <div id="load"><div><h1>Route Rush</h1><p id="loadp">Loading the 3D city…</p></div></div>
 <canvas id="gl" tabindex="0" aria-label="3D view of the bus and the street"></canvas>
 
@@ -185,6 +191,7 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
   <div class="wrap">
     <div class="brand">Route Rush</div>
     <p class="lede">Drive a real-feeling city bus: steer with the wheel, stop at red lights, pull into named stops, open the doors and keep to the timetable.</p>
+    <button class="go" id="mCont" type="button" hidden style="width:100%;margin-bottom:4px">Continue</button>
     <div class="navrow"><button class="go" id="mGarage" type="button">Garage</button><button id="mHow" type="button">How to drive</button><button id="mSnd2" type="button">Sound on</button></div>
     <div class="lv" id="levels"></div>
   </div>
@@ -210,6 +217,7 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
       <div><b>Bus stops</b>Pull into the yellow bay in the right lane, stop fully, then press <kbd>Space</kbd> to open the doors. Close them when everyone is aboard.</div>
       <div><b>Stop requests</b>A bell rings when a rider wants the next stop. If nobody is waiting and nobody rang, you may drive past.</div>
       <div><b>Rules of the road</b>Stop at red lights and keep under the speed limit, or you pay a fine. Oncoming traffic uses the left two lanes.</div>
+      <div><b>Saving</b>Your stars, buses and paint are saved on this device. Mid-route progress is saved at every stop, so you can close the page and press Continue later.</div>
       <div><b>Stars</b>1 star for finishing, 2 for no missed stops and a healthy bus, 3 for also being on time, smooth and fine-free.</div>
       <div><b>More keys</b><kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>C</kbd> camera, <kbd>P</kbd> pause.</div>
     </div>

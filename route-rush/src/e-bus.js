@@ -5,6 +5,18 @@ const RUN={on:false,cash:0,fines:0,t:0,clock:0,startClock:0,served:0,missed:0,on
 let PROG={stars:{},best:{},bus:'city',paint:PAINTS[0],sound:true,cam:0};
 try{Object.assign(PROG,JSON.parse(localStorage.getItem('routerush3')||'{}'))}catch(e){}
 function saveProg(){try{localStorage.setItem('routerush3',JSON.stringify(PROG))}catch(e){}}
+/* mid-route checkpoint: saved at every stop and whenever the page is hidden, closed or updated */
+const CK_KEY='routerush3run';
+function loadCk(){try{const c=JSON.parse(localStorage.getItem(CK_KEY)||'null');if(c&&(c.lv===0||LEVELS.some(l=>l.id===c.lv)))return c}catch(e){}return null}
+function saveCk(){
+  if(!RUN.on||(MODE!=='drive'&&MODE!=='pause'))return;
+  const nx=nextStop(),next=RUN.cur?RUN.cur.idx+1:nx?nx.idx:W.stopN;
+  if(LV.stops!==Infinity&&next>=LV.stops)return;
+  const c={lv:LV.id,next,cash:RUN.cash,fines:RUN.fines,served:RUN.served,missed:RUN.missed,onTime:RUN.onTime,timed:RUN.timed,delivered:RUN.delivered,boarded:RUN.boarded,
+    comfSum:RUN.comfSum,comfN:RUN.comfN,clock:RUN.clock,t:RUN.t,dist:RUN.dist0+Math.max(0,BUS.s),cond:BUS.cond,fuel:BUS.fuel,comfort:BUS.comfort,riders:BUS.riders.map(r=>({dest:Math.max(r.dest,next)})),bus:BUS.spec.id,when:Date.now()};
+  try{localStorage.setItem(CK_KEY,JSON.stringify(c))}catch(e){}
+}
+function clearCk(){try{localStorage.removeItem(CK_KEY)}catch(e){}}
 function busUnlocked(b){return !b.unlock||(PROG.stars[b.unlock]||0)>0}
 
 function buildBus(){
@@ -166,6 +178,6 @@ function toggleDoors(){
   }else{
     BUS.doorOpen=false;SFX.door();
     const c=RUN.cur;
-    if(c){if(c.waiting.length&&BUS.riders.length<BUS.spec.cap){RUN.missed++;say('Left '+c.waiting.length+' riders behind','bad')}c.state='served';RUN.cur=null}
+    if(c){if(c.waiting.length&&BUS.riders.length<BUS.spec.cap){RUN.missed++;say('Left '+c.waiting.length+' riders behind','bad')}c.state='served';RUN.cur=null;saveCk()}
   }
 }

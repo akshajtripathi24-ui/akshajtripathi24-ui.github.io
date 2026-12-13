@@ -28,9 +28,9 @@ function signTex(name){const[c,g]=canvas(256,160);g.fillStyle='#ffffff';g.fillRe
   g.fillStyle='#fff';g.font='900 34px Overpass,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('BUS STOP',128,30);
   g.fillStyle='#12202a';let fs=36;g.font='800 '+fs+'px Overpass,sans-serif';while(g.measureText(name).width>236&&fs>18){fs-=2;g.font='800 '+fs+'px Overpass,sans-serif'}g.fillText(name,128,108);return tex(c,1)}
 
-function clearWorld(){
+function clearWorld(startStop=0){
   for(const b of W.blocks)killBlock(b);
-  W.blocks=[];W.inters=[];W.stops=[];W.blockN=0;W.stopN=0;W.ended=false;W.cursor=-60;
+  W.blocks=[];W.inters=[];W.stops=[];W.blockN=0;W.stopN=startStop;W.ended=false;W.cursor=-60;
   W.names=STOPNAMES.slice().sort(()=>Math.random()-.5);
 }
 function killBlock(b){for(const o of b.objs){world.remove(o);o.traverse(m=>{if(m.isMesh&&m.geometry.userData.own)m.geometry.dispose()})}b.objs.length=0}

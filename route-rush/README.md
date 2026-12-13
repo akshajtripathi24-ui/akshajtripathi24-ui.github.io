@@ -17,6 +17,14 @@ for riders and keep to the timetable.
 Each level gives 1 to 3 stars and unlocks the next one. Finishing level 2 unlocks the
 Double Decker in the garage, and finishing level 4 unlocks the Electric Glider.
 
+## Saving and updates
+- Stars, unlocked buses and paint are saved in the browser on this device.
+- Progress inside a route is saved at every stop, every 10 seconds and whenever the page is
+  closed or hidden. The menu then shows a **Continue** button that picks up at the next stop
+  with the same cash, riders and bus condition.
+- The page checks for a new version every minute. When one is out, an **Update** button
+  appears at the top; it saves your progress and loads the new version.
+
 ## Controls
 | Action | Keyboard | Phone |
 | --- | --- | --- |
