@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="<!--BUILD-->">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Route Rush</title>
-<meta name="claude:search" content="Route Rush is a realistic 3D city bus driving game. Drive a city bus, double-decker or electric bus through five levels and an endless mode: steer with a real steering wheel, obey traffic lights and speed limits, pull into named bus stops, open the doors for riders and keep to the timetable. A Three.js street with oncoming traffic, rain, sunset and night, chase and driver-cab cameras, and a garage of buses and paint colours. A bus simulator crossed with an arcade driving game.">
+<meta name="rr-build" content="<!--BUILD-->">
+<meta name="claude:search" content="Route Rush is a realistic 3D city bus driving game. Drive a city bus, double-decker or electric bus or 10 other buses through 100 levels in 10 districts and an endless mode, choosing routes with turns, selling the right ticket to each rider: steer with a real steering wheel, obey traffic lights and speed limits, pull into named bus stops, open the doors for riders and keep to the timetable. A Three.js street with oncoming traffic, rain, sunset and night, chase and driver-cab cameras, and a garage of buses and paint colours. A bus simulator crossed with an arcade driving game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -24,22 +24,18 @@ button:disabled{opacity:.45;cursor:default}
 button.go{background:var(--sun);color:#0b2a31}
 button.go:hover{background:#ffd466}
 .pan{background:var(--panel);border-radius:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#upd{position:fixed;z-index:60;top:calc(max(10px,env(safe-area-inset-top)) + 70px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px);background:#2adf6a;color:#062016;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:updin .4s}
-#upd:hover{background:#5bef8e}
-@media (max-width:560px){#upd{top:max(10px,env(safe-area-inset-top));padding:0 12px}#upd span{display:none}}
-@keyframes updin{from{opacity:0;transform:translate(-50%,-14px)}}
 #load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:#0b2a31;z-index:50}
 #load h1{margin:0;font-size:46px;line-height:1.05;font-weight:900;color:var(--sun)}
 #load p{color:var(--mute);margin:8px 0 0}
 
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-#hud button{pointer-events:auto}
+#hud button,#hud input,#hud label{pointer-events:auto}
 .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
 .info{padding:6px 14px 8px;min-width:0}
-.info b{display:block;font-size:13px;color:var(--mute);font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info b{display:block;font-size:13px;color:var(--mute);font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
 .info strong{font-size:22px;font-weight:900;line-height:1.15;white-space:nowrap}
-.info em{font-style:normal;font-size:14px;color:var(--mute);font-weight:700;margin-left:8px}
+.info em{font-style:normal;font-size:14px;color:var(--mute);font-weight:700;margin-left:8px;white-space:nowrap}
 #nxt{flex:1;max-width:560px;margin:0 auto;padding:7px 14px 8px;display:flex;gap:10px;align-items:center}
 #nxt .dot{flex:none;width:34px;height:34px;border-radius:9px;background:var(--sun);color:#0b2a31;display:grid;place-items:center;font-weight:900;font-size:15px}
 #nxt .tx{min-width:0;flex:1}
@@ -54,18 +50,30 @@ button.go:hover{background:#ffd466}
 #msg div{padding:8px 18px 9px;border-radius:12px;font-weight:900;font-size:20px;background:var(--panel);text-align:center;animation:pop 2.6s forwards}
 #msg div.bad{background:rgba(180,40,30,.92)}#msg div.good{background:rgba(255,197,61,.95);color:#0b2a31}
 @keyframes pop{0%{opacity:0;transform:translateY(8px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+/* GPS */
+#gps{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 66px);width:212px;padding:6px;overflow:hidden}
+#gpsC{display:block;width:200px;height:170px;border-radius:9px}
+.gi{display:flex;gap:8px;align-items:center;padding:6px 4px 2px}
+#gA{flex:none;width:38px;height:38px;border-radius:9px;background:#3fa9ff;color:#04161b;display:grid;place-items:center;font-size:26px;font-weight:900;line-height:1}
+.gi div{min-width:0}
+#gT{display:block;font-weight:900;font-size:15px;line-height:1.2}
+#gS{display:block;font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* bottom: cluster, damage and route */
 .bot{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
-.gauge{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px}
-#spdo{width:116px;height:116px;flex:none}
-.gside{display:grid;gap:6px;min-width:110px}
-.lim{width:46px;height:46px;border-radius:50%;background:#fff;border:6px solid #d62828;color:#111;display:grid;place-items:center;font-weight:900;font-size:17px}
-.row{display:flex;gap:8px;align-items:center}
-.gear{font-weight:900;font-size:20px;color:var(--sun);width:30px;text-align:center}
+#clus{width:360px;height:150px;flex:none;display:block;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}
+#clus .dn{fill:#e8eef0;font:700 9px Overpass,sans-serif;text-anchor:middle}
+#clus .du{fill:#8fa3a8;font:600 8px Overpass,sans-serif;text-anchor:middle}
+#clus .lcd{fill:#6dff9e;font:800 15px ui-monospace,Menlo,Consolas,monospace}
+.rside{display:flex;gap:10px;align-items:flex-end}
+.dmg{display:flex;gap:8px;align-items:center;padding:8px 12px 8px 6px}
+#dmgSvg{width:50px;height:86px;display:block}
+.dmg .meter{width:96px}
+.dmg strong{display:block;font-size:22px;font-weight:900;color:var(--ink)}
 .meter{font-size:13px;color:var(--mute);font-weight:600}
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:2px}
-.bar i{display:block;height:100%;background:var(--sun);border-radius:4px}
+.bar i{display:block;height:100%;background:#2adf6a;border-radius:4px}
 .bar.low i{background:var(--coral)}
-.route{padding:8px 14px 10px;width:min(360px,40vw)}
+.route{padding:8px 14px 10px;width:min(330px,30vw)}
 .route b{font-size:13px;color:var(--mute);font-weight:600}
 #line{position:relative;height:34px;margin-top:4px}
 #line .tr{position:absolute;left:6px;right:6px;top:15px;height:5px;border-radius:3px;background:rgba(255,255,255,.22)}
@@ -75,7 +83,25 @@ button.go:hover{background:#ffd466}
 #line .bus{position:absolute;top:5px;width:22px;height:25px;margin-left:-11px;border-radius:5px;background:var(--sun);box-shadow:0 0 0 2px #0b2a31}
 .stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .stats3 strong{display:block;font-size:18px;font-weight:900;color:var(--ink)}
-
+/* ticket machine */
+#tix{z-index:5;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 170px);width:min(94vw,560px);padding:12px 14px;pointer-events:auto;background:rgba(9,24,29,.92)}
+#tixWho{display:block;font-weight:900;font-size:17px}
+#tixSay{display:block;color:var(--mute);font-weight:600;font-size:15px;margin:2px 0 8px}
+#tixB{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#tixB button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;text-align:left;padding:6px 10px;min-height:52px;align-items:center}
+#tixB kbd{grid-row:span 2}
+#tixB b{font-size:15px;line-height:1.1}#tixB span{font-size:13px;color:var(--mute);font-weight:700}
+#tixB button.bad{background:#7a1f18}
+.auto{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute);font-weight:600}
+.auto input{width:20px;height:20px;accent-color:var(--sun)}
+#tk{position:absolute;right:max(14px,env(safe-area-inset-right));top:42%;width:180px;padding:10px 14px 12px;background:#f6f1e3;color:#24211a;border-radius:4px;font-family:ui-monospace,Menlo,Consolas,monospace;display:grid;gap:2px;box-shadow:0 8px 22px rgba(0,0,0,.45);border-top:3px dashed #b8ad92}
+#tk b{font-size:12px;letter-spacing:1px}#tk span{font-size:12px}#tk strong{font-size:18px;font-family:Overpass,sans-serif;font-weight:900}#tk em{font-style:normal;font-size:20px;font-weight:800}#tk i{font-style:normal;font-size:11px;color:#6b6352}
+#tk.in{animation:tkin 2.4s forwards}
+@keyframes tkin{0%{transform:translateY(-30px);opacity:0}10%{transform:none;opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+/* update button */
+#upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 70px);z-index:40;background:#2adf6a;color:#04161b;box-shadow:0 6px 18px rgba(0,0,0,.4);display:flex;gap:8px;align-items:center}
+#upd:hover{background:#5ef08f}
+body:not(.drv) #upd{top:max(10px,env(safe-area-inset-top));left:auto;right:max(12px,env(safe-area-inset-right));transform:none}
 /* touch controls */
 #touch{position:absolute;inset:auto 0 0 0;height:0}
 .wheel{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(150px,calc(env(safe-area-inset-bottom) + 150px));width:150px;height:150px;pointer-events:auto;touch-action:none}
@@ -84,105 +110,140 @@ button.go:hover{background:#ffd466}
 .pedal{width:70px;height:110px;border-radius:14px;background:rgba(30,36,40,.85);border:2px solid rgba(255,255,255,.25);color:#fff;font-weight:900;font-size:14px;display:grid;place-items:end center;padding-bottom:10px;touch-action:none}
 .pedal.gas{height:130px;width:62px}
 .pedal.on{background:var(--sun);color:#0b2a31}
-.tbtns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(300px,calc(env(safe-area-inset-bottom) + 300px));display:flex;flex-direction:column;gap:8px;pointer-events:auto}
-.tbtns button{background:var(--panel);min-width:76px}
-
+.tbtns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(300px,calc(env(safe-area-inset-bottom) + 300px));display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}
+.tbtns button{background:var(--panel);min-width:66px;padding:0 10px}
 /* menus */
-.scr{position:fixed;inset:0;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px;background:linear-gradient(180deg,rgba(6,20,24,.55),rgba(6,20,24,.82) 70%)}
-.wrap{max-width:980px;margin:0 auto}
-.brand{font-size:clamp(40px,7vw,64px);line-height:1;font-weight:900;color:var(--sun);margin:clamp(10px,4vh,40px) 0 6px}
-.lede{color:var(--mute);margin:0 0 18px;max-width:60ch;font-size:17px}
+.scr{position:fixed;inset:0;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px;background:linear-gradient(180deg,rgba(6,20,24,.55),rgba(6,20,24,.86) 60%)}
+.wrap{max-width:1040px;margin:0 auto}
+.brand{font-size:clamp(40px,7vw,64px);line-height:1;font-weight:900;color:var(--sun);margin:clamp(10px,3vh,32px) 0 6px}
+.lede{color:var(--mute);margin:0 0 10px;max-width:62ch;font-size:17px}
+#career{font-weight:800;color:var(--ink);margin:0 0 8px}
 .scr h2{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:8px 0 6px;font-weight:900;color:var(--sun)}
-.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
-.lc{text-align:left;padding:14px 16px;border-radius:16px;background:var(--panel);min-height:150px;display:flex;flex-direction:column;gap:4px;align-items:stretch}
-.lc:hover{background:rgba(20,60,70,.9)}
-.lc .n{font-size:13px;color:var(--mute);font-weight:700}
-.lc .t{font-size:21px;font-weight:900;line-height:1.15}
-.lc .d{font-size:14px;color:var(--mute);font-weight:600;line-height:1.35;flex:1}
-.lc .s{font-size:20px;letter-spacing:2px;color:var(--sun)}
-.lc .s i{font-style:normal;color:rgba(255,255,255,.25)}
-.lc.lock{opacity:.55}
-.lc .tag{display:inline-block;font-size:13px;font-weight:800;padding:1px 8px;border-radius:6px;background:var(--well);color:var(--ink);margin-right:4px}
-.navrow{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
-.buses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
-.bc{text-align:left;padding:14px 16px;border-radius:16px;background:var(--panel);display:grid;gap:6px;border:3px solid transparent}
-.bc.sel{border-color:var(--sun)}
-.bc .t{font-size:20px;font-weight:900}
-.bc .d{font-size:14px;color:var(--mute);font-weight:600}
+.navrow{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+#mCont{width:100%;max-width:620px;min-height:54px;background:#2adf6a;color:#04161b;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.dt{flex:none;display:grid;text-align:left;padding:8px 14px;min-width:120px;border-left:5px solid var(--c);background:var(--panel)}
+.dt b{font-size:16px}.dt span{font-size:13px;color:var(--mute);font-weight:700}
+.dt.sel{background:var(--c);color:#04161b}.dt.sel span{color:#04161b}
+.lvwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:14px;margin-top:6px;align-items:start}
+#levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lt{display:grid;text-align:left;gap:0;padding:8px 12px 10px;min-height:86px;background:var(--panel);border:3px solid transparent;align-content:start}
+.lt .n{font-size:13px;color:var(--mute);font-weight:800}.lt .t{font-size:16px;line-height:1.15;font-weight:900}
+.lt .s{color:var(--sun);letter-spacing:2px;font-size:16px}.lt .s i,.stars i{font-style:normal;color:rgba(255,255,255,.22)}
+.lt.sel{border-color:var(--sun)}
+#lvInfo{padding:14px 16px;position:sticky;top:0}
+#lvName{font-size:22px;font-weight:900;line-height:1.15;margin:0}
+#lvDesc{color:var(--mute);margin:4px 0 8px;font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:1px 8px;border-radius:6px;background:var(--well);margin:0 4px 4px 0}
+#variants{display:grid;gap:6px;margin:8px 0 10px}
+.vr{display:grid;text-align:left;padding:8px 12px;gap:1px;border:3px solid transparent;background:var(--well)}
+.vr.sel{border-color:var(--sun)}
+.vr span{font-size:13px;color:var(--mute);font-weight:600;line-height:1.3}.vr em{font-style:normal;font-size:13px;color:var(--sun);font-weight:800}
+#lvGo{width:100%;min-height:52px;font-size:18px}
+/* garage */
+#sGarage{background:linear-gradient(90deg,rgba(6,20,24,.9) 0,rgba(6,20,24,.75) 400px,rgba(6,20,24,0) 560px)}
+.gwrap{max-width:440px;margin:0}
+.buses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.bc{display:grid;grid-template-columns:auto 1fr;column-gap:8px;text-align:left;padding:6px 10px;border:3px solid transparent;background:var(--panel)}
+.bc .sw{grid-row:span 2;width:14px;height:100%;border-radius:4px;min-height:30px}
+.bc .t{font-size:15px;line-height:1.15}.bc .d{font-size:12px;color:var(--mute);font-weight:700}
+.bc.sel{border-color:var(--sun)}.bc.use .t::after{content:' ✓';color:#2adf6a}
+#gName{margin:14px 0 0;font-size:24px;font-weight:900}
+#gDesc{margin:2px 0;color:var(--mute);font-size:15px}
+#gMeta{margin:0 0 8px;font-size:14px;font-weight:800}
 .st5{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;align-items:center;font-size:13px;color:var(--mute);font-weight:600}
-.st5 .bar{margin:0}
-.paints{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
-.paints button{width:48px;height:48px;padding:0;border-radius:50%;border:4px solid transparent}
+.st5 .bar{margin:0}.st5 .bar i{background:var(--sun)}
+.paints{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.paints button{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:4px solid transparent}
 .paints button.sel{border-color:#fff}
-.card{max-width:520px;margin:clamp(10px,8vh,90px) auto 0;background:var(--solid);border-radius:20px;padding:22px clamp(18px,4vw,30px)}
+.card{max-width:560px;margin:clamp(10px,6vh,70px) auto 0;background:var(--solid);border-radius:20px;padding:22px clamp(18px,4vw,30px)}
 .card p{color:var(--mute);margin:0 0 14px}
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px}
-.res div{background:var(--well);border-radius:12px;padding:8px 12px}
+.res div{background:var(--well);border-radius:12px;padding:7px 12px}
 .res b{display:block;font-size:13px;color:var(--mute);font-weight:600}
-.res span{font-size:22px;font-weight:900}
+.res span{font-size:19px;font-weight:900}
 .res .big{grid-column:1/-1}.res .big span{font-size:34px;color:var(--sun)}
 .stars{font-size:44px;letter-spacing:6px;color:var(--sun);line-height:1;margin:6px 0}
-.stars i{font-style:normal;color:rgba(255,255,255,.2)}
-.how{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.how{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
 .how div{background:var(--panel);border-radius:14px;padding:12px 14px;font-size:15px;color:var(--mute)}
 .how b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
 kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var(--ink);border-radius:6px;padding:1px 7px;border-bottom:2px solid #04161b;white-space:nowrap}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btns button{flex:1 1 140px;min-height:50px}
 
+@media (max-width:1100px){.route{display:none}}
+@media (max-width:860px){
+  .lvwrap{grid-template-columns:1fr}
+  #clus{width:280px;height:117px}
+  .dmg{display:none}
+  #gps{width:160px}#gpsC{width:148px;height:120px}#gT{font-size:13px}#gA{width:30px;height:30px;font-size:20px}
+  #sGarage{background:linear-gradient(180deg,rgba(6,20,24,.3) 0,rgba(6,20,24,.9) 38vh)}
+  .gwrap{margin-top:30vh;max-width:none}
+}
 @media (max-width:760px){
-  .route{display:none}
   #nxt .tx b{font-size:15px}#nxt .tx span{font-size:13px}
   .info strong{font-size:18px}
   .info em{display:none}
-  #spdo{width:86px;height:86px}
-  .gside{min-width:86px}
-  .lim{width:38px;height:38px;font-size:14px;border-width:5px}
 }
 @media (max-width:560px){
   .top{flex-wrap:wrap}
   #nxt{order:3;flex-basis:100%;max-width:none}
   .info.cl{display:none}
+  .tools{gap:4px}.tools button{min-width:40px;padding:0 9px}#bView{display:none}
+  .info{padding:5px 10px 6px}.info b{max-width:150px}
+  #gps{top:calc(max(10px,env(safe-area-inset-top)) + 122px);left:max(12px,env(safe-area-inset-left));right:auto;width:124px;padding:4px}#gpsC{width:116px;height:90px}.gi{padding:4px 2px 0;gap:5px}#gS{display:none}#gT{font-size:12px}
+  #upd{top:calc(max(10px,env(safe-area-inset-top)) + 118px);left:auto;right:auto;transform:none;left:12px;min-height:38px;padding:0 12px}#upd .ut{display:none}
+  .bot{justify-content:center}
+  #clus{width:230px;height:96px}
+  #tix{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 104px)}
+  #tixB{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tk{top:auto;bottom:40%}
+  .buses{grid-template-columns:1fr 1fr}
+  #levels{grid-template-columns:repeat(3,minmax(0,1fr))}.lt{min-height:70px;padding:6px 8px 8px}.lt .t{font-size:14px}
 }
 @media (pointer:fine){#touch{display:none}}
-@media (prefers-reduced-motion:reduce){#msg div{animation:none}}
+@media (prefers-reduced-motion:reduce){#msg div,#tk.in{animation:none}}
 </style>
 </head>
 <body>
-<button id="upd" type="button" hidden aria-label="Update available: tap to update. Your progress is saved.">Update<span> available: tap to update. Your progress is saved.</span></button>
 <div id="load"><div><h1>Route Rush</h1><p id="loadp">Loading the 3D city…</p></div></div>
-<canvas id="gl" tabindex="0" aria-label="3D view of the bus and the street"></canvas>
+<canvas id="gl" tabindex="0" aria-label="3D view of the bus and the city. Drag to look around."></canvas>
+<button id="upd" type="button" hidden>⟳<span class="ut"> Update available: tap to update</span><span>&nbsp;</span></button>
 
 <div id="hud" hidden>
   <div class="top">
-    <div class="info pan"><b id="hLvl">Old Town Loop</b><strong id="hCash">$0</strong><em id="hRiders">0/20 riders</em></div>
+    <div class="info pan"><b id="hLvl">Route</b><strong id="hCash">$0</strong><em id="hRiders">0 aboard</em></div>
     <div id="nxt" class="pan"><div class="dot" id="nDot">1</div><div class="tx"><b id="nTitle">Next stop</b><span id="nSub"></span></div></div>
-    <div class="info pan cl"><b>Clock</b><strong id="hClock">8:00</strong><em id="hDue"></em></div>
+    <div class="info pan cl"><b>Clock</b><strong id="hClock">8:00</strong><em><span id="hTix">0</span> tickets</em></div>
     <div class="tools">
       <button id="bCam" type="button" aria-label="Change camera" title="Camera (C)"><svg viewBox="0 0 24 24"><path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></button>
-      <button id="bSnd" type="button" aria-label="Sound on" title="Sound"><svg viewBox="0 0 24 24"><path id="sndPath" d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+      <button id="bView" type="button" aria-label="Reset the view" title="Reset view (V)"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+      <button id="bSnd" type="button" aria-label="Sound on" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
       <button id="bPause" type="button" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
     </div>
   </div>
+  <div id="gps" class="pan" aria-label="GPS map"><canvas id="gpsC" width="400" height="340"></canvas><div class="gi"><span id="gA">↑</span><div><b id="gT">Continue</b><span id="gS"></span></div></div></div>
   <div id="msg" aria-live="polite"></div>
   <div class="bot">
-    <div class="gauge pan">
-      <svg id="spdo" viewBox="0 0 120 120" aria-label="Speedometer"></svg>
-      <div class="gside">
-        <div class="row"><div class="lim" id="hLim">50</div><div class="gear" id="hGear">D</div></div>
-        <div class="meter"><span id="hFuelL">Fuel</span><div class="bar" id="hFuelB"><i id="hFuel"></i></div></div>
-        <div class="meter">Bus condition<div class="bar" id="hCondB"><i id="hCond"></i></div></div>
+    <svg id="clus" viewBox="0 0 360 150" aria-label="Instrument cluster: speed, engine speed, fuel and warning lamps"></svg>
+    <div class="rside">
+      <div class="route pan">
+        <b id="hRoute">Route</b>
+        <div id="line"><div class="tr"></div></div>
+        <div class="stats3 meter"><div>Comfort<strong id="hComf">100%</strong></div><div>Fines<strong id="hFine">$0</strong></div><div>Gear<strong>Auto</strong></div></div>
       </div>
-    </div>
-    <div class="route pan">
-      <b id="hRoute">Route</b>
-      <div id="line"><div class="tr"></div></div>
-      <div class="stats3 meter"><div>Comfort<strong id="hComf">100%</strong></div><div>On time<strong id="hOnt">–</strong></div><div>Fines<strong id="hFine">$0</strong></div></div>
+      <div class="dmg pan"><svg id="dmgSvg" viewBox="0 0 80 114" aria-label="Damage diagram"></svg><div class="meter">Bus condition<strong id="hCondT">100%</strong><div class="bar" id="hCondB"><i id="hCond"></i></div></div></div>
     </div>
   </div>
+  <div id="tix" class="pan" hidden>
+    <b id="tixWho">Rider</b><span id="tixSay"></span>
+    <div id="tixB"></div>
+    <label class="auto"><input type="checkbox" id="tixAuto"> Sell tickets automatically (half the ticket money)</label>
+  </div>
+  <div id="tk" hidden></div>
   <div id="touch">
     <div class="wheel" id="tWheel"><svg viewBox="0 0 100 100"><g id="tWheelG"><circle cx="50" cy="50" r="44" fill="none" stroke="#1d2328" stroke-width="10"/><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M8 52h28M64 52h28M50 60v32" stroke="#1d2328" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="52" r="12" fill="#1d2328"/><rect x="46" y="4" width="8" height="10" rx="2" fill="#ffc53d"/></g></svg></div>
-    <div class="tbtns"><button id="tDoor" type="button">Doors</button><button id="tHorn" type="button">Horn</button><button id="tGear" type="button">Gear</button></div>
+    <div class="tbtns"><button id="tIL" type="button" aria-label="Left indicator">◀</button><button id="tIR" type="button" aria-label="Right indicator">▶</button><button id="tDoor" type="button">Doors</button><button id="tHorn" type="button">Horn</button><button id="tGear" type="button" style="grid-column:span 2">Gear</button></div>
     <div class="pedals"><div class="pedal" id="tBrake">Brake</div><div class="pedal gas" id="tGas">Gas</div></div>
   </div>
 </div>
@@ -190,21 +251,31 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
 <section id="sMenu" class="scr" hidden>
   <div class="wrap">
     <div class="brand">Route Rush</div>
-    <p class="lede">Drive a real-feeling city bus: steer with the wheel, stop at red lights, pull into named stops, open the doors and keep to the timetable.</p>
-    <button class="go" id="mCont" type="button" hidden style="width:100%;margin-bottom:4px">Continue</button>
+    <p class="lede">Drive 13 real-feeling buses across 10 districts. Follow the GPS, take your turns, stop at red lights, pull into the stops and sell every rider the right ticket.</p>
+    <p id="career"></p>
+    <button id="mCont" type="button" hidden>Continue</button>
     <div class="navrow"><button class="go" id="mGarage" type="button">Garage</button><button id="mHow" type="button">How to drive</button><button id="mSnd2" type="button">Sound on</button></div>
-    <div class="lv" id="levels"></div>
+    <div id="dtabs" role="tablist" aria-label="Districts"></div>
+    <div class="lvwrap">
+      <div id="levels"></div>
+      <div id="lvInfo" class="pan">
+        <h3 id="lvName">Level</h3><p id="lvDesc"></p><div id="lvTags"></div>
+        <div id="variants"></div>
+        <button class="go" id="lvGo" type="button">Drive this route</button>
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="sGarage" class="scr" hidden>
-  <div class="wrap">
+  <div class="wrap gwrap">
     <h2>Garage</h2>
-    <p class="lede">Pick your bus and its paint. Finish levels to unlock more buses.</p>
+    <p class="lede" style="font-size:15px">Earn stars to unlock buses. Drag to turn the bus; try the inside view.</p>
     <div class="buses" id="buses"></div>
-    <h2 style="font-size:24px;margin-top:18px">Paint</h2>
+    <h3 id="gName">Bus</h3><p id="gDesc"></p><p id="gMeta"></p>
+    <div class="st5" id="gStats"></div>
     <div class="paints" id="paints"></div>
-    <div class="navrow"><button class="go" id="gBack" type="button">Done</button></div>
+    <div class="navrow"><button class="go" id="gSel" type="button">Drive this bus</button><button id="gIn" type="button">Inside view</button><button id="gBack" type="button">Done</button></div>
   </div>
 </section>
 
@@ -212,19 +283,21 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
   <div class="wrap">
     <h2>How to drive</h2>
     <div class="how">
-      <div><b>Steer</b><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> turn the wheel; let go and it returns to centre. On a phone, drag the wheel.</div>
-      <div><b>Gas and brake</b><kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake. Let go of both to coast. Rain means longer braking and less grip.</div>
+      <div><b>Steer and drive</b><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> turn the wheel; <kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake. Rain and snow mean longer braking and less grip.</div>
+      <div><b>Follow the GPS</b>The map at the side shows your route in blue and the next turn. Signal with <kbd>Q</kbd> or <kbd>E</kbd> before you turn, or pay a small fine. Miss a turn and the GPS finds a new way.</div>
+      <div><b>Routes and pay</b>Every level has three ways to drive it: Direct, Standard and Scenic. Longer routes have more turns and earn more for every kilometre you drive on the route.</div>
       <div><b>Bus stops</b>Pull into the yellow bay in the right lane, stop fully, then press <kbd>Space</kbd> to open the doors. Close them when everyone is aboard.</div>
-      <div><b>Stop requests</b>A bell rings when a rider wants the next stop. If nobody is waiting and nobody rang, you may drive past.</div>
-      <div><b>Rules of the road</b>Stop at red lights and keep under the speed limit, or you pay a fine. Oncoming traffic uses the left two lanes.</div>
-      <div><b>Saving</b>Your stars, buses and paint are saved on this device. Mid-route progress is saved at every stop, so you can close the page and press Continue later.</div>
-      <div><b>Stars</b>1 star for finishing, 2 for no missed stops and a healthy bus, 3 for also being on time, smooth and fine-free.</div>
-      <div><b>More keys</b><kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>C</kbd> camera, <kbd>P</kbd> pause.</div>
+      <div><b>Tickets</b>Each boarding rider asks for a ticket. Press <kbd>1</kbd> to <kbd>6</kbd> or tap the right one: adult, child, student, senior, day ticket, or a pass. The wrong ticket upsets them.</div>
+      <div><b>Dents</b>A light knock makes a small dent, a harder one a medium dent, and a real crash a big one. The damage diagram shows where the bus is hurt.</div>
+      <div><b>Look around</b>Drag the screen in any camera to look around, scroll or pinch to zoom, and press <kbd>V</kbd> or double-tap to reset. <kbd>C</kbd> changes the camera.</div>
+      <div><b>Rules of the road</b>Stop at red lights, give way at zebra crossings and keep under the speed limit, or pay a fine. Oncoming traffic uses the left two lanes.</div>
+      <div><b>Stars</b>1 star for finishing, 2 for no missed stops and a healthy bus, 3 for also being on time, smooth, fine-free and with at most one ticket mistake.</div>
+      <div><b>Saving</b>Your progress saves on its own. Leave mid-route and the menu offers Continue. When there is a new version, an Update button appears at the top.</div>
+      <div><b>More keys</b><kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>P</kbd> pause.</div>
     </div>
     <div class="navrow"><button class="go" id="hBack" type="button">Back</button></div>
   </div>
 </section>
-
 <section id="sPause" class="scr" hidden>
   <div class="card">
     <h2>Paused</h2>
