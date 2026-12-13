@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Route Rush</title>
-<meta name="rr-build" content="20261213180606">
+<meta name="rr-build" content="20261213182856">
 <meta name="claude:search" content="Route Rush is a realistic 3D city bus driving game. Drive a city bus, double-decker or electric bus or 10 other buses through 100 levels in 10 districts and an endless mode, choosing routes with turns, selling the right ticket to each rider: steer with a real steering wheel, obey traffic lights and speed limits, pull into named bus stops, open the doors for riders and keep to the timetable. A Three.js street with oncoming traffic, rain, sunset and night, chase and driver-cab cameras, and a garage of buses and paint colours. A bus simulator crossed with an arcade driving game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -328,9 +328,14 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
   </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
-if(!window.THREE){document.getElementById('loadp').textContent='The 3D engine could not load. Check your connection and reload.'}else{
+// if anything fails while starting, say so on screen instead of leaving a blank page
+(function(){var shown=0;function show(m){if(window.RRready||shown++)return;var l=document.getElementById('load'),p=document.getElementById('loadp');if(l)l.hidden=false;if(p)p.innerHTML='Something went wrong while starting.<br><small style="opacity:.75">'+String(m).replace(/[<>&]/g,'')+'</small><br><button onclick="location.reload()" style="margin-top:12px;padding:10px 18px;border-radius:10px;border:0;font:inherit;font-weight:800;background:#ffc53d">Reload</button>'}
+window.addEventListener('error',function(e){if(e.message)show(e.message+(e.lineno?' (line '+e.lineno+')':''))});window.RRfail=show})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" onerror="document.getElementById('loadp').textContent='The 3D engine could not load. Check your connection and reload.'"></script>
+<script>
+function rrMain(){if(!window.THREE){document.getElementById('loadp').textContent='The 3D engine could not load. Check your connection and reload.';return}
 /* ===== core: renderer, sky, reflections, light, textures, materials, batching, people ===== */
 const T=THREE;
 if(T.ColorManagement)T.ColorManagement.legacyMode=false;
@@ -1404,7 +1409,6 @@ function sec(model,parent,z0,z1,isFront,isRear,doors,axles){
   layoutSeats(model,parent,IB,z0,z1,fl,isFront,isRear,doors,axles,0);
   if(two)layoutSeats(model,parent,IB,z0,z1,fl2,false,isRear,[],[],1);
   const em=EB.flush(parent,null),im2=IB.flush(parent,null);for(const m of im2.values())m.castShadow=false;
-  {const pmesh=em.get(pm);if(pmesh){const og=pmesh.geometry;pmesh.geometry=tessellate(og,lowGPU?.34:.24);pmesh.geometry.userData.own=1;if(og.userData.own)og.dispose()}}
   model.secs.push({g:parent,paint:em.get(pm),ws:em.get(model.ws),z0,z1});
 }
 function layoutSeats(model,parent,IB,z0,z1,y,isFront,isRear,doors,axles,deck){
@@ -1458,6 +1462,7 @@ function tessellate(g,maxE){ // split the body panels finely so a dent bends the
   ng.computeBoundingSphere();return ng}
 function dentBus(secRec,p,sev){ // p in the section's local frame; sev 0 small, 1 medium, 2 big
   const depth=[.06,.14,.28][sev],rad=[.45,.8,1.25][sev],mesh=secRec.paint;if(!mesh)return;
+  if(!secRec.fine){secRec.fine=1;const og=mesh.geometry;mesh.geometry=tessellate(og,lowGPU?.34:.24);mesh.geometry.userData.own=1;if(og.userData.own)og.dispose()} // fine panels only once the bus is first hit
   const G2=mesh.geometry,P=G2.attributes.position,N=G2.attributes.normal,C=G2.attributes.color,n=P.count,hit=new Uint8Array(n);
   for(let i=0;i<n;i++){const dx=P.getX(i)-p.x,dy=P.getY(i)-p.y,dz=P.getZ(i)-p.z,d2=dx*dx+dy*dy+dz*dz;if(d2>rad*rad)continue;
     const f=(1-d2/(rad*rad))**2,j=.55+.45*Math.sin(P.getX(i)*31+P.getY(i)*17+P.getZ(i)*23)*Math.sin(P.getY(i)*13-P.getZ(i)*29),k=depth*f*j;
@@ -2712,12 +2717,14 @@ window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,P
 function boot(data){
   if(data&&data.prog)Object.assign(PROG,data.prog);
   setSound();goMenu();
-  requestAnimationFrame(t=>{last=t;frame(t);$('load').hidden=true});
+  requestAnimationFrame(t=>{last=t;frame(t);$('load').hidden=true;window.RRready=1});
 }
 window.claude?.hot?.snapshot?.(()=>({prog:PROG}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 
 }
+// let the loading screen paint before the city is built
+requestAnimationFrame(function(){setTimeout(rrMain,30)});
 </script>
 </body>
 </html>

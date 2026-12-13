@@ -328,7 +328,12 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
   </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+// if anything fails while starting, say so on screen instead of leaving a blank page
+(function(){var shown=0;function show(m){if(window.RRready||shown++)return;var l=document.getElementById('load'),p=document.getElementById('loadp');if(l)l.hidden=false;if(p)p.innerHTML='Something went wrong while starting.<br><small style="opacity:.75">'+String(m).replace(/[<>&]/g,'')+'</small><br><button onclick="location.reload()" style="margin-top:12px;padding:10px 18px;border-radius:10px;border:0;font:inherit;font-weight:800;background:#ffc53d">Reload</button>'}
+window.addEventListener('error',function(e){if(e.message)show(e.message+(e.lineno?' (line '+e.lineno+')':''))});window.RRfail=show})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" onerror="document.getElementById('loadp').textContent='The 3D engine could not load. Check your connection and reload.'"></script>
 <script>
 <!--SCRIPT-->
 </script>

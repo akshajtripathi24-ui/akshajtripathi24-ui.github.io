@@ -229,7 +229,6 @@ function sec(model,parent,z0,z1,isFront,isRear,doors,axles){
   layoutSeats(model,parent,IB,z0,z1,fl,isFront,isRear,doors,axles,0);
   if(two)layoutSeats(model,parent,IB,z0,z1,fl2,false,isRear,[],[],1);
   const em=EB.flush(parent,null),im2=IB.flush(parent,null);for(const m of im2.values())m.castShadow=false;
-  {const pmesh=em.get(pm);if(pmesh){const og=pmesh.geometry;pmesh.geometry=tessellate(og,lowGPU?.34:.24);pmesh.geometry.userData.own=1;if(og.userData.own)og.dispose()}}
   model.secs.push({g:parent,paint:em.get(pm),ws:em.get(model.ws),z0,z1});
 }
 function layoutSeats(model,parent,IB,z0,z1,y,isFront,isRear,doors,axles,deck){
@@ -283,6 +282,7 @@ function tessellate(g,maxE){ // split the body panels finely so a dent bends the
   ng.computeBoundingSphere();return ng}
 function dentBus(secRec,p,sev){ // p in the section's local frame; sev 0 small, 1 medium, 2 big
   const depth=[.06,.14,.28][sev],rad=[.45,.8,1.25][sev],mesh=secRec.paint;if(!mesh)return;
+  if(!secRec.fine){secRec.fine=1;const og=mesh.geometry;mesh.geometry=tessellate(og,lowGPU?.34:.24);mesh.geometry.userData.own=1;if(og.userData.own)og.dispose()} // fine panels only once the bus is first hit
   const G2=mesh.geometry,P=G2.attributes.position,N=G2.attributes.normal,C=G2.attributes.color,n=P.count,hit=new Uint8Array(n);
   for(let i=0;i<n;i++){const dx=P.getX(i)-p.x,dy=P.getY(i)-p.y,dz=P.getZ(i)-p.z,d2=dx*dx+dy*dy+dz*dz;if(d2>rad*rad)continue;
     const f=(1-d2/(rad*rad))**2,j=.55+.45*Math.sin(P.getX(i)*31+P.getY(i)*17+P.getZ(i)*23)*Math.sin(P.getY(i)*13-P.getZ(i)*29),k=depth*f*j;

@@ -217,7 +217,7 @@ window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,P
 function boot(data){
   if(data&&data.prog)Object.assign(PROG,data.prog);
   setSound();goMenu();
-  requestAnimationFrame(t=>{last=t;frame(t);$('load').hidden=true});
+  requestAnimationFrame(t=>{last=t;frame(t);$('load').hidden=true;window.RRready=1});
 }
 window.claude?.hot?.snapshot?.(()=>({prog:PROG}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
