@@ -8,7 +8,7 @@ stop at red lights, pull into named stops, open the doors and sell every rider t
 
 ## What is in it
 - **100 levels in 10 districts** (Old Town, Riverside, University, Harbour, Downtown, Suburbs,
-  Market District, Airport Link, Industrial and Winter Heights), plus an endless free-roam shift.
+  Market District, Airport Link, Winter Heights and Night Lines), plus an endless free-roam shift.
   Each district opens with 10 more stars. Morning, sunset and night; rain, fog and snow.
 - **Routes with turns.** Every level can be driven three ways: Direct, Standard or Scenic.
   Longer routes have more turns and pay more for every kilometre driven on the route.
