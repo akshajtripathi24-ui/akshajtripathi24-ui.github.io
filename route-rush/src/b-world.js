@@ -111,7 +111,7 @@ function genBlock(L){
   else if(sideFirst){s0=CROSSW/2;len=L.kind==='side'?rnd(95,135):rnd(125,185)}
   else{b.inter=makeInter(B,L,b,L.cursor);s0=L.cursor+CROSSW/2;len=rnd(125,190)}
   const s1=s0+len,walk0=sideFirst?BFRONT:s0,bld0=sideFirst?34:s0+(rootFirst?1.2:5.6),zc=-(s0+s1)/2;
-  b.s0=s0;b.s1=s1;[b.cx,b.cz]=toW(L,0,(s0+s1)/2);
+  b.s0=s0;b.s1=s1;SOLB=b.solids=[];[b.cx,b.cz]=toW(L,0,(s0+s1)/2);
   {const c=[[-24,bld0],[24,bld0],[-24,s1],[24,s1]].map(p=>toW(L,p[0],p[1]));b.box=[Math.min(...c.map(p=>p[0])),Math.max(...c.map(p=>p[0])),Math.min(...c.map(p=>p[1])),Math.max(...c.map(p=>p[1]))]}
   overlapKill(L,b.box);
   // road, sidewalks, kerbs, drains, manholes, lane arrows
@@ -148,7 +148,7 @@ function genBlock(L){
     for(let s=walk0+(sd>0?6:20);s<s1-4;s+=32)lamp(B,L,b,sd,s);
     furniture(B,sd,walk0,s1,stop);
   }
-  if(!rootFirst&&!sideFirst){const ls=limitMat(LV.limit),s=s0+9;B.add(G.cyl8,M.pole,mx(7.3,1.3,-s,.04,2.6,.04));B.add(G.disc,ls,mx(7.3,2.45,-s+.03,.36,.36,1),false);B.add(G.disc,M.dark,mx(7.3,2.45,-s-.01,.36,.36,1,Math.PI),false)}
+  if(!rootFirst&&!sideFirst){const ls=limitMat(LV.limit),s=s0+9;sol(7.3,s,.1,'sign');B.add(G.cyl8,M.pole,mx(7.3,1.3,-s,.04,2.6,.04));B.add(G.disc,ls,mx(7.3,2.45,-s+.03,.36,.36,1),false);B.add(G.disc,M.dark,mx(7.3,2.45,-s-.01,.36,.36,1,Math.PI),false)}
   if(PROG.bus==='trolley')wires(B,s0,s1);
   // parked cars and roadworks (kept clear of stops and junction mouths)
   const avoid=(s,l)=>s<s0+(sideFirst?30:28)||s>s1-26||(stop&&s>stop.s-28&&s<stop.s+stop.len+14&&l===3);
@@ -205,13 +205,15 @@ function buildingAt(B,cx,cz,w,d,ry,tallMul=1,plain=false){
   if(Math.random()<.25)L(G.cyl8,M.pole,mx(rnd(-d/3,d/3),h+3,rnd(-w/3,w/3),.04,5,.04));
   if(Math.random()<.2)for(let i=0;i<3;i++)Lb(M.solar,1.6,.06,2.4,rnd(-d/3,d/3),h+.9,-w/4+i*1.3,true,.35);
 }
-function tree(B,x,s,bare){
+let SOLB=null; // solid things on the pavement the bus can hit: [x,s,radius,name]
+function sol(x,s,r,n){if(SOLB)SOLB.push([x,s,r,n])}
+function tree(B,x,s,bare){sol(x,s,.35,'tree');
   const t=bare?pick(BARE):pick(TREES),k=rnd(.85,1.2),m=mx(x,.16,-s,k,k,k,rnd(6.28));
   B.add(t.trunk,M.trunk,m);if(t.leaf)B.add(t.leaf,pick(M.leaf),m);
   B.box(M.trim,1,.02,1,x,.17,-s,0,false);
 }
 function lamp(B,L,b,sd,s){
-  const x=sd*7.45,z=-s;
+  const x=sd*7.45,z=-s;sol(x,s,.22,'lamp post');
   B.add(G.taper,M.pole,mx(x,3.9,z,.09,7.8,.09));B.box(M.pole,.28,.45,.28,x,.38,z);
   B.box(M.pole,1.9,.08,.1,x-sd*.95,7.72,z);
   B.add(rbox(.95,.14,.4,.06),M.dark,mx(x-sd*1.9,7.66,z));
@@ -221,14 +223,14 @@ function lamp(B,L,b,sd,s){
 }
 function furniture(B,sd,s0,s1,stop){
   const near=(s)=>stop&&sd>0&&s>stop.s-3&&s<stop.s+stop.len+3;
-  for(let s=s0+12+rnd(10);s<s1-10;s+=rnd(30,55)){if(near(s))continue;const x=sd*7.85;B.add(G.cyl,M.green,mx(x,.6,-s,.26,.9,.26));B.add(G.cyl,M.dark,mx(x,1.07,-s,.28,.06,.28))}
-  for(let s=s0+20+rnd(15);s<s1-15;s+=rnd(45,80)){if(near(s))continue;const x=sd*11.55,ry=sd>0?0:Math.PI,P=mx(x,0,-s,1,1,1,ry),Lx=(sx,sy,sz,lx,ly,lz,mat)=>B.add(G.box,mat,P.clone().multiply(mx(lx,ly,lz,sx,sy,sz)));
+  for(let s=s0+12+rnd(10);s<s1-10;s+=rnd(30,55)){if(near(s))continue;const x=sd*7.85;sol(x,s,.3,'bin');B.add(G.cyl,M.green,mx(x,.6,-s,.26,.9,.26));B.add(G.cyl,M.dark,mx(x,1.07,-s,.28,.06,.28))}
+  for(let s=s0+20+rnd(15);s<s1-15;s+=rnd(45,80)){if(near(s))continue;sol(sd*11.55,s-.6,.45,'bench');sol(sd*11.55,s+.6,.45,'bench');const x=sd*11.55,ry=sd>0?0:Math.PI,P=mx(x,0,-s,1,1,1,ry),Lx=(sx,sy,sz,lx,ly,lz,mat)=>B.add(G.box,mat,P.clone().multiply(mx(lx,ly,lz,sx,sy,sz)));
     Lx(.45,.05,1.8,0,.62,0,M.wood);Lx(.06,.4,1.8,.2,.85,0,M.wood);for(const e of [-.75,.75])Lx(.42,.6,.05,0,.31,e,M.metal)}
-  if(Math.random()<.6){const s=rnd(s0+15,s1-15);if(!near(s)){const x=sd*7.3;B.add(G.cyl,M.red,mx(x,.4,-s,.11,.6,.11));B.add(G.sph8,M.red,mx(x,.72,-s,.12,.1,.12));B.add(G.cyl8,M.red,mx(x,.5,-s,.05,.08,.24))}}
+  if(Math.random()<.6){const s=rnd(s0+15,s1-15);if(!near(s)){const x=sd*7.3;sol(x,s,.18,'fire hydrant');B.add(G.cyl,M.red,mx(x,.4,-s,.11,.6,.11));B.add(G.sph8,M.red,mx(x,.72,-s,.12,.1,.12));B.add(G.cyl8,M.red,mx(x,.5,-s,.05,.08,.24))}}
   for(const s of [s0+1.5,s0+3,s1-1.5,s1-3])B.add(G.cyl8,M.dark,mx(sd*7.2,.5,-s,.09,.7,.09));
-  if(Math.random()<.45){const s=rnd(s0+20,s1-25);if(!near(s)){const x=sd*11.3;for(let i=0;i<3;i++){const zz=-(s+i*.8);B.add(G.torus,M.dark,mx(x-sd*.6,.55,zz,.33,.33,.33,Math.PI/2));B.add(G.torus,M.dark,mx(x+sd*.6,.55,zz,.33,.33,.33,Math.PI/2));B.box(pick([M.red,M.green,M.dark,M.metal]),1.1,.05,.05,x,.75,zz,0,true,0,0)}}}
-  if(Math.random()<.5){const s=rnd(s0+25,s1-25);if(!near(s))B.box(M.grey,.5,1.2,.8,sd*11.6,.76,-s)}
-  if(Math.random()<.5){const s=rnd(s0+25,s1-25);if(!near(s)){B.box(M.plinth[2],1.2,.55,1.2,sd*11.4,.43,-s);B.add(G.sph8,M.leaf[1],mx(sd*11.4,.95,-s,.6,.45,.6))}}
+  if(Math.random()<.45){const s=rnd(s0+20,s1-25);if(!near(s)){const x=sd*11.3;sol(x,s+.8,.75,'bike rack');for(let i=0;i<3;i++){const zz=-(s+i*.8);B.add(G.torus,M.dark,mx(x-sd*.6,.55,zz,.33,.33,.33,Math.PI/2));B.add(G.torus,M.dark,mx(x+sd*.6,.55,zz,.33,.33,.33,Math.PI/2));B.box(pick([M.red,M.green,M.dark,M.metal]),1.1,.05,.05,x,.75,zz,0,true,0,0)}}}
+  if(Math.random()<.5){const s=rnd(s0+25,s1-25);if(!near(s)){sol(sd*11.6,s,.45,'cabinet');B.box(M.grey,.5,1.2,.8,sd*11.6,.76,-s)}}
+  if(Math.random()<.5){const s=rnd(s0+25,s1-25);if(!near(s)){sol(sd*11.4,s,.7,'planter');B.box(M.plinth[2],1.2,.55,1.2,sd*11.4,.43,-s);B.add(G.sph8,M.leaf[1],mx(sd*11.4,.95,-s,.6,.45,.6))}}
 }
 function wires(B,s0,s1){
   const len=s1-s0+CROSSW,zc=-(s0+s1)/2;
@@ -293,7 +295,7 @@ function makeStop(B,L,b,s0){
   if(terminus)W.ended=true;
   B.add(G.plane,M.bay,mx(LANES[3],.025,-(st.s+st.len/2),3.1,1,st.len),false);
   B.box(tactileMat,.6,.012,st.len-2,7.3,.166,-(st.s+st.len/2),0,false);
-  const zc=-(st.s+8);
+  const zc=-(st.s+8);for(let e=-2.2;e<=2.3;e+=1.1)sol(10.25,st.s+8+e,.8,'bus shelter');sol(9.2,st.s+11,.3,'bin');sol(7.45,st.s+st.len-1,.12,'bus stop sign');
   B.add(G.box,M.shGlass,mx(11.05,1.3,zc,.04,2.2,4.4),false);
   for(const e of [-1,1])B.add(G.box,M.shGlass,mx(10.25,1.3,zc+e*2.2,1.55,2.2,.04),false);
   for(const e of [-1,1]){B.box(M.pole,.08,2.5,.08,11.05,1.25,zc+e*2.25);B.box(M.pole,.08,2.5,.08,9.45,1.25,zc+e*2.25)}
@@ -304,7 +306,7 @@ function makeStop(B,L,b,s0){
   B.add(G.cyl,M.green,mx(9.2,.55,zc-3,.24,.8,.24));
   const sg=new T.Group();sg.position.set(7.45,0,-(st.s+st.len-1));add(L,b,sg);
   mk(G.cyl8,M.pole,.05,3,.05,0,1.5,0,sg,1);
-  const sp=new T.Mesh(new T.PlaneGeometry(1.25,.78),std({map:signTex(name),roughness:.6,side:T.DoubleSide}));sp.geometry.userData.own=1;sp.position.set(0,2.6,0);sg.add(sp);
+  const sp=new T.Mesh(new T.PlaneGeometry(1.25,.78),std({map:signTex(name),roughness:.6,side:T.DoubleSide}));sp.geometry.userData.own=1;sp.material.userData.own=1;sp.position.set(0,2.6,0);sg.add(sp);
   if(!terminus){
     const n=1+(Math.random()*(3.4+LV.traffic*2.2)|0);let benchN=0;
     for(let i=0;i<n;i++){

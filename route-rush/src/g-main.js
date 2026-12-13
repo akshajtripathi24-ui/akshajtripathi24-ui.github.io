@@ -14,6 +14,7 @@ function cameraFrame(dt){
     _a.set(BUS.wx+Math.sin(a)*r,Math.max(.6,h),BUS.wz+Math.cos(a)*r);_b.set(BUS.wx,S.H*.45,BUS.wz);camPos.copy(_a);camLook.copy(_b);fov=50}
   else if(inside){
     const eye=MODE==='garage'||camMode===2?m.pEye:m.eye;m.g.updateMatrixWorld();camPos.copy(eye);(eye===m.eye?m.secs[0].g:m.secs[0].g).localToWorld(camPos);
+    if(MODE==='drive'){const tt=RUN.t,dsl=BUS.spec.fuel==='Diesel'?1:0;camPos.y+=Math.sin(tt*17)*.005*Math.min(1,BUS.v/8)+Math.sin(tt*29)*.0018*dsl+clamp(-BUS.lon*.006,-.03,.03);const rx=Math.cos(BUS.ry),rz=-Math.sin(BUS.ry),sw=clamp(BUS.lat*.006,-.04,.04);camPos.x+=rx*sw;camPos.z+=rz*sw}
     const look=fy+(camMode===1?BUS.steer*.3:0),pit=CAMI.pitch*.7-(camMode===1?.06:.02);
     camLook.set(camPos.x-Math.sin(look)*Math.cos(pit)*20,camPos.y-Math.sin(pit)*20,camPos.z-Math.cos(look)*Math.cos(pit)*20);
     fov=clamp((isTouch&&innerHeight>innerWidth?80:68)*CAMI.zoom,30,100);snapCam=true}
@@ -32,8 +33,9 @@ function cameraFrame(dt){
 }
 function busFrame(dt){
   const m=BUS.model,S=BUS.spec;
-  m.g.position.set(BUS.wx,0,BUS.wz);m.g.rotation.y=BUS.ry;
-  const roll=clamp(-BUS.lat*.008*(S.decks===2?1.6:1),-.06,.06),pitch=clamp(BUS.lon*.004,-.03,.03);
+  BUS.ky=(BUS.ky||0)+((BUS.kerbY||0)-(BUS.ky||0))*Math.min(1,dt*9);BUS.kr=(BUS.kr||0)+((BUS.kerbRoll||0)-(BUS.kr||0))*Math.min(1,dt*9);
+  m.g.position.set(BUS.wx,-(BUS.kneel||0)*.05+BUS.ky,BUS.wz);m.g.rotation.y=BUS.ry;
+  const roll=clamp(-BUS.lat*.008*(S.decks===2?1.6:1),-.06,.06)-(BUS.kneel||0)*.03+BUS.kr,pitch=clamp(BUS.lon*.004,-.03,.03);
   m.body.rotation.z+=(roll-m.body.rotation.z)*Math.min(1,dt*5);m.body.rotation.x+=(pitch-m.body.rotation.x)*Math.min(1,dt*5);
   if(m.rear)m.rear.rotation.y=angN(BUS.rry-BUS.ry);
   for(const w of m.wheels){w.t.rotation.x-=BUS.v*BUS.fdir*dt/.5;if(w.front)w.wg.rotation.y=-BUS.steer}
@@ -88,7 +90,7 @@ function setupRun(lv,menu,ck,vi){
   if(ck){const b=BUSES.find(x=>x.id===ck.bus);if(b&&busUnlocked(b))PROG.bus=ck.bus}
   BUS.leg=null;BUS.wx=BUS.wz=0;BUS.s=0;
   const root=clearWorld(ck?ck.next:0);buildBus();
-  Object.assign(BUS,{v:0,fdir:1,steer:0,doorOpen:false,doors:0,fuel:100,cond:100,comfort:100,riders:[],lat:0,lon:0,hitCd:0,ind:0,indT:0,rpm:700,thr:0,brk:0});
+  Object.assign(BUS,{v:0,fdir:1,steer:0,doorOpen:false,doors:0,fuel:100,cond:100,comfort:100,riders:[],lat:0,lon:0,hitCd:0,ind:0,indT:0,rpm:700,thr:0,brk:0,kneel:0,kneelOn:false,pull:0,pv:null,kerbY:0,kerbRoll:0,walkN:0,ky:0,kr:0});ANN.last=-1;ANN.q=null;emergencyOff();clearDebris();RUN.emT=undefined;
   placeBus(root,LANES[3],menu?26:0,0);
   genAll();
   if(ck){Object.assign(BUS,{cond:ck.cond,fuel:Math.max(ck.fuel,8),comfort:ck.comfort});for(const r of ck.riders)addRider(r.dest,r.type||'adult')}
@@ -97,19 +99,19 @@ function setupRun(lv,menu,ck,vi){
   for(const k in hc)delete hc[k];buildCluster();buildDamage();$('hLvl').textContent=(lv.cycle?'Endless':'Route '+lv.route)+' • '+lv.name;$('msg').innerHTML='';snapCam=true;resetView();
 }
 function lvById(id){return id===0?ENDLESS:LEVELS.find(l=>l.id===id)}
-function goMenu(){if(MODE==='drive'||MODE==='pause')saveCk();MODE='menu';setupRun(LEVELS[0],true);renderMenu();renderCont();show('sMenu')}
+function goMenu(){emergencyOff();if(MODE==='drive'||MODE==='pause')saveCk();MODE='menu';setupRun(LEVELS[0],true);renderMenu();renderCont();show('sMenu')}
 function startLevel(lv,ck,vi){au();if(!ck)clearCk();MODE='drive';setupRun(lv,false,ck,vi);show(null);cv.focus({preventScroll:true});
   if(ck)say('Welcome back: stop '+(ck.next+1)+(lv.cycle?'':' of '+lv.stops),'good');else say(lv.name+' ('+RUN.vname+'): drive safely');saveCk()}
-function pause(){if(MODE!=='drive')return;MODE='pause';for(const k in INP)if(k!=='tSteer')INP[k]=0;show('sPause')}
+function pause(){if(MODE!=='drive')return;emergencyOff();$('pEnd').hidden=!LV.cycle;MODE='pause';for(const k in INP)if(k!=='tSteer')INP[k]=0;show('sPause')}
 function resume(){if(MODE!=='pause')return;MODE='drive';show(null);cv.focus({preventScroll:true})}
 function endRun(ok,why){
-  if(MODE!=='drive')return;MODE='result';RUN.on=false;clearCk();hideTix();
+  if(MODE!=='drive')return;emergencyOff();MODE='result';RUN.on=false;clearCk();hideTix();
   const comf=RUN.comfN?RUN.comfSum/RUN.comfN:100,ont=RUN.timed?RUN.onTime/RUN.timed:1;
-  let stars=0;if(ok){stars=1;if(RUN.missed===0&&BUS.cond>=60){stars=2;if(ont>=.75&&comf>=70&&RUN.fines<=3*RUN.offRoute&&RUN.fines===0&&RUN.mistakes<=1)stars=3}}
+  let stars=0;if(ok){stars=1;if(RUN.missed===0&&BUS.cond>=60){stars=2;if(ont>=.75&&comf>=70&&RUN.fines-3*RUN.offRoute<=0&&RUN.mistakes<=1)stars=3}}
   const id=LV.id;
-  if(ok)PROG.stars[id]=Math.max(PROG.stars[id]||0,stars);
+  if(ok&&!LV.cycle)PROG.stars[id]=Math.max(PROG.stars[id]||0,stars);
   const score=Math.round(RUN.cash*100)/100,best=PROG.best[id]||0;if(score>best)PROG.best[id]=score;PROG.bank=(PROG.bank||0)+Math.max(0,score);saveProg();
-  $('rTitle').textContent=ok?'Route complete':LV.cycle?'Shift over':'Route abandoned';
+  $('rTitle').textContent=LV.cycle?'Shift over':ok?'Route complete':'Route abandoned';
   $('rWhy').textContent=why||(ok?'Every rider is off at the depot.':'');
   $('rStars').innerHTML=LV.cycle?'':[1,2,3].map(i=>i<=stars?'★':'<i>★</i>').join('');
   const dn=[0,1,2].map(s=>RUN.dents.filter(d=>d.sev===s).length);
@@ -150,7 +152,7 @@ function renderMenu(){
 function renderCont(){const c=loadCk(),b=$('mCont');if(!c){b.hidden=true;return}const lv=lvById(c.lv);if(!lv){b.hidden=true;return}
   b.hidden=false;b.textContent='Continue '+lv.name+' • stop '+(c.next+1)+(lv.cycle?'':' of '+lv.stops)+' • $'+Math.round(c.cash);b.onclick=()=>startLevel(lv,c,c.variant)}
 /* garage with a live 3D preview */
-function openGarage(){MODE='garage';garSel=BUS.spec.id;garIn=false;setupRunGarage();renderGarage();show('sGarage');resetView()}
+function openGarage(){MODE='garage';garSel=BUS.spec.id;garIn=false;setupRunGarage();renderGarage();renderUpgrades();show('sGarage');resetView()}
 function setupRunGarage(){const spec=BUSES.find(b=>b.id===garSel)||BUSES[0];previewBus(spec);placeBus(BUS.leg,LANES[3],26,0)}
 function renderGarage(){
   const spec=BUSES.find(b=>b.id===garSel),ok=busUnlocked(spec),ts=totalStars();
@@ -172,13 +174,13 @@ $('mGarage').onclick=openGarage;$('gBack').onclick=()=>{MODE='menu';setupRun(LEV
 $('mHow').onclick=()=>show('sHow');$('hBack').onclick=()=>show('sMenu');
 $('mSnd2').onclick=$('bSnd').onclick=()=>{au();PROG.sound=!PROG.sound;saveProg();setSound()};
 $('bPause').onclick=pause;$('bCam').onclick=nextCam;$('bView').onclick=resetView;
-$('pRes').onclick=resume;$('pRetry').onclick=()=>{clearCk();startLevel(LV,null,RUN.variant)};$('pMenu').onclick=goMenu;
+$('pRes').onclick=resume;$('pEnd').onclick=()=>{MODE='drive';endRun(true,'Shift over: '+RUN.km.toFixed(1)+' km driven and '+RUN.delivered+' riders delivered.')};$('pRetry').onclick=()=>{clearCk();startLevel(LV,null,RUN.variant)};$('pMenu').onclick=goMenu;
 $('rRetry').onclick=()=>startLevel(LV,null,RUN.variant);$('rMenu').onclick=goMenu;
 
 function step(dt){
   RUN.t+=dt;RUN.clock+=dt;
   const pf=BUS.s+BUS.spec.L/2*Math.cos(BUS.yaw);
-  physics(dt);rules(dt,pf);updateLights(RUN.t);updateTraffic(dt,RUN.t);pedFrame(dt,RUN.t);stops(dt);
+  physics(dt);rules(dt,pf);updateLights(RUN.t);updateTraffic(dt,RUN.t);pedFrame(dt,RUN.t);stops(dt);extrasStep(dt);
   if(MODE!=='drive')return;
   RUN.genT-=dt;if(RUN.genT<=0){RUN.genT=.2;genAll(1)}
   RUN.trimT-=dt;if(RUN.trimT<=0){RUN.trimT=1;trimWorld()}
@@ -194,7 +196,7 @@ function frame(now){
   if(MODE==='drive')step(dt);
   else if(MODE==='menu'||MODE==='garage'){RUN.t+=dt;updateLights(RUN.t);updateTraffic(dt,RUN.t);RUN.genT=(RUN.genT||0)-dt;if(RUN.genT<=0){RUN.genT=.5;genAll(1);spawnTraffic(false)}}
   if(BUS.model){busFrame(dt);cameraFrame(dt)}
-  weatherFrame(dt,now/1000);audioFrame();if(MODE==='drive')hud(dt);
+  extrasFrame(dt);weatherFrame(dt,now/1000);audioFrame();if(MODE==='drive')hud(dt);
   R.render(scene,cam);
   requestAnimationFrame(frame);
 }
@@ -211,7 +213,7 @@ async function checkUpdate(){
 }
 $('upd').onclick=()=>{$('upd').firstChild.textContent='Updating…';saveCk();saveProg();location.reload()};
 setInterval(checkUpdate,60000);setTimeout(checkUpdate,4000);addEventListener('focus',checkUpdate);
-window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,PROG,get MODE(){return MODE},get LV(){return LV},dbg:{step,busFrame,INP,routeChain,toL,toW,nextStop,inBay,needsStop,toggleDoors,wantTicket,TICKETS,LANES,CURB,dentAt,lvById,variants,setupRun,goMenu,openGarage},get BUILD(){return BUILD},sellTicket,nextCam,setInd};
+window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,PROG,get MODE(){return MODE},get LV(){return LV},dbg:{CAMI,PEDS,knock,R,step,busFrame,toggleKneel,spawnEmergency,UPGRADES,INP,routeChain,toL,toW,nextStop,inBay,needsStop,toggleDoors,wantTicket,TICKETS,LANES,CURB,dentAt,lvById,variants,setupRun,goMenu,openGarage},get BUILD(){return BUILD},sellTicket,nextCam,setInd};
 function boot(data){
   if(data&&data.prog)Object.assign(PROG,data.prog);
   setSound();goMenu();

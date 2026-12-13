@@ -2,11 +2,11 @@
 const BUS={spec:BUSES[0],model:null,leg:null,wx:0,wz:0,ry:0,x:LANES[3],s:0,yaw:0,v:0,fdir:1,steer:0,thr:0,brk:0,doors:0,doorOpen:false,fuel:100,cond:100,comfort:100,riders:[],lat:0,lon:0,skid:false,hitCd:0,ind:0,indT:0,rry:0,rwx:0,rwz:0,rpm:700,gear:1};
 const INP={left:0,right:0,gas:0,brake:0,tSteer:null,tGas:0,tBrake:0};
 const RUN={on:false,cash:0,fines:0,t:0,clock:0,startClock:0,served:0,missed:0,onTime:0,timed:0,comfSum:0,comfN:0,delivered:0,boarded:0,speedT:0,speedCd:0,qT:0,walkers:[],cur:null,tix:null,boarding:null,tickets:0,tixRev:0,mistakes:0,km:0,kmPay:0,rate:6,every:2,plan:[],planK:0,dents:[],turnsOk:0,offRoute:0,pedHits:0};
-let PROG={stars:{},best:{},bus:'city',paints:{},sound:true,cam:0,autoTix:false,bank:0,sel:1,variant:1};
+let PROG={stars:{},best:{},bus:'city',paints:{},sound:true,cam:0,autoTix:false,bank:0,up:{},voice:true,sel:1,variant:1};
 try{const old=JSON.parse(localStorage.getItem('routerush3')||'null'),cur=JSON.parse(localStorage.getItem('routerush4')||'null');
   if(cur)Object.assign(PROG,cur);else if(old){PROG.stars=old.stars||{};PROG.best=old.best||{};PROG.sound=old.sound!==false;if(old.bus)PROG.bus=old.bus;if(old.paint)PROG.paints[PROG.bus]=old.paint}}catch(e){}
 function saveProg(){try{localStorage.setItem('routerush4',JSON.stringify(PROG))}catch(e){}}
-function totalStars(){let n=0;for(const k in PROG.stars)n+=PROG.stars[k]||0;return n}
+function totalStars(){let n=0;for(const k in PROG.stars)if(+k>0)n+=PROG.stars[k]||0;return n}
 function busUnlocked(b){return totalStars()>=(b.unlock||0)}
 function busPaint(b){return PROG.paints[b.id]||b.paint}
 
@@ -28,12 +28,12 @@ function routeText(){return LV.cycle?'99  CITY CIRCULAR':(LV.route+'  '+LV.name.
 function buildBus(){
   if(BUS.model){scene.remove(BUS.model.g);disposeMesh(BUS.model.g)}
   let spec=BUSES.find(b=>b.id===PROG.bus)||BUSES[0];if(!busUnlocked(spec))spec=BUSES[0];
-  BUS.spec=spec;BUS.model=busModel(spec,busPaint(spec),LV.cycle?'99':LV.route,LV.cycle?'CITY CIRCULAR':LV.name.toUpperCase());scene.add(BUS.model.g);
+  BUS.spec=spec;BUS.model=busModel(spec,busPaint(spec),LV.cycle?'99':LV.route,LV.cycle?'CITY CIRCULAR':LV.name.toUpperCase());scene.add(BUS.model.g);fitMirrors(BUS.model);
   for(const s of BUS.model.seats)s.used=null;for(const s of BUS.model.stand)s.used=null;
 }
 function previewBus(spec){ // garage: show a bus, even a locked one
   if(BUS.model){scene.remove(BUS.model.g);disposeMesh(BUS.model.g)}
-  BUS.spec=spec;BUS.model=busModel(spec,busPaint(spec),'00','DEPOT');scene.add(BUS.model.g);
+  BUS.spec=spec;BUS.model=busModel(spec,busPaint(spec),'00','DEPOT');scene.add(BUS.model.g);fitMirrors(BUS.model);
 }
 
 /* ---- geometry of the bus in the world ---- */
@@ -54,7 +54,7 @@ function obbHit(a,b){ // a,b: [x,z,ry,hl,hw]
 }
 const _lp={x:0,s:0};
 function localize(){const L=BUS.leg;toL(L,BUS.wx,BUS.wz,_lp);BUS.x=_lp.x;BUS.s=_lp.s;BUS.yaw=angN(L.h-BUS.ry)}
-function placeBus(L,x,s,yaw){BUS.leg=L;[BUS.wx,BUS.wz]=toW(L,x,s);BUS.ry=L.h-yaw;BUS.rry=BUS.ry;updateRear(0);localize()}
+function placeBus(L,x,s,yaw){BUS.leg=L;BUS.pv=null;[BUS.wx,BUS.wz]=toW(L,x,s);BUS.ry=L.h-yaw;BUS.rry=BUS.ry;updateRear(0);localize()}
 function updateRear(dt){const S=BUS.spec;if(!S.artic)return;
   const fx=-Math.sin(BUS.ry),fz=-Math.cos(BUS.ry),jx=BUS.wx-fx*(S.L/2+.45),jz=BUS.wz-fz*(S.L/2+.45);
   BUS.rry+=dt*BUS.v*BUS.fdir/(.45+S.artic-2.3)*Math.sin(angN(BUS.ry-BUS.rry));
@@ -102,16 +102,18 @@ function physics(dt){
   const S=BUS.spec,v=BUS.v,grip=ENV.snow?.45:ENV.wet?.58:.88;
   const lim=clamp(.62/(1+(v/10.5)**2),.08,.62);
   const steerIn=INP.tSteer!==null?INP.tSteer:(INP.right-INP.left);
-  const rate=steerIn!==0?(INP.tSteer!==null?2.5:.95*S.agil/(1+v/12)):1.5/(1+v/16);
-  BUS.steer+=clamp(steerIn*lim-BUS.steer,-rate*dt,rate*dt);
+  const rate=steerIn!==0?(INP.tSteer!==null?4.2:.95*S.agil/(1+v/12)):(INP.touchUsed?3.2:1.5)/(1+v/16);
+  BUS.steer+=clamp(steerIn*lim+(BUS.pull||0)*Math.min(1,v/6)-BUS.steer,-rate*dt,rate*dt);
   let gas=Math.max(INP.gas,INP.tGas),brk=Math.max(INP.brake,INP.tBrake);
   if(RUN.tix||BUS.doorOpen||BUS.doors>.05){if(gas>0&&!RUN.doorWarn){say('Close the doors to drive','bad');RUN.doorWarn=2.5}gas=0;brk=Math.max(brk,.6)}
   RUN.doorWarn=Math.max(0,(RUN.doorWarn||0)-dt);
   if(BUS.fuel<=0)gas=0;
   BUS.thr=gas;BUS.brk=brk;
-  const top=BUS.fdir>0?S.top:4.2,acc=(BUS.fdir>0?S.acc:1.2)*(ENV.snow?.7:1);
+  const UP=PROG.up||{},top=BUS.fdir>0?(BUS.cond<35?Math.min(S.top,8.4):S.top):4.2,acc=(BUS.fdir>0?S.acc*(1+.12*(UP.engine|0)):1.2)*(ENV.snow?.7:1);
+  if(BUS.kneel>.05&&gas>0)BUS.kneelOn=false;
   let a=gas*acc*Math.max(0,1-(v/top)**2);
-  a-=brk*S.brk*(grip/.88);
+  a-=brk*S.brk*(1+.15*(UP.brakes|0))*(grip/.88);
+  if(BUS.kneel>.3&&BUS.fdir>0)a=Math.min(a,(1.2-v)*2);
   a-=(gas?0:.32)+.0035*v*v;
   if(v<.05&&gas===0)a=Math.min(a,0);
   BUS.v=Math.max(0,v+a*dt);
@@ -131,7 +133,7 @@ function physics(dt){
   const lo=gb[gr-1],hi=Math.min(gb[gr],S.top);BUS.rpm=lerp(BUS.rpm,700+clamp((BUS.v-lo)/Math.max(1,hi-lo),0,1)*1500*(gas?1:.7)+gas*260,Math.min(1,dt*6));
   // energy
   const f=S.fuel,use=(.05+gas*.16+BUS.v*.006)*dt*.55*(LV.cycle?.6:1)*(f==='Hydrogen'?.8:1);
-  BUS.fuel-=f==='Overhead wire'?use*.25:use;
+  BUS.fuel-=(f==='Overhead wire'?use*.25:use)*(1-.25*(UP.tank|0));
   if((f==='Battery'||f==='Overhead wire')&&brk&&BUS.v>1)BUS.fuel=Math.min(100,BUS.fuel+brk*BUS.v*.012*dt);
   // distance pay while on the route
   if(BUS.fdir>0&&(BUS.leg.kind==='route'||BUS.leg.kind==='filler')){const km=BUS.v*dt/1000;RUN.km+=km;RUN.kmPay+=km*RUN.rate;RUN.cash+=km*RUN.rate}
@@ -139,25 +141,61 @@ function physics(dt){
   kerbs(dt);
   collide(dt);
   const jl=Math.max(0,Math.abs(BUS.lat)-2.4),jo=Math.max(0,-BUS.lon-3.2)+Math.max(0,BUS.lon-2.4);
-  BUS.comfort=clamp(BUS.comfort-(jl*7+jo*5)*dt+(jl+jo===0?1.2*dt:0),0,100);
+  BUS.comfort=clamp(BUS.comfort-(jl*7+jo*5)*dt*(1-.35*((PROG.up||{}).seats|0))+(jl+jo===0?1.2*dt:0),0,100);
   RUN.comfSum+=BUS.comfort*dt;RUN.comfN+=dt;
   BUS.cond=Math.max(0,BUS.cond);
 }
-function kerbs(dt){
-  const L=BUS.leg,lim=CURB-.08,J=jcs(L),R=4;let px=0,ps=0,hit=false; // R: the rounded kerb at junction corners
-  for(const c of busCornersW()){toL(L,c[0],c[1],_lp);const x=_lp.x,s=_lp.s;
-    if(Math.abs(x)<lim){if(L.capped&&s>L.capS-.4){ps=Math.max(ps,s-(L.capS-.4));hit=true}else if(s<L.minS){ps=Math.min(ps,s-L.minS);hit=true}continue}
+function kerbs(dt){ // the bus can mount the pavement; the building line is the hard edge
+  const L=BUS.leg,lim=BFRONT-.45,J=jcs(L),R=1.2;let px=0,ps=0,hit=false,onL=0,onR=0,n=0;
+  for(const c of busCornersW()){toL(L,c[0],c[1],_lp);const x=_lp.x,s=_lp.s;n++;
     let j=null;for(const q of J)if(j===null||Math.abs(s-q)<Math.abs(s-j))j=q;
+    const kx=Math.abs(x)-CURB,ks=j===null?1e9:Math.abs(s-j)-CURB;
+    if(kx>0&&ks>0&&!(kx<4&&ks<4&&Math.hypot(kx-4,ks-4)>=4)&&s>L.minS&&!(L.capped&&s>L.capS)){if(x-BUS.x>0)onR++;else onL++}
+    if(Math.abs(x)<lim){if(L.capped&&s>L.capS-.4){ps=Math.max(ps,s-(L.capS-.4));hit=true}else if(s<L.minS){ps=Math.min(ps,s-L.minS);hit=true}continue}
     const ax=Math.abs(x)-lim,sx=Math.sign(x),as=j===null?1e9:Math.abs(s-j)-lim,ss=j===null?1:Math.sign(s-j)||1;
     if(as<=0)continue; // in the mouth of a side street
     let mx2=0,ms=0;
     if(ax<R&&as<R){const cx=ax-R,cs=as-R,d=Math.hypot(cx,cs);if(d>=R)continue;const pen=R-d;mx2=-sx*(cx/d)*pen;ms=-ss*(cs/d)*pen}
     else if(as<ax)ms=ss*as;else mx2=sx*ax;
     if(Math.abs(mx2)>Math.abs(px))px=mx2;if(Math.abs(ms)>Math.abs(ps))ps=ms;hit=true}
-  if(!hit)return;
-  BUS.wx-=px*L.co-ps*L.si;BUS.wz-=-px*L.si-ps*L.co;localize();updateRear(0);
-  if(BUS.v>1.5){BUS.v*=1-dt*1.2;BUS.cond-=dt*.7;BUS.comfort-=dt*12;if(!(RUN.curbCd>0)){say('Scraping the kerb','bad');SFX.scrape();RUN.curbCd=3}}
-  RUN.curbCd=(RUN.curbCd||0)-dt;
+  let on=onL+onR;
+  // the kerb itself: brushed at a shallow angle it steers the tyres back onto the road; only a deliberate angle climbs it
+  if(!on)BUS.climb=false;
+  if(!BUS.climb){const kl=CURB-.08,KR=4;let kx=0,ks=0,kh=false,side=0;
+    for(const c of busCornersW()){toL(L,c[0],c[1],_lp);const x=_lp.x,s2=_lp.s;if(Math.abs(x)<kl)continue;
+      let j=null;for(const q of J)if(j===null||Math.abs(s2-q)<Math.abs(s2-j))j=q;
+      const ax=Math.abs(x)-kl,sx=Math.sign(x),as=j===null?1e9:Math.abs(s2-j)-kl,ss=j===null?1:Math.sign(s2-j)||1;if(as<=0)continue;
+      let m1=0,m2=0;if(ax<KR&&as<KR){const cx=ax-KR,cs=as-KR,d=Math.hypot(cx,cs);if(d>=KR)continue;const pen=KR-d;m1=-sx*(cx/d)*pen;m2=-ss*(cs/d)*pen}else if(as<ax)m2=ss*as;else m1=sx*ax;
+      if(Math.abs(m1)>Math.abs(kx)){kx=m1;side=sx}if(Math.abs(m2)>Math.abs(ks))ks=m2;kh=true}
+    if(kh){const approach=side*Math.sin(BUS.yaw)*BUS.fdir;
+      const nearJ=J.some(c=>Math.abs(BUS.s-c)<CURB+(BUS.spec.L+(BUS.spec.artic||0))/2+3);
+      if(approach>.13&&BUS.v>.8&&Math.abs(ks)<.01&&!nearJ)BUS.climb=true;
+      else{BUS.wx-=kx*L.co-ks*L.si;BUS.wz-=-kx*L.si-ks*L.co;localize();updateRear(0);on=0;onL=onR=0;
+        if(BUS.v>1.5){BUS.v*=1-dt*.8;BUS.cond-=dt*.3;BUS.comfort-=dt*6;if(!(RUN.curbCd>0)){say('Scraping the kerb','bad');SFX.scrape();RUN.curbCd=3}}}}}
+  // wheels going up the kerb: a jolt, a lean and a fine for driving on the pavement
+  const was=BUS.walkN||0;BUS.walkN=on;
+  BUS.kerbY=.16*on/n;BUS.kerbRoll=.05*(onR-onL)/(n/2);
+  RUN.curbCd=(RUN.curbCd||0)-dt;RUN.walkCd=(RUN.walkCd||0)-dt;
+  if(on!==was&&BUS.v>.6&&MODE==='drive'){SFX.thump(Math.min(1,BUS.v/8));RUN.shake=Math.max(RUN.shake||0,.05+Math.min(.15,BUS.v*.015));BUS.comfort-=2+BUS.v*.5;if(BUS.v>6)BUS.cond-=.3}
+  RUN.walkT=on>=2&&BUS.v>1?(RUN.walkT||0)+dt:0;
+  if(on>0&&BUS.v>1)BUS.comfort-=dt*3;
+  if(RUN.walkT>1.2&&RUN.walkCd<=0&&MODE==='drive'){RUN.walkCd=12;fine(15,'Driving on the pavement')}
+  if(hit){
+    BUS.wx-=px*L.co-ps*L.si;BUS.wz-=-px*L.si-ps*L.co;localize();updateRear(0);
+    if(BUS.v>1.5){BUS.v*=1-dt*1.2;BUS.cond-=dt*.7;BUS.comfort-=dt*12;if(!(RUN.curbCd>0)){say('Scraping the wall','bad');SFX.scrape();RUN.curbCd=3}}}
+  // lamp posts, trees, benches, shelters: solid
+  let o=null;
+  if(on>0||Math.abs(BUS.x)>CURB-3)for(const b of L.blocks){if(!b.solids||BUS.s<b.s0-30||BUS.s>b.s1+30)continue;
+    for(const q of b.solids){if(Math.abs(q[1]-BUS.s)>BUS.spec.L+(BUS.spec.artic||0)+2)continue;if(BUS.walkN<2&&(q[1]<b.s0+8||q[1]>b.s1-8))continue; // a turning bus's tail swinging over a corner
+      const w=toW(L,q[0],q[1]);if(busHit(w[0],w[1],q[2])){o=[q,w];break}}if(o)break}
+  if(!o){BUS.pv=[BUS.wx,BUS.wz,BUS.ry,BUS.rwx,BUS.rwz,BUS.rry];return}
+  if(BUS.pv){[BUS.wx,BUS.wz,BUS.ry,BUS.rwx,BUS.rwz,BUS.rry]=BUS.pv;localize()}
+  const dv=BUS.v;BUS.v=0;BUS.hitCd=BUS.hitCd||0;
+  if(dv>1.1&&BUS.hitCd<=0&&MODE==='drive'){
+    const sev=dv<3.5?0:dv<7?1:2,dmg=[2,6,15][sev]+Math.round(dv*[.3,.7,1.4][sev]),secs=secPoses();
+    let k=0;for(let i=0;i<secs.length;i++){const p=secs[i],dx=o[1][0]-p[0],dz=o[1][1]-p[1],f=-dx*Math.sin(p[2])-dz*Math.cos(p[2]);if(Math.abs(f)<p[3]+o[0][2]+.3){k=i;break}}
+    BUS.cond-=dmg;BUS.comfort-=Math.min(40,dmg*1.5);BUS.hitCd=.9;RUN.shake=[.12,.3,.6][sev];SFX.crash(dv);dentAt(k,o[1][0],o[1][1],sev);
+    const f=[0,15,40][sev];if(f){RUN.cash-=f;RUN.fines+=f}say('Hit a '+o[0][3]+'! '+DENTW[sev]+' −'+dmg+'% condition'+(f?', −$'+f:''),'bad')}
 }
 const DENTW=['Small dent','Dent','Big dent!'];
 function collide(dt){
@@ -185,6 +223,9 @@ function dentAt(k,ax,az,sev){ // impact point on the body section nearest the ot
   if(hw-Math.abs(rx)<hl-Math.abs(fz))rx=Math.sign(rx||1)*hw;else fz=Math.sign(fz||1)*hl;
   const y=rnd(.65,1.25),sec=BUS.model.secs[k],zOff=k?(.45+S.artic/2):0;
   dentBus(sec,new T.Vector3(rx,y,fz+zOff),sev);
+  {const f=-fz,c=Math.cos(p[2]),s=Math.sin(p[2]),dx2=rx*c-f*s,dz2=-rx*s-f*c,ox=Math.abs(fz)>=hl-.01?-s*Math.sign(-fz):c*Math.sign(rx),oz=Math.abs(fz)>=hl-.01?-c*Math.sign(-fz):-s*Math.sign(rx);
+    crashDebris(p[0]+dx2,y,p[1]+dz2,ox,oz,sev,BUS.model.pm||null)}
+  if(!k&&fz<-hl*.45&&sev){const was=BUS.pull||0;BUS.pull=clamp(was+Math.sign(rx||1)*(sev===2?.022:.01),-.05,.05);if(Math.abs(BUS.pull)>.015&&Math.abs(was)<=.015)say('The steering pulls to the '+(BUS.pull>0?'right':'left')+' after that hit','bad')}
   const zone=Math.abs(fz)>=hl-.01?(fz<0?'front':'rear'):(rx>0?'right':'left')+(k?'Rear':fz<0?'Front':'Rear');
   RUN.dents.push({sev,zone});
 }
@@ -192,7 +233,7 @@ function dentAt(k,ax,az,sev){ // impact point on the body section nearest the ot
 /* ---- rules of the road ---- */
 function rules(dt,prevFront){
   const L=BUS.leg,front=BUS.s+BUS.spec.L/2*Math.cos(BUS.yaw);
-  if(BUS.fdir>0&&Math.abs(BUS.yaw)<.7)for(const I of L.inters){const line=I.c-CROSSW/2-4.1;
+  if(BUS.fdir>0&&Math.abs(BUS.yaw)<.7)for(const I of L.inters){const line=I.c-CROSSW/2+.3; // entering the junction itself on red
     if(prevFront<line&&front>=line&&BUS.x>-1&&RUN.prevLeg===L){if(I.state==='r'&&!I.ran){I.ran=true;fine(20,'Ran a red light')}}}
   RUN.prevLeg=L;
   const kmh=BUS.v*3.6;
@@ -258,7 +299,7 @@ function stops(dt){
       else if(!c.doneMsg){c.doneMsg=true;if(c.terminus){return endRun(true)}say(c.waiting.length?'Bus full: close the doors':'All aboard: close the doors','good');SFX.chime();saveCk()}
     }
   }
-  if(RUN.tix&&PROG.autoTix){RUN.tixT-=dt;if(RUN.tixT<=0)sellTicket(RUN.tix.want)}
+  if(RUN.tix&&PROG.autoTix){RUN.tixT-=dt;if(RUN.tixT<=0)sellTicket(RUN.tix.want,true)}
   // walkers between the stop and the door
   for(const w of RUN.walkers){
     w.t+=dt;const k=Math.min(1,w.t/w.dur);w.f.position.lerpVectors(w.a,w.b,k);w.f.position.y=.16+Math.abs(Math.sin(w.t*9))*.04;
@@ -273,17 +314,18 @@ function walker(off,look,w){
   if(off){f=personMesh(look,'stand');scene.add(f);a=dp;const rx=Math.cos(BUS.ry),rz=-Math.sin(BUS.ry);b=new T.Vector3(dp.x+rx*rnd(2.6,3.6)+rnd(-1,1),.16,dp.z+rz*rnd(2.6,3.6)+rnd(-1,1))}
   else{f=w.fig;if(f.parent)f.parent.updateWorldMatrix(true,false);scene.attach(f);a=f.position.clone();b=dp;if(f.geometry){const nf=personMesh(w.look,'stand');nf.position.copy(a);scene.remove(f);disposeMesh(f);scene.add(nf);f=nf}}
   f.position.copy(a);f.rotation.set(0,Math.atan2(-(b.x-a.x),-(b.z-a.z)),0);
-  RUN.walkers.push({f,a,b,t:0,dur:Math.max(.4,a.distanceTo(b)/(off?2.6:2.2)),cb:off?null:()=>{RUN.boarding=null;askTicket(w)}});
+  const slow=!off&&w&&w.type==='senior'&&!(BUS.kneel>.6);if(slow)w.noKneel=true;
+  RUN.walkers.push({f,a,b,t:0,dur:Math.max(.4,a.distanceTo(b)/(off?2.6:2.2))*(slow?1.9:1),cb:off?null:()=>{RUN.boarding=null;askTicket(w)}});
 }
 function askTicket(w){
   RUN.tix={w,want:wantTicket(w.type)};RUN.tixT=.9;
   showTix(whoText(w.look),pick(SAYS[w.type]||SAYS.adult).replace('{d}',destName(w.dest)));
 }
-function sellTicket(k){
+function sellTicket(k,auto){
   const t=RUN.tix;if(!t)return;
   if(k!==t.want){RUN.mistakes++;RUN.cash-=.5;say('"'+COMPLAIN[t.want]+'"','bad');SFX.buzz();tixWrong(k);return}
-  const T0=TICKETS.find(x=>x.k===k);RUN.cash+=T0.f;RUN.tixRev+=T0.f;RUN.tickets++;RUN.boarded++;
-  addRider(t.w.dest,t.w.type,t.w.look);RUN.tix=null;RUN.qT=.35;hideTix();showTicketCard(k,T0.f,t.w);SFX.print();
+  const T0=TICKETS.find(x=>x.k===k),fare=auto&&!(PROG.up||{}).machine?T0.f/2:T0.f;RUN.cash+=fare;RUN.tixRev+=fare;RUN.tickets++;RUN.boarded++;
+  addRider(t.w.dest,t.w.type,t.w.look);RUN.tix=null;RUN.qT=.35;hideTix();showTicketCard(k,fare,t.w);onBoarded(t.w);SFX.print();
 }
 function toggleDoors(){
   if(!RUN.on)return;
@@ -298,7 +340,7 @@ function toggleDoors(){
     }else{RUN.cur=null;say('Open the doors at a bus stop')}
   }else{
     if(RUN.tix||RUN.boarding){say('Finish selling the ticket first','bad');return}
-    BUS.doorOpen=false;SFX.door();
+    BUS.doorOpen=false;SFX.door();SFX.doorBeep();if(BUS.kneelOn)BUS.kneelOn=false;
     const c=RUN.cur;
     if(c){if(c.waiting.length&&BUS.riders.length<busCap()){RUN.missed++;say('Left '+c.waiting.length+' riders behind','bad')}c.state='served';RUN.cur=null;saveCk()}
   }

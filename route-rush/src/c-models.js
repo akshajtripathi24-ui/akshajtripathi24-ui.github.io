@@ -88,7 +88,7 @@ function busModel(S,color,routeNo,routeText){
   const pm=phys({color,roughness:.34,metalness:.14,clearcoat:.75,clearcoatRoughness:.1,vertexColors:true});
   const ws=phys({color:'#0e171c',roughness:.02,transparent:true,opacity:.2,depthWrite:false});ws.userData.ro=2;
   const tailM=M.tail.clone(),im=[0,1].map(()=>std({color:'#5a3a00',emissive:'#ffaa00',emissiveIntensity:0,roughness:.3})),rev=std({color:'#ddd',emissive:'#ffffff',emissiveIntensity:0});
-  const led=new T.MeshBasicMaterial({map:ledTex(routeText||'NOT IN SERVICE',routeNo||''),toneMapped:false});
+  const led=new T.MeshBasicMaterial({map:ledTex(routeText||'NOT IN SERVICE',routeNo||''),toneMapped:false});led.userData.own=1;
   const model={g,body,spec:S,pm,ws,tailM,im,rev,led,acc:S.stripe?paint(S.stripe):M.trim,seatM:seatMat(S.seatCol||'#2f4f8f'),doors:[],wheels:[],seats:[],stand:[],secs:[],rear:null,sw:null,driver:null,beams:[]};
   if(S.artic){
     sec(model,body,-S.L/2,S.L/2,true,false,S.doors.map(d=>[-S.L/2+d[0],d[1]]),[-S.L/2+S.fo,-S.L/2+S.fo+S.wb]);
@@ -177,6 +177,9 @@ function sec(model,parent,z0,z1,isFront,isRear,doors,axles){
     for(const s of [-1,1])EB.box(M.trim,.03,.4,.04,s*.35,mt+.2,zf-.01,0,false,0,s*.9);
     const my=S.front==='coach'?2.5:two?2.15:Math.min(2.25,wsTop-.2);
     for(const s of [-1,1]){EB.box(M.trim,.05,.05,.5,s*(hw+.18),my+.2,zf+.05,s*.55);EB.add(rbox(.16,.44,.24,.05),M.plastic,mx(s*(hw+.4),my,zf-.18))}
+    model.mirrors=[];for(const s of [-1,1]){const gm=mk(G.vplane,M.chrome,-.13,.38,1,s*(hw+.4),my,zf-.18+.125,parent);model.mirrors.push({m:gm,s,pos:new T.Vector3(s*(hw+.4),my,zf-.04)})}
+    model.wipers=[];{const lb=Math.min(1.05,(wsTop-mt)*.82);for(const px of [-Wd*.3,Wd*.08]){const wg=new T.Group();wg.position.set(px,mt+.06,zf-.04);parent.add(wg);
+      mk(G.box,M.dark,.022,lb,.025,0,lb/2,0,wg);mk(G.box,M.dark,.05,.05,.05,0,0,0,wg);wg.rotation.z=1.42;model.wipers.push(wg)}}
     // driver's cab
     const dx=-hw+.64,dz=zf+1.28,ds=fl+.5,sm=model.seatM;
     IB.add(rbox(.5,.12,.5,.04),sm,mx(dx,ds,dz),false);IB.add(rbox(.5,.7,.1,.04),sm,mx(dx,ds+.42,dz+.27,1,1,1,0,.12),false);IB.box(M.dark,.12,.45,.12,dx,ds-.25,dz,0,false);
@@ -185,6 +188,8 @@ function sec(model,parent,z0,z1,isFront,isRear,doors,axles){
     IB.box(M.intWall,.05,1.25,.95,dx+.48,fl+.62,dz+.05,0,false);IB.box(M.ypole,.04,.04,.9,dx+.48,fl+1.28,dz+.05,0,false);
     IB.add(rbox(.32,.36,.24,.04),M.dash,mx(dx+.5,fl+1.05,zf+.95),false);IB.box(M.lcd,.2,.12,.02,dx+.5,fl+1.12,zf+.82,0,false);
     IB.box(M.lcd,.95,.22,.04,0,(two?fl2:wt1)-.25,zf+2.25,0,false);
+    {const c=document.createElement('canvas');c.width=512;c.height=112;const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;
+      const im=mk(G.vplane,Object.assign(new T.MeshBasicMaterial({map:tx,toneMapped:false}),{userData:{own:1}}),.9,.19,1,0,(two?fl2:wt1)-.25,zf+2.25+.025,parent);model.info={c,g:c.getContext('2d'),tx,m:im,txt:''}}
     const swg=new T.Group();swg.position.set(dx,mt+.1,zf+.86);swg.rotation.x=-1.05;parent.add(swg);
     mk(TORUS,M.plastic,1,1,1,0,0,0,swg);const sp=new T.Group();swg.add(sp);mk(G.box,M.plastic,.42,.035,.03,0,0,0,sp);mk(G.box,M.plastic,.035,.2,.03,0,-.1,0,sp);mk(G.box,M.amber,.04,.05,.032,0,.22,0,sp);
     model.sw=sp;
@@ -224,6 +229,7 @@ function sec(model,parent,z0,z1,isFront,isRear,doors,axles){
   layoutSeats(model,parent,IB,z0,z1,fl,isFront,isRear,doors,axles,0);
   if(two)layoutSeats(model,parent,IB,z0,z1,fl2,false,isRear,[],[],1);
   const em=EB.flush(parent,null),im2=IB.flush(parent,null);for(const m of im2.values())m.castShadow=false;
+  {const pmesh=em.get(pm);if(pmesh){const og=pmesh.geometry;pmesh.geometry=tessellate(og,lowGPU?.34:.24);pmesh.geometry.userData.own=1;if(og.userData.own)og.dispose()}}
   model.secs.push({g:parent,paint:em.get(pm),ws:em.get(model.ws),z0,z1});
 }
 function layoutSeats(model,parent,IB,z0,z1,y,isFront,isRear,doors,axles,deck){
@@ -259,13 +265,29 @@ const crackTex=(()=>{const[c,g]=canvas(512,256);g.clearRect(0,0,512,256);g.strok
   for(let k=0;k<3;k++){const cx=rnd(120,400),cy=rnd(60,200);for(let i=0;i<14;i++){let x=cx,y=cy;g.beginPath();g.moveTo(x,y);const a=rnd(6.28);for(let j=0;j<6;j++){x+=Math.cos(a+rnd(-.5,.5))*rnd(12,34);y+=Math.sin(a+rnd(-.5,.5))*rnd(12,34);g.lineTo(x,y)}g.stroke()}
     for(let r=10;r<60;r+=16){g.beginPath();g.arc(cx,cy,r+rnd(-4,4),0,7);g.stroke()}}return tex(c,1)})();
 const crackMat=phys({color:'#0e171c',map:crackTex,roughness:.1,transparent:true,opacity:.75,depthWrite:false});
+function tessellate(g,maxE){ // split the body panels finely so a dent bends the metal instead of moving a single corner
+  const src=g.index?g.toNonIndexed():g,A=src.attributes,names=Object.keys(A).filter(k=>A[k].itemSize),out={};for(const k of names)out[k]=[];
+  const P=A.position,m2=maxE*maxE;
+  const vert=i=>names.map(k=>{const a=A[k],r=[];for(let c=0;c<a.itemSize;c++)r.push(a.array[i*a.itemSize+c]);return r});
+  const mid=(u,v)=>u.map((x,k)=>x.map((y,c)=>(y+v[k][c])/2));
+  const d2=(u,v)=>{const a=u[0],b=v[0];return (a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2};
+  const emit=t=>{for(const v of t)names.forEach((k,j)=>out[k].push(...v[j]))};
+  const split=(a,b,c,depth)=>{const e0=d2(a,b),e1=d2(b,c),e2=d2(c,a),mx=Math.max(e0,e1,e2);
+    if(mx<=m2||depth>10){emit([a,b,c]);return}
+    if(mx===e0){const m=mid(a,b);split(a,m,c,depth+1);split(m,b,c,depth+1)}
+    else if(mx===e1){const m=mid(b,c);split(a,b,m,depth+1);split(a,m,c,depth+1)}
+    else{const m=mid(c,a);split(a,b,m,depth+1);split(m,b,c,depth+1)}};
+  for(let i=0;i<P.count;i+=3)split(vert(i),vert(i+1),vert(i+2),0);
+  const ng=new T.BufferGeometry();names.forEach(k=>ng.setAttribute(k,new T.Float32BufferAttribute(out[k],A[k].itemSize)));
+  const ni=names.indexOf('normal');if(ni>=0){const n=ng.attributes.normal;for(let i=0;i<n.count;i++){const x=n.getX(i),y=n.getY(i),z=n.getZ(i),l=Math.hypot(x,y,z)||1;n.setXYZ(i,x/l,y/l,z/l)}}
+  ng.computeBoundingSphere();return ng}
 function dentBus(secRec,p,sev){ // p in the section's local frame; sev 0 small, 1 medium, 2 big
-  const depth=[.035,.09,.2][sev],rad=[.38,.7,1.15][sev],mesh=secRec.paint;if(!mesh)return;
+  const depth=[.06,.14,.28][sev],rad=[.45,.8,1.25][sev],mesh=secRec.paint;if(!mesh)return;
   const G2=mesh.geometry,P=G2.attributes.position,N=G2.attributes.normal,C=G2.attributes.color,n=P.count,hit=new Uint8Array(n);
   for(let i=0;i<n;i++){const dx=P.getX(i)-p.x,dy=P.getY(i)-p.y,dz=P.getZ(i)-p.z,d2=dx*dx+dy*dy+dz*dz;if(d2>rad*rad)continue;
-    const f=(1-d2/(rad*rad))**2,j=.75+.25*Math.sin(P.getX(i)*31+P.getY(i)*17+P.getZ(i)*23),k=depth*f*j;
+    const f=(1-d2/(rad*rad))**2,j=.55+.45*Math.sin(P.getX(i)*31+P.getY(i)*17+P.getZ(i)*23)*Math.sin(P.getY(i)*13-P.getZ(i)*29),k=depth*f*j;
     P.setXYZ(i,P.getX(i)-N.getX(i)*k,P.getY(i)-N.getY(i)*k,P.getZ(i)-N.getZ(i)*k);
-    if(C){const c=1-f*(.25+.25*sev);C.setXYZ(i,C.getX(i)*c+(1-c)*.42,C.getY(i)*c+(1-c)*.42,C.getZ(i)*c+(1-c)*.43)}hit[i]=1}
+    if(C){const sc=f>.55&&j>.7?.75:0,c=1-f*(.3+.25*sev)-sc*.3,g2=sc?.62:.3;C.setXYZ(i,C.getX(i)*c+(1-c)*g2,C.getY(i)*c+(1-c)*g2,C.getZ(i)*c+(1-c)*(g2+.01))}hit[i]=1}
   const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
   for(let i=0;i<n;i+=3){if(!(hit[i]|hit[i+1]|hit[i+2]))continue;a.fromBufferAttribute(P,i);b.fromBufferAttribute(P,i+1);c.fromBufferAttribute(P,i+2);
     b.sub(a);c.sub(a);b.cross(c).normalize();for(let k=0;k<3;k++)N.setXYZ(i+k,b.x,b.y,b.z)}

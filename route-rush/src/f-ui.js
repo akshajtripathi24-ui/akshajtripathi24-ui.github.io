@@ -21,6 +21,7 @@ const SFX={
   chime:()=>{tone(660,.18,'sine',.14);tone(990,.35,'sine',.12,1,.14)},
   buzz:()=>{tone(130,.32,'square',.07);tone(98,.32,'square',.06)},
   door:()=>{burst(.7,.25,2600,'highpass');tone(180,.25,'sine',.06,.6)},
+  thump:(k)=>{tone(58,.16,'sine',.12+.2*k,.55);burst(.07,.06+.1*k,600,'lowpass')},
   crash:(v)=>{burst(.6+v*.03,Math.min(.7,.15+v*.05),700,'lowpass');tone(70,.4,'square',.1,.5);if(v>4)burst(.4,.25,3200,'highpass',.05)},
   scrape:()=>burst(.5,.18,420,'bandpass'),
   step:()=>tone(900,.05,'sine',.04),
@@ -29,6 +30,9 @@ const SFX={
   horn:()=>{tone(311,.45,'sawtooth',.05);tone(392,.45,'sawtooth',.045)},
   honk:()=>{tone(466,.25,'square',.03);tone(554,.25,'square',.025)},
   scream:()=>tone(900,.35,'sawtooth',.03,1.6),
+  doorBeep:()=>{for(let i=0;i<3;i++)tone(2350,.09,'square',.025,1,i*.22)},
+  hiss:()=>{burst(.75,.16,2400,'highpass');burst(.3,.08,900,'bandpass',.05)},
+  revBeep:()=>tone(1150,.32,'square',.03),
   print:()=>{for(let i=0;i<6;i++)burst(.05,.06,3000,'bandpass',i*.06);tone(1760,.08,'sine',.05,1,.4)}
 };
 function audioFrame(){
@@ -70,6 +74,7 @@ function buildCluster(){
   h+='<text id="odo" x="292" y="128" class="du">000.0 km</text>';
   const lamps=[['iL','l','#2adf6a'],['iR','r','#2adf6a'],['iDoor','door','#ffb000'],['iPark','park','#ff4033'],['iFuel','fuel','#ffb000'],['iAbs','abs','#ffb000'],['iBeam','beam','#5cc8ff']];
   lamps.forEach(([id,p,c],i)=>{const x=14+i*19,y=124;h+='<g id="'+id+'" transform="translate('+x+' '+y+') scale(.8)" opacity=".13"><path d="'+LAMP[p]+'" fill="'+(p==='beam'||p==='bat'?'none':c)+'" stroke="'+c+'" stroke-width="'+(p==='beam'?2.2:.6)+'"/></g>'});
+  h+='<text id="iStop" x="340" y="128" class="stopl" opacity=".13">STOP</text>';
   $('clus').innerHTML=h;setLimitArc(LV.limit);
 }
 function setLimitArc(lim){const A=v=>(-135+270*v/LIM_MAX)*Math.PI/180,a0=A(lim),a1=A(Math.min(LIM_MAX,lim+40)),r=58;
@@ -92,6 +97,7 @@ function hud(dt){
   $('nFuel').setAttribute('transform','rotate('+(-90+180*clamp(BUS.fuel/100,0,1)).toFixed(1)+' 292 74)');
   const blink=((BUS.indT*2.6)|0)%2===0;lampOn('iL',BUS.ind<0&&blink);lampOn('iR',BUS.ind>0&&blink);
   lampOn('iDoor',BUS.doors>.02);lampOn('iPark',BUS.doorOpen||(BUS.v<.1&&BUS.brk>0));lampOn('iFuel',BUS.fuel<18);lampOn('iAbs',BUS.skid||BUS.skidB);lampOn('iBeam',ENV.night>.3||ENV.rain>.3||ENV.fog>.3);
+  {const ns=nextStop();lampOn('iStop',!!(ns&&ns.req&&ns.state!=='serving'))}
   gpsFrame(dt);
   hudT-=dt;if(hudT>0)return;hudT=.1;
   put('lcdG',BUS.gear<0?'R':BUS.v<.05&&!BUS.thr?'N':'D'+BUS.gear);put('lcdS',String(Math.round(kmh)));
@@ -114,7 +120,7 @@ function banner(){
     sub=(dist===null?'':dist+' m • ')+why+' • '+(due>=0?'due in '+fmtDur(due):'late '+fmtDur(due));
     const bay=inBay(st);
     if(st.state==='serving'){cls='ok';sub=RUN.tix?'Sell a ticket: keys 1 to 6':RUN.cur&&RUN.cur.doneMsg?(st.terminus?'Route complete':'All aboard: close the doors ('+(isTouch?'Doors':'Space')+')'):'Riders getting off and on…'}
-    else if(bay&&BUS.v<.25&&need){cls='ok';sub='Open the doors: '+(isTouch?'tap Doors':'press Space')}
+    else if(bay&&BUS.v<.25&&need){cls='ok';sub='Open the doors: '+(isTouch?'tap Doors':'press Space')+(st.waiting.some(w=>w.type==='senior')&&!BUS.kneelOn?' • older rider: kneel ('+(isTouch?'Kneel':'K')+')':'')}
     else if(bay&&need){cls='ok';sub='In the bay: brake to a stop'}
     else if(need&&st.L===BUS.leg&&dist<90&&BUS.x<LANES[3]-1.2){cls='warn';sub='Move into the right lane for the bus bay'}
     else if(need&&st.L===BUS.leg&&dist<35&&BUS.v>9){cls='warn';sub='Slow down for the stop • '+dist+' m'}
@@ -193,6 +199,7 @@ addEventListener('keydown',e=>{
     if(e.repeat)return;
     if(RUN.tix&&/^Digit[1-6]$|^Numpad[1-6]$/.test(k)){sellTicket(TICKETS[+k.slice(-1)-1].k);e.preventDefault();return}
     if(k==='Space'){toggleDoors();e.preventDefault()}
+    else if(k==='KeyK')toggleKneel();
     else if(k==='KeyQ')setInd(-1);else if(k==='KeyE')setInd(1);
     else if(k==='KeyH'){SFX.horn();e.preventDefault()}
     else if(k==='KeyR')shiftGear();
@@ -222,14 +229,14 @@ function resetView(){CAMI.yaw=0;CAMI.pitch=0;CAMI.zoom=1}
 (function touch(){
   const wh=$('tWheel'),wg=$('tWheelG');let id=null,a0=0,rot0=0,rot=0;
   const ang=e=>{const r=wh.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI};
-  wh.addEventListener('pointerdown',e=>{au();id=e.pointerId;a0=ang(e);rot0=rot;wh.setPointerCapture(id);e.preventDefault()});
-  wh.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let d=ang(e)-a0;if(d>180)d-=360;if(d<-180)d+=360;rot=clamp(rot0+d,-150,150);a0=ang(e);rot0=rot;INP.tSteer=rot/150});
+  wh.addEventListener('pointerdown',e=>{au();INP.touchUsed=1;id=e.pointerId;a0=ang(e);rot0=rot;wh.setPointerCapture(id);e.preventDefault()});
+  wh.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let d=ang(e)-a0;if(d>180)d-=360;if(d<-180)d+=360;rot=clamp(rot0+d*1.6,-100,100);a0=ang(e);rot0=rot;INP.tSteer=Math.sign(rot)*Math.min(1,Math.abs(rot)/100)**.85});
   const up=e=>{if(e.pointerId!==id)return;id=null;rot=0;INP.tSteer=null};wh.addEventListener('pointerup',up);wh.addEventListener('pointercancel',up);
-  setInterval(()=>{const shown=id===null?BUS.steer/.62*150:rot;wg.setAttribute('transform','rotate('+shown.toFixed(1)+' 50 50)')},50);
+  let lastShown=null;const draw=()=>{const shown=id===null?BUS.steer/.62*100:rot;if(lastShown===null||Math.abs(shown-lastShown)>.3){lastShown=shown;wg.setAttribute('transform','rotate('+shown.toFixed(1)+' 50 50)')}requestAnimationFrame(draw)};requestAnimationFrame(draw);
   const pedal=(el,key)=>{el.addEventListener('pointerdown',e=>{au();INP[key]=1;el.classList.add('on');el.setPointerCapture(e.pointerId);e.preventDefault()});
     for(const t of ['pointerup','pointercancel'])el.addEventListener(t,()=>{INP[key]=0;el.classList.remove('on')})};
   pedal($('tGas'),'tGas');pedal($('tBrake'),'tBrake');
-  $('tDoor').addEventListener('click',()=>{au();toggleDoors()});$('tHorn').addEventListener('click',()=>{au();SFX.horn()});$('tGear').addEventListener('click',shiftGear);
+  $('tDoor').addEventListener('click',()=>{au();toggleDoors()});$('tHorn').addEventListener('click',()=>{au();SFX.horn()});$('tGear').addEventListener('click',shiftGear);$('tKneel').addEventListener('click',()=>{au();toggleKneel()});
   $('tIL').addEventListener('click',()=>setInd(-1));$('tIR').addEventListener('click',()=>setInd(1));
   for(const el of [wh,$('tGas'),$('tBrake'),cv])el.addEventListener('contextmenu',e=>e.preventDefault());
 })();

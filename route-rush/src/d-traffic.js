@@ -29,7 +29,7 @@ function clearTraffic(){for(const L of W.legs)removeLegAgents(L)}
 function agentWorld(A){const p=toW(A.L,A.x,A.s);return [p[0],p[1],A.L.h+(A.dir>0?0:Math.PI)]}
 
 function spawnTraffic(init){
-  const dens=LV.traffic;
+  const dens=LV.traffic;let total=0;for(const L of W.legs)total+=L.agents.length;if(total>(lowGPU?100:160))return;
   for(const L of W.legs){
     const od=Math.hypot(BUS.wx-L.ox,BUS.wz-L.oz),cur=L===BUS.leg;
     if(!cur&&od>300)continue;
@@ -93,6 +93,7 @@ function updateTraffic(dt,t){
       if(bb.x1>A.x-1.25&&bb.x0<A.x+1.25){const near=d>0?bb.s0:bb.s1,ahead=(near-front)*d;
         if(ahead>-1.5&&ahead<gap){gap=Math.max(ahead,.01);lv=Math.abs(Math.cos(byawL))>.7?bv*Math.cos(byawL)*d:0;lead=null;busLead=true}}
       for(const I of L.inters){
+        if(A.emerg)continue; // sirens go through red lights, slowly (below)
         if(I.state==='g')continue;
         const line=d>0?I.c-CROSSW/2-4.1:I.c+CROSSW/2+4.1,dist=(line-front)*d;
         if(dist<-.5||dist>90)continue;
@@ -102,8 +103,12 @@ function updateTraffic(dt,t){
       if(pI&&d<0&&pI.cstate!=='g'){const dist=front-(CROSSW/2+4.1);
         if(dist>-.5&&dist<90&&!(pI.cstate==='y'&&dist<A.v*A.v/7)&&dist<gap){gap=Math.max(dist,.01);lv=0;lead=null}}
       if(d>0&&L.capped){const dist=L.capS-2-front;if(dist<gap){gap=Math.max(dist,.01);lv=0}}
-      let acc=idm(A.v,A.v0,gap,A.v-lv);
-      if(d>0&&lead&&(lead.stat||lead.v<3)&&gap<32&&A.tl===A.lane&&!(A.cool>0)){
+      let acc=idm(A.v,A.v0*(A.yieldT>0?.45:1),gap,A.v-lv);
+      if(A.emerg)for(const I of L.inters){const line=I.c-CROSSW/2-4.1,dist=line-front;if(I.state!=='g'&&dist>-14&&dist<35&&A.v>7)acc=Math.min(acc,-3)}
+      // a siren behind: move over to the right lane, or slow down
+      if(!A.emerg&&d>0){const E=L.agents.find(o=>o.emerg&&o.s<A.s&&A.s-o.s<70&&Math.abs(o.x-A.x)<2);if(E){if(A.lane===2&&A.tl===2&&laneFree(L,3,A.s,10,14,A,bb)){A.tl=3;A.cool=6}else if(A.lane===2)A.yieldT=1.5}}
+      A.yieldT=(A.yieldT||0)-dt;
+      if(d>0&&lead!==undefined&&(lead?(lead.stat||lead.v<3||(A.emerg&&lead.v<A.v0*.8)):(A.emerg&&busLead))&&gap<(A.emerg?40:32)&&A.tl===A.lane&&!(A.cool>0)){
         const tl=A.lane===3?2:3;
         if(laneFree(L,tl,A.s,14,20,A,bb)){A.tl=tl;A.cool=4}else A.cool=.6;
       }
@@ -130,7 +135,7 @@ function updateTraffic(dt,t){
     L.agents=L.agents.filter(A=>{
       if(A.stat&&A.kind!=='works'&&!A.parked&&!A.crashed)return true;
       const far=Math.hypot(...(([x,z])=>[x-BUS.wx,z-BUS.wz])(toW(L,A.x,A.s)))>460;
-      const gone=far||(!A.stat&&(A.dir>0?(A.s>Math.min(L.capS-6,L.cursor-4)||(cur&&A.s<BUS.s-90)):(!L.parent&&(A.s<L.minS+2||(cur&&A.s<BUS.s-70)))));
+      const gone=far||(!A.stat&&(A.dir>0?(A.s>Math.min(L.capS-14,L.cursor-4)||(cur&&A.s<BUS.s-(A.emerg?160:90))):(!L.parent&&(A.s<L.minS+2||(cur&&A.s<BUS.s-70)))));
       if(gone)removeAgent(A);return !gone;
     });
   }

@@ -63,6 +63,7 @@ button.go:hover{background:#ffd466}
 #clus{width:360px;height:150px;flex:none;display:block;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}
 #clus .dn{fill:#e8eef0;font:700 9px Overpass,sans-serif;text-anchor:middle}
 #clus .du{fill:#8fa3a8;font:600 8px Overpass,sans-serif;text-anchor:middle}
+#clus .stopl{fill:#ff3b2a;font:900 11px Overpass,sans-serif;text-anchor:middle}
 #clus .lcd{fill:#6dff9e;font:800 15px ui-monospace,Menlo,Consolas,monospace}
 .rside{display:flex;gap:10px;align-items:flex-end}
 .dmg{display:flex;gap:8px;align-items:center;padding:8px 12px 8px 6px}
@@ -156,6 +157,9 @@ body:not(.drv) #upd{top:max(10px,env(safe-area-inset-top));left:auto;right:max(1
 .paints{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .paints button{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:4px solid transparent}
 .paints button.sel{border-color:#fff}
+.uph{margin:14px 0 0;font-size:20px;font-weight:900}.uph span{font-size:15px;color:var(--sun);margin-left:6px}.upn{margin:2px 0 8px;color:var(--mute);font-size:14px}
+#ups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.upg{display:grid;text-align:left;padding:7px 10px;gap:1px;background:var(--panel)}.upg span{font-size:12px;color:var(--mute);font-weight:600;line-height:1.25}.upg em{font-style:normal;font-size:13px;color:var(--sun)}.upg.own{opacity:1;border:2px solid #2adf6a}.upg.own em{color:#2adf6a}
 .card{max-width:560px;margin:clamp(10px,6vh,70px) auto 0;background:var(--solid);border-radius:20px;padding:22px clamp(18px,4vw,30px)}
 .card p{color:var(--mute);margin:0 0 14px}
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px}
@@ -243,7 +247,7 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
   <div id="tk" hidden></div>
   <div id="touch">
     <div class="wheel" id="tWheel"><svg viewBox="0 0 100 100"><g id="tWheelG"><circle cx="50" cy="50" r="44" fill="none" stroke="#1d2328" stroke-width="10"/><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M8 52h28M64 52h28M50 60v32" stroke="#1d2328" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="52" r="12" fill="#1d2328"/><rect x="46" y="4" width="8" height="10" rx="2" fill="#ffc53d"/></g></svg></div>
-    <div class="tbtns"><button id="tIL" type="button" aria-label="Left indicator">◀</button><button id="tIR" type="button" aria-label="Right indicator">▶</button><button id="tDoor" type="button">Doors</button><button id="tHorn" type="button">Horn</button><button id="tGear" type="button" style="grid-column:span 2">Gear</button></div>
+    <div class="tbtns"><button id="tIL" type="button" aria-label="Left indicator">◀</button><button id="tIR" type="button" aria-label="Right indicator">▶</button><button id="tDoor" type="button">Doors</button><button id="tHorn" type="button">Horn</button><button id="tKneel" type="button">Kneel</button><button id="tGear" type="button">Gear</button></div>
     <div class="pedals"><div class="pedal" id="tBrake">Brake</div><div class="pedal gas" id="tGas">Gas</div></div>
   </div>
 </div>
@@ -275,6 +279,8 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
     <h3 id="gName">Bus</h3><p id="gDesc"></p><p id="gMeta"></p>
     <div class="st5" id="gStats"></div>
     <div class="paints" id="paints"></div>
+    <h3 class="uph">Upgrades <span id="upBank"></span></h3><p class="upn">Bought with your career earnings. They fit every bus.</p>
+    <div id="ups"></div>
     <div class="navrow"><button class="go" id="gSel" type="button">Drive this bus</button><button id="gIn" type="button">Inside view</button><button id="gBack" type="button">Done</button></div>
   </div>
 </section>
@@ -293,7 +299,13 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
       <div><b>Rules of the road</b>Stop at red lights, give way at zebra crossings and keep under the speed limit, or pay a fine. Oncoming traffic uses the left two lanes.</div>
       <div><b>Stars</b>1 star for finishing, 2 for no missed stops and a healthy bus, 3 for also being on time, smooth, fine-free and with at most one ticket mistake.</div>
       <div><b>Saving</b>Your progress saves on its own. Leave mid-route and the menu offers Continue. When there is a new version, an Update button appears at the top.</div>
-      <div><b>More keys</b><kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>P</kbd> pause.</div>
+      <div><b>Kneeling</b>Stopped at a stop with older riders waiting? Press <kbd>K</kbd> to lower the bus so they can step on. Closing the doors or pressing the gas raises it again.</div>
+      <div><b>Pavement</b>You can mount the kerb and drive on the pavement, but lamp posts, trees and shelters are solid, people jump out of the way, and it costs $15. Hitting someone costs $100; three in one shift and you are suspended.</div>
+      <div><b>Damage</b>Hits leave dents where they land and throw debris on the road. A hard front hit can pull the steering to one side. Below 35% condition the engine goes into limp mode (30 km/h), and below 30% it smokes.</div>
+      <div><b>Sirens</b>When an ambulance, police car or fire engine comes up behind you, keep to the right lane and let it pass. Blocking it costs $25.</div>
+      <div><b>Mirrors</b>In the driver view the side mirrors show what is behind you. Drag to glance at them.</div>
+      <div><b>Upgrades</b>Spend your career earnings in the garage on better brakes, a tuned engine, efficient driving, comfort suspension or a smart ticket machine.</div>
+      <div><b>More keys</b><kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>K</kbd> kneel, <kbd>P</kbd> pause.</div>
     </div>
     <div class="navrow"><button class="go" id="hBack" type="button">Back</button></div>
   </div>
@@ -302,7 +314,7 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
   <div class="card">
     <h2>Paused</h2>
     <p>The bus is idling.</p>
-    <div class="btns"><button class="go" id="pRes" type="button">Resume</button><button id="pRetry" type="button">Restart</button><button id="pMenu" type="button">Menu</button></div>
+    <div class="btns"><button class="go" id="pRes" type="button">Resume</button><button id="pEnd" type="button" hidden>End shift</button><button id="pRetry" type="button">Restart</button><button id="pMenu" type="button">Menu</button></div>
   </div>
 </section>
 

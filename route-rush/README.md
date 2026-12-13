@@ -26,6 +26,25 @@ stop at red lights, pull into named stops, open the doors and sell every rider t
   gauge, gear display, odometer and warning lamps.
 - **Free camera** in every view (chase, driver cab, passenger seat, high): drag to look
   around, scroll or pinch to zoom, double-click or V to reset.
+- **Working mirrors** that show the road behind, **wipers** that sweep in rain and snow, and
+  an **interior screen** with the next stop and the clock.
+- **Stop announcements:** a chime, then "The next stop is …" read out as you pull away.
+- **Kneeling (K):** lower the bus at a stop so older riders board quickly. They walk slowly
+  and complain if you forget.
+- **Sirens:** ambulances, police cars and fire engines come up behind you. Keep right and
+  let them pass, or pay a fine for holding them up.
+- **Garage upgrades** bought with your earnings: stronger brakes, a bigger engine, a bigger
+  tank, comfier seats and a ticket machine (automatic sales then pay the full fare).
+- **Small details:** air-brake hiss when you stop, reverse beeper, door-closing beeps, a red
+  STOP lamp on the dashboard when a rider presses the bell, cab shake from the engine and road.
+- **Pavement driving:** mount the kerb (with a bump and a lean) and drive on the pavement.
+  Lamp posts, trees, bins, benches and shelters are solid. People run out of the way; anyone
+  you hit is thrown, tumbles and lies dazed before getting up and staggering off. It costs a
+  $100 fine, and three hits in a shift get you suspended.
+- **Realistic damage:** dents bend the body panels where you hit, with scraped bare metal;
+  debris is thrown across the road; a hard front hit pulls the steering to one side; a badly
+  damaged bus goes into limp mode (30 km/h) and smokes.
+- **Endless mode:** pause and choose **End shift** to bank what you earned.
 
 ## Saving and updates
 - Stars, unlocked buses, paint and earnings are saved in the browser on this device.
@@ -41,6 +60,7 @@ stop at red lights, pull into named stops, open the doors and sell every rider t
 | Gas / brake | ↑ ↓ or W S | Gas and Brake pedals |
 | Indicators | Q / E | ◀ ▶ |
 | Doors | Space | Doors |
+| Kneel | K | Kneel |
 | Tickets | 1 to 6 | Tap the ticket |
 | Horn | H | Horn |
 | Reverse gear | R | Gear |

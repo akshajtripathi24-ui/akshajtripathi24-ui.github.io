@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Route Rush</title>
-<meta name="rr-build" content="20261213145011">
+<meta name="rr-build" content="20261213180606">
 <meta name="claude:search" content="Route Rush is a realistic 3D city bus driving game. Drive a city bus, double-decker or electric bus or 10 other buses through 100 levels in 10 districts and an endless mode, choosing routes with turns, selling the right ticket to each rider: steer with a real steering wheel, obey traffic lights and speed limits, pull into named bus stops, open the doors for riders and keep to the timetable. A Three.js street with oncoming traffic, rain, sunset and night, chase and driver-cab cameras, and a garage of buses and paint colours. A bus simulator crossed with an arcade driving game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,6 +63,7 @@ button.go:hover{background:#ffd466}
 #clus{width:360px;height:150px;flex:none;display:block;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}
 #clus .dn{fill:#e8eef0;font:700 9px Overpass,sans-serif;text-anchor:middle}
 #clus .du{fill:#8fa3a8;font:600 8px Overpass,sans-serif;text-anchor:middle}
+#clus .stopl{fill:#ff3b2a;font:900 11px Overpass,sans-serif;text-anchor:middle}
 #clus .lcd{fill:#6dff9e;font:800 15px ui-monospace,Menlo,Consolas,monospace}
 .rside{display:flex;gap:10px;align-items:flex-end}
 .dmg{display:flex;gap:8px;align-items:center;padding:8px 12px 8px 6px}
@@ -156,6 +157,9 @@ body:not(.drv) #upd{top:max(10px,env(safe-area-inset-top));left:auto;right:max(1
 .paints{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .paints button{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:4px solid transparent}
 .paints button.sel{border-color:#fff}
+.uph{margin:14px 0 0;font-size:20px;font-weight:900}.uph span{font-size:15px;color:var(--sun);margin-left:6px}.upn{margin:2px 0 8px;color:var(--mute);font-size:14px}
+#ups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.upg{display:grid;text-align:left;padding:7px 10px;gap:1px;background:var(--panel)}.upg span{font-size:12px;color:var(--mute);font-weight:600;line-height:1.25}.upg em{font-style:normal;font-size:13px;color:var(--sun)}.upg.own{opacity:1;border:2px solid #2adf6a}.upg.own em{color:#2adf6a}
 .card{max-width:560px;margin:clamp(10px,6vh,70px) auto 0;background:var(--solid);border-radius:20px;padding:22px clamp(18px,4vw,30px)}
 .card p{color:var(--mute);margin:0 0 14px}
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px}
@@ -243,7 +247,7 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
   <div id="tk" hidden></div>
   <div id="touch">
     <div class="wheel" id="tWheel"><svg viewBox="0 0 100 100"><g id="tWheelG"><circle cx="50" cy="50" r="44" fill="none" stroke="#1d2328" stroke-width="10"/><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M8 52h28M64 52h28M50 60v32" stroke="#1d2328" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="52" r="12" fill="#1d2328"/><rect x="46" y="4" width="8" height="10" rx="2" fill="#ffc53d"/></g></svg></div>
-    <div class="tbtns"><button id="tIL" type="button" aria-label="Left indicator">◀</button><button id="tIR" type="button" aria-label="Right indicator">▶</button><button id="tDoor" type="button">Doors</button><button id="tHorn" type="button">Horn</button><button id="tGear" type="button" style="grid-column:span 2">Gear</button></div>
+    <div class="tbtns"><button id="tIL" type="button" aria-label="Left indicator">◀</button><button id="tIR" type="button" aria-label="Right indicator">▶</button><button id="tDoor" type="button">Doors</button><button id="tHorn" type="button">Horn</button><button id="tKneel" type="button">Kneel</button><button id="tGear" type="button">Gear</button></div>
     <div class="pedals"><div class="pedal" id="tBrake">Brake</div><div class="pedal gas" id="tGas">Gas</div></div>
   </div>
 </div>
@@ -275,6 +279,8 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
     <h3 id="gName">Bus</h3><p id="gDesc"></p><p id="gMeta"></p>
     <div class="st5" id="gStats"></div>
     <div class="paints" id="paints"></div>
+    <h3 class="uph">Upgrades <span id="upBank"></span></h3><p class="upn">Bought with your career earnings. They fit every bus.</p>
+    <div id="ups"></div>
     <div class="navrow"><button class="go" id="gSel" type="button">Drive this bus</button><button id="gIn" type="button">Inside view</button><button id="gBack" type="button">Done</button></div>
   </div>
 </section>
@@ -293,7 +299,13 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
       <div><b>Rules of the road</b>Stop at red lights, give way at zebra crossings and keep under the speed limit, or pay a fine. Oncoming traffic uses the left two lanes.</div>
       <div><b>Stars</b>1 star for finishing, 2 for no missed stops and a healthy bus, 3 for also being on time, smooth, fine-free and with at most one ticket mistake.</div>
       <div><b>Saving</b>Your progress saves on its own. Leave mid-route and the menu offers Continue. When there is a new version, an Update button appears at the top.</div>
-      <div><b>More keys</b><kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>P</kbd> pause.</div>
+      <div><b>Kneeling</b>Stopped at a stop with older riders waiting? Press <kbd>K</kbd> to lower the bus so they can step on. Closing the doors or pressing the gas raises it again.</div>
+      <div><b>Pavement</b>You can mount the kerb and drive on the pavement, but lamp posts, trees and shelters are solid, people jump out of the way, and it costs $15. Hitting someone costs $100; three in one shift and you are suspended.</div>
+      <div><b>Damage</b>Hits leave dents where they land and throw debris on the road. A hard front hit can pull the steering to one side. Below 35% condition the engine goes into limp mode (30 km/h), and below 30% it smokes.</div>
+      <div><b>Sirens</b>When an ambulance, police car or fire engine comes up behind you, keep to the right lane and let it pass. Blocking it costs $25.</div>
+      <div><b>Mirrors</b>In the driver view the side mirrors show what is behind you. Drag to glance at them.</div>
+      <div><b>Upgrades</b>Spend your career earnings in the garage on better brakes, a tuned engine, efficient driving, comfort suspension or a smart ticket machine.</div>
+      <div><b>More keys</b><kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>K</kbd> kneel, <kbd>P</kbd> pause.</div>
     </div>
     <div class="navrow"><button class="go" id="hBack" type="button">Back</button></div>
   </div>
@@ -302,7 +314,7 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
   <div class="card">
     <h2>Paused</h2>
     <p>The bus is idling.</p>
-    <div class="btns"><button class="go" id="pRes" type="button">Resume</button><button id="pRetry" type="button">Restart</button><button id="pMenu" type="button">Menu</button></div>
+    <div class="btns"><button class="go" id="pRes" type="button">Resume</button><button id="pEnd" type="button" hidden>End shift</button><button id="pRetry" type="button">Restart</button><button id="pMenu" type="button">Menu</button></div>
   </div>
 </section>
 
@@ -763,7 +775,8 @@ function personGeo(L,pose){
   const g=mergeParts(P);g.scale(L.scale,L.scale,L.scale);g.computeBoundingSphere();return g;
 }
 function personMesh(L,pose,inside){const m=new T.Mesh(personGeo(L,pose),inside?M.personIn:M.person);m.castShadow=!inside;m.geometry.userData.own=1;return m}
-function disposeMesh(o){o.traverse(m=>{if(m.isMesh&&m.geometry&&m.geometry.userData.own)m.geometry.dispose()})}
+function disposeMesh(o){o.traverse(m=>{if(!m.isMesh)return;if(m.geometry&&m.geometry.userData.own)m.geometry.dispose();
+  for(const mt of Array.isArray(m.material)?m.material:[m.material])if(mt&&mt.userData.own){if(mt.map)mt.map.dispose();mt.dispose();mt.userData.own=0}})}
 
 /* ===== 100 levels in 10 districts, passengers and tickets ===== */
 const DISTRICTS=[
@@ -947,7 +960,7 @@ function genBlock(L){
   else if(sideFirst){s0=CROSSW/2;len=L.kind==='side'?rnd(95,135):rnd(125,185)}
   else{b.inter=makeInter(B,L,b,L.cursor);s0=L.cursor+CROSSW/2;len=rnd(125,190)}
   const s1=s0+len,walk0=sideFirst?BFRONT:s0,bld0=sideFirst?34:s0+(rootFirst?1.2:5.6),zc=-(s0+s1)/2;
-  b.s0=s0;b.s1=s1;[b.cx,b.cz]=toW(L,0,(s0+s1)/2);
+  b.s0=s0;b.s1=s1;SOLB=b.solids=[];[b.cx,b.cz]=toW(L,0,(s0+s1)/2);
   {const c=[[-24,bld0],[24,bld0],[-24,s1],[24,s1]].map(p=>toW(L,p[0],p[1]));b.box=[Math.min(...c.map(p=>p[0])),Math.max(...c.map(p=>p[0])),Math.min(...c.map(p=>p[1])),Math.max(...c.map(p=>p[1]))]}
   overlapKill(L,b.box);
   // road, sidewalks, kerbs, drains, manholes, lane arrows
@@ -984,7 +997,7 @@ function genBlock(L){
     for(let s=walk0+(sd>0?6:20);s<s1-4;s+=32)lamp(B,L,b,sd,s);
     furniture(B,sd,walk0,s1,stop);
   }
-  if(!rootFirst&&!sideFirst){const ls=limitMat(LV.limit),s=s0+9;B.add(G.cyl8,M.pole,mx(7.3,1.3,-s,.04,2.6,.04));B.add(G.disc,ls,mx(7.3,2.45,-s+.03,.36,.36,1),false);B.add(G.disc,M.dark,mx(7.3,2.45,-s-.01,.36,.36,1,Math.PI),false)}
+  if(!rootFirst&&!sideFirst){const ls=limitMat(LV.limit),s=s0+9;sol(7.3,s,.1,'sign');B.add(G.cyl8,M.pole,mx(7.3,1.3,-s,.04,2.6,.04));B.add(G.disc,ls,mx(7.3,2.45,-s+.03,.36,.36,1),false);B.add(G.disc,M.dark,mx(7.3,2.45,-s-.01,.36,.36,1,Math.PI),false)}
   if(PROG.bus==='trolley')wires(B,s0,s1);
   // parked cars and roadworks (kept clear of stops and junction mouths)
   const avoid=(s,l)=>s<s0+(sideFirst?30:28)||s>s1-26||(stop&&s>stop.s-28&&s<stop.s+stop.len+14&&l===3);
@@ -1041,13 +1054,15 @@ function buildingAt(B,cx,cz,w,d,ry,tallMul=1,plain=false){
   if(Math.random()<.25)L(G.cyl8,M.pole,mx(rnd(-d/3,d/3),h+3,rnd(-w/3,w/3),.04,5,.04));
   if(Math.random()<.2)for(let i=0;i<3;i++)Lb(M.solar,1.6,.06,2.4,rnd(-d/3,d/3),h+.9,-w/4+i*1.3,true,.35);
 }
-function tree(B,x,s,bare){
+let SOLB=null; // solid things on the pavement the bus can hit: [x,s,radius,name]
+function sol(x,s,r,n){if(SOLB)SOLB.push([x,s,r,n])}
+function tree(B,x,s,bare){sol(x,s,.35,'tree');
   const t=bare?pick(BARE):pick(TREES),k=rnd(.85,1.2),m=mx(x,.16,-s,k,k,k,rnd(6.28));
   B.add(t.trunk,M.trunk,m);if(t.leaf)B.add(t.leaf,pick(M.leaf),m);
   B.box(M.trim,1,.02,1,x,.17,-s,0,false);
 }
 function lamp(B,L,b,sd,s){
-  const x=sd*7.45,z=-s;
+  const x=sd*7.45,z=-s;sol(x,s,.22,'lamp post');
   B.add(G.taper,M.pole,mx(x,3.9,z,.09,7.8,.09));B.box(M.pole,.28,.45,.28,x,.38,z);
   B.box(M.pole,1.9,.08,.1,x-sd*.95,7.72,z);
   B.add(rbox(.95,.14,.4,.06),M.dark,mx(x-sd*1.9,7.66,z));
@@ -1057,14 +1072,14 @@ function lamp(B,L,b,sd,s){
 }
 function furniture(B,sd,s0,s1,stop){
   const near=(s)=>stop&&sd>0&&s>stop.s-3&&s<stop.s+stop.len+3;
-  for(let s=s0+12+rnd(10);s<s1-10;s+=rnd(30,55)){if(near(s))continue;const x=sd*7.85;B.add(G.cyl,M.green,mx(x,.6,-s,.26,.9,.26));B.add(G.cyl,M.dark,mx(x,1.07,-s,.28,.06,.28))}
-  for(let s=s0+20+rnd(15);s<s1-15;s+=rnd(45,80)){if(near(s))continue;const x=sd*11.55,ry=sd>0?0:Math.PI,P=mx(x,0,-s,1,1,1,ry),Lx=(sx,sy,sz,lx,ly,lz,mat)=>B.add(G.box,mat,P.clone().multiply(mx(lx,ly,lz,sx,sy,sz)));
+  for(let s=s0+12+rnd(10);s<s1-10;s+=rnd(30,55)){if(near(s))continue;const x=sd*7.85;sol(x,s,.3,'bin');B.add(G.cyl,M.green,mx(x,.6,-s,.26,.9,.26));B.add(G.cyl,M.dark,mx(x,1.07,-s,.28,.06,.28))}
+  for(let s=s0+20+rnd(15);s<s1-15;s+=rnd(45,80)){if(near(s))continue;sol(sd*11.55,s-.6,.45,'bench');sol(sd*11.55,s+.6,.45,'bench');const x=sd*11.55,ry=sd>0?0:Math.PI,P=mx(x,0,-s,1,1,1,ry),Lx=(sx,sy,sz,lx,ly,lz,mat)=>B.add(G.box,mat,P.clone().multiply(mx(lx,ly,lz,sx,sy,sz)));
     Lx(.45,.05,1.8,0,.62,0,M.wood);Lx(.06,.4,1.8,.2,.85,0,M.wood);for(const e of [-.75,.75])Lx(.42,.6,.05,0,.31,e,M.metal)}
-  if(Math.random()<.6){const s=rnd(s0+15,s1-15);if(!near(s)){const x=sd*7.3;B.add(G.cyl,M.red,mx(x,.4,-s,.11,.6,.11));B.add(G.sph8,M.red,mx(x,.72,-s,.12,.1,.12));B.add(G.cyl8,M.red,mx(x,.5,-s,.05,.08,.24))}}
+  if(Math.random()<.6){const s=rnd(s0+15,s1-15);if(!near(s)){const x=sd*7.3;sol(x,s,.18,'fire hydrant');B.add(G.cyl,M.red,mx(x,.4,-s,.11,.6,.11));B.add(G.sph8,M.red,mx(x,.72,-s,.12,.1,.12));B.add(G.cyl8,M.red,mx(x,.5,-s,.05,.08,.24))}}
   for(const s of [s0+1.5,s0+3,s1-1.5,s1-3])B.add(G.cyl8,M.dark,mx(sd*7.2,.5,-s,.09,.7,.09));
-  if(Math.random()<.45){const s=rnd(s0+20,s1-25);if(!near(s)){const x=sd*11.3;for(let i=0;i<3;i++){const zz=-(s+i*.8);B.add(G.torus,M.dark,mx(x-sd*.6,.55,zz,.33,.33,.33,Math.PI/2));B.add(G.torus,M.dark,mx(x+sd*.6,.55,zz,.33,.33,.33,Math.PI/2));B.box(pick([M.red,M.green,M.dark,M.metal]),1.1,.05,.05,x,.75,zz,0,true,0,0)}}}
-  if(Math.random()<.5){const s=rnd(s0+25,s1-25);if(!near(s))B.box(M.grey,.5,1.2,.8,sd*11.6,.76,-s)}
-  if(Math.random()<.5){const s=rnd(s0+25,s1-25);if(!near(s)){B.box(M.plinth[2],1.2,.55,1.2,sd*11.4,.43,-s);B.add(G.sph8,M.leaf[1],mx(sd*11.4,.95,-s,.6,.45,.6))}}
+  if(Math.random()<.45){const s=rnd(s0+20,s1-25);if(!near(s)){const x=sd*11.3;sol(x,s+.8,.75,'bike rack');for(let i=0;i<3;i++){const zz=-(s+i*.8);B.add(G.torus,M.dark,mx(x-sd*.6,.55,zz,.33,.33,.33,Math.PI/2));B.add(G.torus,M.dark,mx(x+sd*.6,.55,zz,.33,.33,.33,Math.PI/2));B.box(pick([M.red,M.green,M.dark,M.metal]),1.1,.05,.05,x,.75,zz,0,true,0,0)}}}
+  if(Math.random()<.5){const s=rnd(s0+25,s1-25);if(!near(s)){sol(sd*11.6,s,.45,'cabinet');B.box(M.grey,.5,1.2,.8,sd*11.6,.76,-s)}}
+  if(Math.random()<.5){const s=rnd(s0+25,s1-25);if(!near(s)){sol(sd*11.4,s,.7,'planter');B.box(M.plinth[2],1.2,.55,1.2,sd*11.4,.43,-s);B.add(G.sph8,M.leaf[1],mx(sd*11.4,.95,-s,.6,.45,.6))}}
 }
 function wires(B,s0,s1){
   const len=s1-s0+CROSSW,zc=-(s0+s1)/2;
@@ -1129,7 +1144,7 @@ function makeStop(B,L,b,s0){
   if(terminus)W.ended=true;
   B.add(G.plane,M.bay,mx(LANES[3],.025,-(st.s+st.len/2),3.1,1,st.len),false);
   B.box(tactileMat,.6,.012,st.len-2,7.3,.166,-(st.s+st.len/2),0,false);
-  const zc=-(st.s+8);
+  const zc=-(st.s+8);for(let e=-2.2;e<=2.3;e+=1.1)sol(10.25,st.s+8+e,.8,'bus shelter');sol(9.2,st.s+11,.3,'bin');sol(7.45,st.s+st.len-1,.12,'bus stop sign');
   B.add(G.box,M.shGlass,mx(11.05,1.3,zc,.04,2.2,4.4),false);
   for(const e of [-1,1])B.add(G.box,M.shGlass,mx(10.25,1.3,zc+e*2.2,1.55,2.2,.04),false);
   for(const e of [-1,1]){B.box(M.pole,.08,2.5,.08,11.05,1.25,zc+e*2.25);B.box(M.pole,.08,2.5,.08,9.45,1.25,zc+e*2.25)}
@@ -1140,7 +1155,7 @@ function makeStop(B,L,b,s0){
   B.add(G.cyl,M.green,mx(9.2,.55,zc-3,.24,.8,.24));
   const sg=new T.Group();sg.position.set(7.45,0,-(st.s+st.len-1));add(L,b,sg);
   mk(G.cyl8,M.pole,.05,3,.05,0,1.5,0,sg,1);
-  const sp=new T.Mesh(new T.PlaneGeometry(1.25,.78),std({map:signTex(name),roughness:.6,side:T.DoubleSide}));sp.geometry.userData.own=1;sp.position.set(0,2.6,0);sg.add(sp);
+  const sp=new T.Mesh(new T.PlaneGeometry(1.25,.78),std({map:signTex(name),roughness:.6,side:T.DoubleSide}));sp.geometry.userData.own=1;sp.material.userData.own=1;sp.position.set(0,2.6,0);sg.add(sp);
   if(!terminus){
     const n=1+(Math.random()*(3.4+LV.traffic*2.2)|0);let benchN=0;
     for(let i=0;i<n;i++){
@@ -1248,7 +1263,7 @@ function busModel(S,color,routeNo,routeText){
   const pm=phys({color,roughness:.34,metalness:.14,clearcoat:.75,clearcoatRoughness:.1,vertexColors:true});
   const ws=phys({color:'#0e171c',roughness:.02,transparent:true,opacity:.2,depthWrite:false});ws.userData.ro=2;
   const tailM=M.tail.clone(),im=[0,1].map(()=>std({color:'#5a3a00',emissive:'#ffaa00',emissiveIntensity:0,roughness:.3})),rev=std({color:'#ddd',emissive:'#ffffff',emissiveIntensity:0});
-  const led=new T.MeshBasicMaterial({map:ledTex(routeText||'NOT IN SERVICE',routeNo||''),toneMapped:false});
+  const led=new T.MeshBasicMaterial({map:ledTex(routeText||'NOT IN SERVICE',routeNo||''),toneMapped:false});led.userData.own=1;
   const model={g,body,spec:S,pm,ws,tailM,im,rev,led,acc:S.stripe?paint(S.stripe):M.trim,seatM:seatMat(S.seatCol||'#2f4f8f'),doors:[],wheels:[],seats:[],stand:[],secs:[],rear:null,sw:null,driver:null,beams:[]};
   if(S.artic){
     sec(model,body,-S.L/2,S.L/2,true,false,S.doors.map(d=>[-S.L/2+d[0],d[1]]),[-S.L/2+S.fo,-S.L/2+S.fo+S.wb]);
@@ -1337,6 +1352,9 @@ function sec(model,parent,z0,z1,isFront,isRear,doors,axles){
     for(const s of [-1,1])EB.box(M.trim,.03,.4,.04,s*.35,mt+.2,zf-.01,0,false,0,s*.9);
     const my=S.front==='coach'?2.5:two?2.15:Math.min(2.25,wsTop-.2);
     for(const s of [-1,1]){EB.box(M.trim,.05,.05,.5,s*(hw+.18),my+.2,zf+.05,s*.55);EB.add(rbox(.16,.44,.24,.05),M.plastic,mx(s*(hw+.4),my,zf-.18))}
+    model.mirrors=[];for(const s of [-1,1]){const gm=mk(G.vplane,M.chrome,-.13,.38,1,s*(hw+.4),my,zf-.18+.125,parent);model.mirrors.push({m:gm,s,pos:new T.Vector3(s*(hw+.4),my,zf-.04)})}
+    model.wipers=[];{const lb=Math.min(1.05,(wsTop-mt)*.82);for(const px of [-Wd*.3,Wd*.08]){const wg=new T.Group();wg.position.set(px,mt+.06,zf-.04);parent.add(wg);
+      mk(G.box,M.dark,.022,lb,.025,0,lb/2,0,wg);mk(G.box,M.dark,.05,.05,.05,0,0,0,wg);wg.rotation.z=1.42;model.wipers.push(wg)}}
     // driver's cab
     const dx=-hw+.64,dz=zf+1.28,ds=fl+.5,sm=model.seatM;
     IB.add(rbox(.5,.12,.5,.04),sm,mx(dx,ds,dz),false);IB.add(rbox(.5,.7,.1,.04),sm,mx(dx,ds+.42,dz+.27,1,1,1,0,.12),false);IB.box(M.dark,.12,.45,.12,dx,ds-.25,dz,0,false);
@@ -1345,6 +1363,8 @@ function sec(model,parent,z0,z1,isFront,isRear,doors,axles){
     IB.box(M.intWall,.05,1.25,.95,dx+.48,fl+.62,dz+.05,0,false);IB.box(M.ypole,.04,.04,.9,dx+.48,fl+1.28,dz+.05,0,false);
     IB.add(rbox(.32,.36,.24,.04),M.dash,mx(dx+.5,fl+1.05,zf+.95),false);IB.box(M.lcd,.2,.12,.02,dx+.5,fl+1.12,zf+.82,0,false);
     IB.box(M.lcd,.95,.22,.04,0,(two?fl2:wt1)-.25,zf+2.25,0,false);
+    {const c=document.createElement('canvas');c.width=512;c.height=112;const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;
+      const im=mk(G.vplane,Object.assign(new T.MeshBasicMaterial({map:tx,toneMapped:false}),{userData:{own:1}}),.9,.19,1,0,(two?fl2:wt1)-.25,zf+2.25+.025,parent);model.info={c,g:c.getContext('2d'),tx,m:im,txt:''}}
     const swg=new T.Group();swg.position.set(dx,mt+.1,zf+.86);swg.rotation.x=-1.05;parent.add(swg);
     mk(TORUS,M.plastic,1,1,1,0,0,0,swg);const sp=new T.Group();swg.add(sp);mk(G.box,M.plastic,.42,.035,.03,0,0,0,sp);mk(G.box,M.plastic,.035,.2,.03,0,-.1,0,sp);mk(G.box,M.amber,.04,.05,.032,0,.22,0,sp);
     model.sw=sp;
@@ -1384,6 +1404,7 @@ function sec(model,parent,z0,z1,isFront,isRear,doors,axles){
   layoutSeats(model,parent,IB,z0,z1,fl,isFront,isRear,doors,axles,0);
   if(two)layoutSeats(model,parent,IB,z0,z1,fl2,false,isRear,[],[],1);
   const em=EB.flush(parent,null),im2=IB.flush(parent,null);for(const m of im2.values())m.castShadow=false;
+  {const pmesh=em.get(pm);if(pmesh){const og=pmesh.geometry;pmesh.geometry=tessellate(og,lowGPU?.34:.24);pmesh.geometry.userData.own=1;if(og.userData.own)og.dispose()}}
   model.secs.push({g:parent,paint:em.get(pm),ws:em.get(model.ws),z0,z1});
 }
 function layoutSeats(model,parent,IB,z0,z1,y,isFront,isRear,doors,axles,deck){
@@ -1419,13 +1440,29 @@ const crackTex=(()=>{const[c,g]=canvas(512,256);g.clearRect(0,0,512,256);g.strok
   for(let k=0;k<3;k++){const cx=rnd(120,400),cy=rnd(60,200);for(let i=0;i<14;i++){let x=cx,y=cy;g.beginPath();g.moveTo(x,y);const a=rnd(6.28);for(let j=0;j<6;j++){x+=Math.cos(a+rnd(-.5,.5))*rnd(12,34);y+=Math.sin(a+rnd(-.5,.5))*rnd(12,34);g.lineTo(x,y)}g.stroke()}
     for(let r=10;r<60;r+=16){g.beginPath();g.arc(cx,cy,r+rnd(-4,4),0,7);g.stroke()}}return tex(c,1)})();
 const crackMat=phys({color:'#0e171c',map:crackTex,roughness:.1,transparent:true,opacity:.75,depthWrite:false});
+function tessellate(g,maxE){ // split the body panels finely so a dent bends the metal instead of moving a single corner
+  const src=g.index?g.toNonIndexed():g,A=src.attributes,names=Object.keys(A).filter(k=>A[k].itemSize),out={};for(const k of names)out[k]=[];
+  const P=A.position,m2=maxE*maxE;
+  const vert=i=>names.map(k=>{const a=A[k],r=[];for(let c=0;c<a.itemSize;c++)r.push(a.array[i*a.itemSize+c]);return r});
+  const mid=(u,v)=>u.map((x,k)=>x.map((y,c)=>(y+v[k][c])/2));
+  const d2=(u,v)=>{const a=u[0],b=v[0];return (a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2};
+  const emit=t=>{for(const v of t)names.forEach((k,j)=>out[k].push(...v[j]))};
+  const split=(a,b,c,depth)=>{const e0=d2(a,b),e1=d2(b,c),e2=d2(c,a),mx=Math.max(e0,e1,e2);
+    if(mx<=m2||depth>10){emit([a,b,c]);return}
+    if(mx===e0){const m=mid(a,b);split(a,m,c,depth+1);split(m,b,c,depth+1)}
+    else if(mx===e1){const m=mid(b,c);split(a,b,m,depth+1);split(a,m,c,depth+1)}
+    else{const m=mid(c,a);split(a,b,m,depth+1);split(m,b,c,depth+1)}};
+  for(let i=0;i<P.count;i+=3)split(vert(i),vert(i+1),vert(i+2),0);
+  const ng=new T.BufferGeometry();names.forEach(k=>ng.setAttribute(k,new T.Float32BufferAttribute(out[k],A[k].itemSize)));
+  const ni=names.indexOf('normal');if(ni>=0){const n=ng.attributes.normal;for(let i=0;i<n.count;i++){const x=n.getX(i),y=n.getY(i),z=n.getZ(i),l=Math.hypot(x,y,z)||1;n.setXYZ(i,x/l,y/l,z/l)}}
+  ng.computeBoundingSphere();return ng}
 function dentBus(secRec,p,sev){ // p in the section's local frame; sev 0 small, 1 medium, 2 big
-  const depth=[.035,.09,.2][sev],rad=[.38,.7,1.15][sev],mesh=secRec.paint;if(!mesh)return;
+  const depth=[.06,.14,.28][sev],rad=[.45,.8,1.25][sev],mesh=secRec.paint;if(!mesh)return;
   const G2=mesh.geometry,P=G2.attributes.position,N=G2.attributes.normal,C=G2.attributes.color,n=P.count,hit=new Uint8Array(n);
   for(let i=0;i<n;i++){const dx=P.getX(i)-p.x,dy=P.getY(i)-p.y,dz=P.getZ(i)-p.z,d2=dx*dx+dy*dy+dz*dz;if(d2>rad*rad)continue;
-    const f=(1-d2/(rad*rad))**2,j=.75+.25*Math.sin(P.getX(i)*31+P.getY(i)*17+P.getZ(i)*23),k=depth*f*j;
+    const f=(1-d2/(rad*rad))**2,j=.55+.45*Math.sin(P.getX(i)*31+P.getY(i)*17+P.getZ(i)*23)*Math.sin(P.getY(i)*13-P.getZ(i)*29),k=depth*f*j;
     P.setXYZ(i,P.getX(i)-N.getX(i)*k,P.getY(i)-N.getY(i)*k,P.getZ(i)-N.getZ(i)*k);
-    if(C){const c=1-f*(.25+.25*sev);C.setXYZ(i,C.getX(i)*c+(1-c)*.42,C.getY(i)*c+(1-c)*.42,C.getZ(i)*c+(1-c)*.43)}hit[i]=1}
+    if(C){const sc=f>.55&&j>.7?.75:0,c=1-f*(.3+.25*sev)-sc*.3,g2=sc?.62:.3;C.setXYZ(i,C.getX(i)*c+(1-c)*g2,C.getY(i)*c+(1-c)*g2,C.getZ(i)*c+(1-c)*(g2+.01))}hit[i]=1}
   const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
   for(let i=0;i<n;i+=3){if(!(hit[i]|hit[i+1]|hit[i+2]))continue;a.fromBufferAttribute(P,i);b.fromBufferAttribute(P,i+1);c.fromBufferAttribute(P,i+2);
     b.sub(a);c.sub(a);b.cross(c).normalize();for(let k=0;k<3;k++)N.setXYZ(i+k,b.x,b.y,b.z)}
@@ -1464,7 +1501,7 @@ function clearTraffic(){for(const L of W.legs)removeLegAgents(L)}
 function agentWorld(A){const p=toW(A.L,A.x,A.s);return [p[0],p[1],A.L.h+(A.dir>0?0:Math.PI)]}
 
 function spawnTraffic(init){
-  const dens=LV.traffic;
+  const dens=LV.traffic;let total=0;for(const L of W.legs)total+=L.agents.length;if(total>(lowGPU?100:160))return;
   for(const L of W.legs){
     const od=Math.hypot(BUS.wx-L.ox,BUS.wz-L.oz),cur=L===BUS.leg;
     if(!cur&&od>300)continue;
@@ -1528,6 +1565,7 @@ function updateTraffic(dt,t){
       if(bb.x1>A.x-1.25&&bb.x0<A.x+1.25){const near=d>0?bb.s0:bb.s1,ahead=(near-front)*d;
         if(ahead>-1.5&&ahead<gap){gap=Math.max(ahead,.01);lv=Math.abs(Math.cos(byawL))>.7?bv*Math.cos(byawL)*d:0;lead=null;busLead=true}}
       for(const I of L.inters){
+        if(A.emerg)continue; // sirens go through red lights, slowly (below)
         if(I.state==='g')continue;
         const line=d>0?I.c-CROSSW/2-4.1:I.c+CROSSW/2+4.1,dist=(line-front)*d;
         if(dist<-.5||dist>90)continue;
@@ -1537,8 +1575,12 @@ function updateTraffic(dt,t){
       if(pI&&d<0&&pI.cstate!=='g'){const dist=front-(CROSSW/2+4.1);
         if(dist>-.5&&dist<90&&!(pI.cstate==='y'&&dist<A.v*A.v/7)&&dist<gap){gap=Math.max(dist,.01);lv=0;lead=null}}
       if(d>0&&L.capped){const dist=L.capS-2-front;if(dist<gap){gap=Math.max(dist,.01);lv=0}}
-      let acc=idm(A.v,A.v0,gap,A.v-lv);
-      if(d>0&&lead&&(lead.stat||lead.v<3)&&gap<32&&A.tl===A.lane&&!(A.cool>0)){
+      let acc=idm(A.v,A.v0*(A.yieldT>0?.45:1),gap,A.v-lv);
+      if(A.emerg)for(const I of L.inters){const line=I.c-CROSSW/2-4.1,dist=line-front;if(I.state!=='g'&&dist>-14&&dist<35&&A.v>7)acc=Math.min(acc,-3)}
+      // a siren behind: move over to the right lane, or slow down
+      if(!A.emerg&&d>0){const E=L.agents.find(o=>o.emerg&&o.s<A.s&&A.s-o.s<70&&Math.abs(o.x-A.x)<2);if(E){if(A.lane===2&&A.tl===2&&laneFree(L,3,A.s,10,14,A,bb)){A.tl=3;A.cool=6}else if(A.lane===2)A.yieldT=1.5}}
+      A.yieldT=(A.yieldT||0)-dt;
+      if(d>0&&lead!==undefined&&(lead?(lead.stat||lead.v<3||(A.emerg&&lead.v<A.v0*.8)):(A.emerg&&busLead))&&gap<(A.emerg?40:32)&&A.tl===A.lane&&!(A.cool>0)){
         const tl=A.lane===3?2:3;
         if(laneFree(L,tl,A.s,14,20,A,bb)){A.tl=tl;A.cool=4}else A.cool=.6;
       }
@@ -1565,7 +1607,7 @@ function updateTraffic(dt,t){
     L.agents=L.agents.filter(A=>{
       if(A.stat&&A.kind!=='works'&&!A.parked&&!A.crashed)return true;
       const far=Math.hypot(...(([x,z])=>[x-BUS.wx,z-BUS.wz])(toW(L,A.x,A.s)))>460;
-      const gone=far||(!A.stat&&(A.dir>0?(A.s>Math.min(L.capS-6,L.cursor-4)||(cur&&A.s<BUS.s-90)):(!L.parent&&(A.s<L.minS+2||(cur&&A.s<BUS.s-70)))));
+      const gone=far||(!A.stat&&(A.dir>0?(A.s>Math.min(L.capS-14,L.cursor-4)||(cur&&A.s<BUS.s-(A.emerg?160:90))):(!L.parent&&(A.s<L.minS+2||(cur&&A.s<BUS.s-70)))));
       if(gone)removeAgent(A);return !gone;
     });
   }
@@ -1573,7 +1615,67 @@ function updateTraffic(dt,t){
 
 /* ===== pedestrians: people on the pavements and on the zebra crossings ===== */
 const PEDS={walk:[],cross:[]};
-function pedRemove(p){p.L.g.remove(p.fig);disposeMesh(p.fig)}
+function pedRemove(p){const o=p.piv||p.fig;p.L.g.remove(o);if(p.stars)p.L.g.remove(p.stars);disposeMesh(o)}
+/* ---- knocked down: thrown, tumbling, a bounce and a slide, dazed with stars, then back up and off ---- */
+const KO={ground:.36,stand:1.06,starG:null};
+function knock(p,soft){
+  const sp=Math.max(1.5,BUS.v),fs=Math.cos(BUS.yaw)*BUS.fdir,fx=Math.sin(BUS.yaw)*BUS.fdir;
+  const ax=p.x-BUS.x>=0?1:-1; // thrown ahead of the bus, faster than it, and out to the side clear of the wheels
+  const vx=fx*sp*1.1+ax*(soft?3+sp*.5:1.4+sp*.3),vs=fs*sp*(soft?1.1:1.25);
+  if(!p.piv){const piv=new T.Group();piv.rotation.order='YXZ';piv.position.set(p.x,KO.stand,-p.s);p.L.g.add(piv);
+    p.L.g.remove(p.fig);p.fig.position.set(0,-(KO.stand-.16),0);p.fig.rotation.set(0,0,0);piv.add(p.fig);p.piv=piv;p.y=KO.stand;p.a=0}
+  p.piv.rotation.y=Math.atan2(-vx,vs);
+  p.ko={ph:'air',vx,vs,vy:soft?1.4:Math.min(6.5,1.8+sp*.3),spin:soft?4:5+sp*.55,b:0,t:0};
+  if(p.stars){p.L.g.remove(p.stars);p.stars=null}
+  if(soft)return;
+  RUN.pedHits=(RUN.pedHits||0)+1;fine(100,'You hit a pedestrian!');SFX.thump(1);SFX.scream();
+  BUS.comfort=Math.max(0,BUS.comfort-20);BUS.cond-=1;BUS.v*=.9;RUN.shake=Math.max(RUN.shake||0,.18);
+  if(RUN.pedHits>=3)setTimeout(()=>{if(MODE==='drive')endRun(false,'Three people were hit on this shift. The depot has suspended you, and the bus was taken off the road.')},1800);
+  else if(RUN.pedHits===2)say('One more and the depot will suspend you','bad');
+}
+function dizzy(p){
+  if(!KO.starG){KO.starG=new T.OctahedronGeometry(.07,0);KO.starM=new T.MeshBasicMaterial({color:'#ffd84a'})}
+  const g=new T.Group();for(let i=0;i<4;i++){const m=new T.Mesh(KO.starG,KO.starM);const a=i*Math.PI/2;m.position.set(Math.cos(a)*.28,0,Math.sin(a)*.28);g.add(m)}
+  p.stars=g;p.L.g.add(g)}
+function koFrame(p,dt){
+  const k=p.ko,P=p.piv;k.t+=dt;
+  const settleTo=(to,r)=>{let d=((to-p.a)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;p.a+=d*Math.min(1,dt*r)};
+  if(k.ph==='air'||k.ph==='slide'){
+    p.x+=k.vx*dt;p.s+=k.vs*dt;
+    if(Math.abs(p.x)>BFRONT-.5){p.x=Math.sign(p.x)*(BFRONT-.5);k.vx*=-.3}
+    if(k.ph==='air'){k.vy-=9.8*dt;p.y+=k.vy*dt;p.a+=k.spin*dt;
+      const floor=KO.ground+.12;
+      if(p.y<floor&&k.vy<0){p.y=floor;k.b++;SFX.thump(.25);
+        if(k.b<2&&Math.abs(k.vy)>2.2){k.vy=-k.vy*.32;k.vx*=.55;k.vs*=.55;k.spin*=.45}else k.ph='slide'}}
+    else{const v=Math.hypot(k.vx,k.vs),nv=Math.max(0,v-7*dt),f=v>0?nv/v:0;k.vx*=f;k.vs*=f;
+      p.y+=(KO.ground-p.y)*Math.min(1,dt*10);settleTo(Math.PI/2,6);
+      if(nv<.05){k.ph='lie';k.t=0;dizzy(p)}}}
+  else if(k.ph==='lie'){p.y=KO.ground;settleTo(Math.PI/2,8);
+    if(Math.random()<dt*.8)P.rotation.z=(Math.random()-.5)*.15; // a groggy twitch
+    if(k.t>3){k.ph='up';k.t=0;if(p.stars){p.L.g.remove(p.stars);p.stars=null}}}
+  else if(k.ph==='up'){P.rotation.z*=.9;settleTo(0,4.5);p.y+=(KO.stand-p.y)*Math.min(1,dt*4.5);
+    if(k.t>1.1){k.ph='off';k.t=0;p.a=0;p.y=KO.stand;k.dir=Math.random()<.5?1:-1;P.rotation.y=k.dir>0?0:Math.PI}}
+  else{ // staggering off, holding their head
+    const tx=Math.sign(p.x||1)*10.4;p.x+=clamp(tx-p.x,-1,1)*dt*1.2;p.s+=k.dir*.75*dt;k.w=(k.w||0)+dt*6;
+    P.rotation.z=Math.sin(k.w*.6)*.13;p.y=KO.stand+Math.abs(Math.sin(k.w))*.03;
+    if(k.t>9)p.gone=true}
+  P.rotation.x=p.a;P.position.set(p.x,p.y,-p.s);
+  if(p.stars){const h=new T.Vector3(0,.95,0).applyEuler(P.rotation);p.stars.position.set(p.x+h.x,p.y+h.y+.15,-p.s+h.z);p.stars.rotation.y+=dt*5}
+  // the bus pushes someone lying in its way clear rather than over them
+  if((k.ph==='lie'||k.ph==='slide')&&BUS.v>.8){const w=toW(p.L,p.x,p.s);if(busHit(w[0],w[1],.1))knock(p,true)}
+}
+function pedHitTest(p){
+  if(p.ko||MODE!=='drive'||BUS.v<1.2)return false;
+  const w=toW(p.L,p.x,p.s);if(!busHit(w[0],w[1],.12))return false;knock(p);return true}
+function fleeBus(p,dt){ // people on the pavement get out of the way of a bus coming up onto it
+  if(p.flee>0){p.flee-=dt;p.x=clamp(p.x+p.fx*dt,-(BFRONT-.5),BFRONT-.5);p.s+=p.fs*dt;p.ph+=dt*15;return true}
+  if(BUS.v<1.5||!(BUS.walkN>0||Math.abs(BUS.x)>CURB-2.5))return false;
+  const f=(p.s-BUS.s)*Math.sign(Math.cos(BUS.yaw)*BUS.fdir),lat=p.x-(BUS.x+Math.sin(BUS.yaw)*(p.s-BUS.s)),hl=(BUS.spec.L+(BUS.spec.artic||0))/2,hw=BUS.spec.Wd/2;
+  if(f>-hl&&f<hl+3+BUS.v*1.3&&Math.abs(lat)<hw+1.4&&Math.random()<dt*6){
+    let sx=lat>=0?1:-1;if(Math.abs(p.x+sx*2)>BFRONT-.5)sx=-sx; // pinned against a wall: run the other way, past the bus
+    p.flee=rnd(.7,1.1);p.fx=sx*rnd(3,4.6);p.fs=Math.sign(f||1)*rnd(0,1.5);p.dir=Math.sign(p.fs||p.dir);
+    if(Math.random()<.4)SFX.scream();return true}
+  return false}
 function clearPeds(){for(const p of PEDS.walk.concat(PEDS.cross))pedRemove(p);PEDS.walk=[];PEDS.cross=[]}
 function onWalk(L,s){for(const b of L.blocks){const a=b.L.parent&&b===b.L.blocks[0]?BFRONT+1:b.s0+1.5;if(s>a&&s<b.s1-1.5)return b}return null}
 function pedFrame(dt,t){
@@ -1583,19 +1685,27 @@ function pedFrame(dt,t){
   const want=lowGPU?10:18;let tries=3;
   while(PEDS.walk.length<want&&tries-->0){
     const s=BUS.s+rnd(-50,160),sd=Math.random()<.5?1:-1,x=sd*rnd(8.3,11);
-    if(!onWalk(L,s))continue;
+    if(!onWalk(L,s))continue;{const q=toW(L,x,s);if(busHit(q[0],q[1],3))continue}
     const type=wpick(LV.mix),fig=personMesh(makeLook(type),'stand');L.g.add(fig);
     PEDS.walk.push({L,s,x,dir:Math.random()<.5?1:-1,v:type==='senior'?rnd(.7,1):type==='child'?rnd(1.1,1.5):rnd(1.1,1.6),fig,ph:rnd(6)});
   }
   for(const p of PEDS.walk){
-    const ns=p.s+p.dir*p.v*dt;if(!onWalk(p.L,ns+p.dir*.6))p.dir*=-1;else p.s=ns;
-    p.ph+=dt*p.v*5.5;p.fig.position.set(p.x+Math.sin(p.ph*.5)*.02,.16+Math.abs(Math.sin(p.ph))*.035,-p.s);p.fig.rotation.set(0,p.dir>0?0:Math.PI,Math.sin(p.ph)*.03);
+    if(p.ko){koFrame(p,dt);continue}
+    if(pedHitTest(p))continue;
+    if(!fleeBus(p,dt)){const ns=p.s+p.dir*p.v*dt;if(!onWalk(p.L,ns+p.dir*.6))p.dir*=-1;else p.s=ns;p.ph+=dt*p.v*5.5}
+    p.fig.position.set(p.x+Math.sin(p.ph*.5)*.02,.16+Math.abs(Math.sin(p.ph))*(p.flee>0?.07:.035),-p.s);p.fig.rotation.set(0,p.flee>0?(p.fx>0?-Math.PI/2:Math.PI/2):p.dir>0?0:Math.PI,Math.sin(p.ph)*.03);
   }
+  PEDS.walk=PEDS.walk.filter(p=>{if(p.gone)pedRemove(p);return !p.gone});
+  // people waiting at a stop the bus drives into
+  if(BUS.walkN>0&&BUS.v>1.2&&MODE==='drive')for(const st of W.stops){if(st.L!==L||Math.abs(st.s-BUS.s)>40)continue;
+    st.waiting=st.waiting.filter(w=>{const f=w.fig;if(!f.parent||f.position.x>10)return true;const x=f.position.x,s=-f.position.z,q=toW(L,x,s);
+      if(!busHit(q[0],q[1],.12))return true;
+      const p={L,s,x,dir:1,v:1,fig:f,ph:0};f.parent.remove(f);L.g.add(f);PEDS.walk.push(p);knock(p);return false})}
   // people crossing the main road on red
   for(const I of L.inters){
     const ahead=I.c-BUS.s;if(ahead<-40||ahead>150)continue;
     const cyc=Math.floor((t+I.off)/(CYC.g+CYC.y+CYC.r));
-    if(I.state==='r'&&redTime(I,t)<CYC.r-5&&I.pedCyc!==cyc){I.pedCyc=cyc;
+    if(I.state==='r'&&redTime(I,t)<CYC.r-5&&I.pedCyc!==cyc&&!(Math.abs(BUS.s-I.c)<CROSSW/2+BUS.spec.L/2+6&&BUS.v>.5)){I.pedCyc=cyc;
       const n=Math.random()<.25?0:1+(Math.random()*Math.min(4,1+LV.traffic*3)|0);
       for(let i=0;i<n;i++){const off=Math.random()<.5?-1:1,s=I.c+off*(CROSSW/2+1.8)+rnd(-1,1),sd=Math.random()<.5?1:-1;
         const fig=personMesh(makeLook(wpick(LV.mix)),'stand');L.g.add(fig);
@@ -1603,12 +1713,14 @@ function pedFrame(dt,t){
   }
   PEDS.cross=PEDS.cross.filter(p=>{
     if(!W.legs.includes(p.L)){pedRemove(p);return false}
+    if(p.ko){koFrame(p,dt);if(p.gone||Math.abs(p.s-BUS.s)>220){pedRemove(p);return false}return true}
     if(p.delay>0){p.delay-=dt}
     else if(p.jump>0){p.jump-=dt;p.x-=p.vx*2.2*dt}
     else{const nx=p.x+p.vx*dt,w=toW(p.L,nx+Math.sign(p.vx)*.5,p.s);
       if(busHit(w[0],w[1],.35)&&BUS.v<.6){/* wait for the bus */}
       else{p.x=nx;p.ph+=dt*7}
       const here=toW(p.L,p.x,p.s);
+      if(!p.hit&&BUS.v>4&&pedHitTest(p))return true;
       if(!p.hit&&busHit(here[0],here[1],.05)&&BUS.v>.8&&MODE==='drive'){p.hit=true;p.jump=.5;RUN.pedHits=(RUN.pedHits||0)+1;fine(50,'You forced a pedestrian to jump clear');SFX.scream();BUS.comfort=Math.max(0,BUS.comfort-15)}}
     p.fig.position.set(p.x,.16+Math.abs(Math.sin(p.ph))*.035,-p.s);p.fig.rotation.y=p.vx>0?-Math.PI/2:Math.PI/2;
     const done=Math.abs(p.x)>9.8&&Math.sign(p.x)===Math.sign(p.vx);
@@ -1619,11 +1731,11 @@ function pedFrame(dt,t){
 const BUS={spec:BUSES[0],model:null,leg:null,wx:0,wz:0,ry:0,x:LANES[3],s:0,yaw:0,v:0,fdir:1,steer:0,thr:0,brk:0,doors:0,doorOpen:false,fuel:100,cond:100,comfort:100,riders:[],lat:0,lon:0,skid:false,hitCd:0,ind:0,indT:0,rry:0,rwx:0,rwz:0,rpm:700,gear:1};
 const INP={left:0,right:0,gas:0,brake:0,tSteer:null,tGas:0,tBrake:0};
 const RUN={on:false,cash:0,fines:0,t:0,clock:0,startClock:0,served:0,missed:0,onTime:0,timed:0,comfSum:0,comfN:0,delivered:0,boarded:0,speedT:0,speedCd:0,qT:0,walkers:[],cur:null,tix:null,boarding:null,tickets:0,tixRev:0,mistakes:0,km:0,kmPay:0,rate:6,every:2,plan:[],planK:0,dents:[],turnsOk:0,offRoute:0,pedHits:0};
-let PROG={stars:{},best:{},bus:'city',paints:{},sound:true,cam:0,autoTix:false,bank:0,sel:1,variant:1};
+let PROG={stars:{},best:{},bus:'city',paints:{},sound:true,cam:0,autoTix:false,bank:0,up:{},voice:true,sel:1,variant:1};
 try{const old=JSON.parse(localStorage.getItem('routerush3')||'null'),cur=JSON.parse(localStorage.getItem('routerush4')||'null');
   if(cur)Object.assign(PROG,cur);else if(old){PROG.stars=old.stars||{};PROG.best=old.best||{};PROG.sound=old.sound!==false;if(old.bus)PROG.bus=old.bus;if(old.paint)PROG.paints[PROG.bus]=old.paint}}catch(e){}
 function saveProg(){try{localStorage.setItem('routerush4',JSON.stringify(PROG))}catch(e){}}
-function totalStars(){let n=0;for(const k in PROG.stars)n+=PROG.stars[k]||0;return n}
+function totalStars(){let n=0;for(const k in PROG.stars)if(+k>0)n+=PROG.stars[k]||0;return n}
 function busUnlocked(b){return totalStars()>=(b.unlock||0)}
 function busPaint(b){return PROG.paints[b.id]||b.paint}
 
@@ -1645,12 +1757,12 @@ function routeText(){return LV.cycle?'99  CITY CIRCULAR':(LV.route+'  '+LV.name.
 function buildBus(){
   if(BUS.model){scene.remove(BUS.model.g);disposeMesh(BUS.model.g)}
   let spec=BUSES.find(b=>b.id===PROG.bus)||BUSES[0];if(!busUnlocked(spec))spec=BUSES[0];
-  BUS.spec=spec;BUS.model=busModel(spec,busPaint(spec),LV.cycle?'99':LV.route,LV.cycle?'CITY CIRCULAR':LV.name.toUpperCase());scene.add(BUS.model.g);
+  BUS.spec=spec;BUS.model=busModel(spec,busPaint(spec),LV.cycle?'99':LV.route,LV.cycle?'CITY CIRCULAR':LV.name.toUpperCase());scene.add(BUS.model.g);fitMirrors(BUS.model);
   for(const s of BUS.model.seats)s.used=null;for(const s of BUS.model.stand)s.used=null;
 }
 function previewBus(spec){ // garage: show a bus, even a locked one
   if(BUS.model){scene.remove(BUS.model.g);disposeMesh(BUS.model.g)}
-  BUS.spec=spec;BUS.model=busModel(spec,busPaint(spec),'00','DEPOT');scene.add(BUS.model.g);
+  BUS.spec=spec;BUS.model=busModel(spec,busPaint(spec),'00','DEPOT');scene.add(BUS.model.g);fitMirrors(BUS.model);
 }
 
 /* ---- geometry of the bus in the world ---- */
@@ -1671,7 +1783,7 @@ function obbHit(a,b){ // a,b: [x,z,ry,hl,hw]
 }
 const _lp={x:0,s:0};
 function localize(){const L=BUS.leg;toL(L,BUS.wx,BUS.wz,_lp);BUS.x=_lp.x;BUS.s=_lp.s;BUS.yaw=angN(L.h-BUS.ry)}
-function placeBus(L,x,s,yaw){BUS.leg=L;[BUS.wx,BUS.wz]=toW(L,x,s);BUS.ry=L.h-yaw;BUS.rry=BUS.ry;updateRear(0);localize()}
+function placeBus(L,x,s,yaw){BUS.leg=L;BUS.pv=null;[BUS.wx,BUS.wz]=toW(L,x,s);BUS.ry=L.h-yaw;BUS.rry=BUS.ry;updateRear(0);localize()}
 function updateRear(dt){const S=BUS.spec;if(!S.artic)return;
   const fx=-Math.sin(BUS.ry),fz=-Math.cos(BUS.ry),jx=BUS.wx-fx*(S.L/2+.45),jz=BUS.wz-fz*(S.L/2+.45);
   BUS.rry+=dt*BUS.v*BUS.fdir/(.45+S.artic-2.3)*Math.sin(angN(BUS.ry-BUS.rry));
@@ -1719,16 +1831,18 @@ function physics(dt){
   const S=BUS.spec,v=BUS.v,grip=ENV.snow?.45:ENV.wet?.58:.88;
   const lim=clamp(.62/(1+(v/10.5)**2),.08,.62);
   const steerIn=INP.tSteer!==null?INP.tSteer:(INP.right-INP.left);
-  const rate=steerIn!==0?(INP.tSteer!==null?2.5:.95*S.agil/(1+v/12)):1.5/(1+v/16);
-  BUS.steer+=clamp(steerIn*lim-BUS.steer,-rate*dt,rate*dt);
+  const rate=steerIn!==0?(INP.tSteer!==null?4.2:.95*S.agil/(1+v/12)):(INP.touchUsed?3.2:1.5)/(1+v/16);
+  BUS.steer+=clamp(steerIn*lim+(BUS.pull||0)*Math.min(1,v/6)-BUS.steer,-rate*dt,rate*dt);
   let gas=Math.max(INP.gas,INP.tGas),brk=Math.max(INP.brake,INP.tBrake);
   if(RUN.tix||BUS.doorOpen||BUS.doors>.05){if(gas>0&&!RUN.doorWarn){say('Close the doors to drive','bad');RUN.doorWarn=2.5}gas=0;brk=Math.max(brk,.6)}
   RUN.doorWarn=Math.max(0,(RUN.doorWarn||0)-dt);
   if(BUS.fuel<=0)gas=0;
   BUS.thr=gas;BUS.brk=brk;
-  const top=BUS.fdir>0?S.top:4.2,acc=(BUS.fdir>0?S.acc:1.2)*(ENV.snow?.7:1);
+  const UP=PROG.up||{},top=BUS.fdir>0?(BUS.cond<35?Math.min(S.top,8.4):S.top):4.2,acc=(BUS.fdir>0?S.acc*(1+.12*(UP.engine|0)):1.2)*(ENV.snow?.7:1);
+  if(BUS.kneel>.05&&gas>0)BUS.kneelOn=false;
   let a=gas*acc*Math.max(0,1-(v/top)**2);
-  a-=brk*S.brk*(grip/.88);
+  a-=brk*S.brk*(1+.15*(UP.brakes|0))*(grip/.88);
+  if(BUS.kneel>.3&&BUS.fdir>0)a=Math.min(a,(1.2-v)*2);
   a-=(gas?0:.32)+.0035*v*v;
   if(v<.05&&gas===0)a=Math.min(a,0);
   BUS.v=Math.max(0,v+a*dt);
@@ -1748,7 +1862,7 @@ function physics(dt){
   const lo=gb[gr-1],hi=Math.min(gb[gr],S.top);BUS.rpm=lerp(BUS.rpm,700+clamp((BUS.v-lo)/Math.max(1,hi-lo),0,1)*1500*(gas?1:.7)+gas*260,Math.min(1,dt*6));
   // energy
   const f=S.fuel,use=(.05+gas*.16+BUS.v*.006)*dt*.55*(LV.cycle?.6:1)*(f==='Hydrogen'?.8:1);
-  BUS.fuel-=f==='Overhead wire'?use*.25:use;
+  BUS.fuel-=(f==='Overhead wire'?use*.25:use)*(1-.25*(UP.tank|0));
   if((f==='Battery'||f==='Overhead wire')&&brk&&BUS.v>1)BUS.fuel=Math.min(100,BUS.fuel+brk*BUS.v*.012*dt);
   // distance pay while on the route
   if(BUS.fdir>0&&(BUS.leg.kind==='route'||BUS.leg.kind==='filler')){const km=BUS.v*dt/1000;RUN.km+=km;RUN.kmPay+=km*RUN.rate;RUN.cash+=km*RUN.rate}
@@ -1756,25 +1870,61 @@ function physics(dt){
   kerbs(dt);
   collide(dt);
   const jl=Math.max(0,Math.abs(BUS.lat)-2.4),jo=Math.max(0,-BUS.lon-3.2)+Math.max(0,BUS.lon-2.4);
-  BUS.comfort=clamp(BUS.comfort-(jl*7+jo*5)*dt+(jl+jo===0?1.2*dt:0),0,100);
+  BUS.comfort=clamp(BUS.comfort-(jl*7+jo*5)*dt*(1-.35*((PROG.up||{}).seats|0))+(jl+jo===0?1.2*dt:0),0,100);
   RUN.comfSum+=BUS.comfort*dt;RUN.comfN+=dt;
   BUS.cond=Math.max(0,BUS.cond);
 }
-function kerbs(dt){
-  const L=BUS.leg,lim=CURB-.08,J=jcs(L),R=4;let px=0,ps=0,hit=false; // R: the rounded kerb at junction corners
-  for(const c of busCornersW()){toL(L,c[0],c[1],_lp);const x=_lp.x,s=_lp.s;
-    if(Math.abs(x)<lim){if(L.capped&&s>L.capS-.4){ps=Math.max(ps,s-(L.capS-.4));hit=true}else if(s<L.minS){ps=Math.min(ps,s-L.minS);hit=true}continue}
+function kerbs(dt){ // the bus can mount the pavement; the building line is the hard edge
+  const L=BUS.leg,lim=BFRONT-.45,J=jcs(L),R=1.2;let px=0,ps=0,hit=false,onL=0,onR=0,n=0;
+  for(const c of busCornersW()){toL(L,c[0],c[1],_lp);const x=_lp.x,s=_lp.s;n++;
     let j=null;for(const q of J)if(j===null||Math.abs(s-q)<Math.abs(s-j))j=q;
+    const kx=Math.abs(x)-CURB,ks=j===null?1e9:Math.abs(s-j)-CURB;
+    if(kx>0&&ks>0&&!(kx<4&&ks<4&&Math.hypot(kx-4,ks-4)>=4)&&s>L.minS&&!(L.capped&&s>L.capS)){if(x-BUS.x>0)onR++;else onL++}
+    if(Math.abs(x)<lim){if(L.capped&&s>L.capS-.4){ps=Math.max(ps,s-(L.capS-.4));hit=true}else if(s<L.minS){ps=Math.min(ps,s-L.minS);hit=true}continue}
     const ax=Math.abs(x)-lim,sx=Math.sign(x),as=j===null?1e9:Math.abs(s-j)-lim,ss=j===null?1:Math.sign(s-j)||1;
     if(as<=0)continue; // in the mouth of a side street
     let mx2=0,ms=0;
     if(ax<R&&as<R){const cx=ax-R,cs=as-R,d=Math.hypot(cx,cs);if(d>=R)continue;const pen=R-d;mx2=-sx*(cx/d)*pen;ms=-ss*(cs/d)*pen}
     else if(as<ax)ms=ss*as;else mx2=sx*ax;
     if(Math.abs(mx2)>Math.abs(px))px=mx2;if(Math.abs(ms)>Math.abs(ps))ps=ms;hit=true}
-  if(!hit)return;
-  BUS.wx-=px*L.co-ps*L.si;BUS.wz-=-px*L.si-ps*L.co;localize();updateRear(0);
-  if(BUS.v>1.5){BUS.v*=1-dt*1.2;BUS.cond-=dt*.7;BUS.comfort-=dt*12;if(!(RUN.curbCd>0)){say('Scraping the kerb','bad');SFX.scrape();RUN.curbCd=3}}
-  RUN.curbCd=(RUN.curbCd||0)-dt;
+  let on=onL+onR;
+  // the kerb itself: brushed at a shallow angle it steers the tyres back onto the road; only a deliberate angle climbs it
+  if(!on)BUS.climb=false;
+  if(!BUS.climb){const kl=CURB-.08,KR=4;let kx=0,ks=0,kh=false,side=0;
+    for(const c of busCornersW()){toL(L,c[0],c[1],_lp);const x=_lp.x,s2=_lp.s;if(Math.abs(x)<kl)continue;
+      let j=null;for(const q of J)if(j===null||Math.abs(s2-q)<Math.abs(s2-j))j=q;
+      const ax=Math.abs(x)-kl,sx=Math.sign(x),as=j===null?1e9:Math.abs(s2-j)-kl,ss=j===null?1:Math.sign(s2-j)||1;if(as<=0)continue;
+      let m1=0,m2=0;if(ax<KR&&as<KR){const cx=ax-KR,cs=as-KR,d=Math.hypot(cx,cs);if(d>=KR)continue;const pen=KR-d;m1=-sx*(cx/d)*pen;m2=-ss*(cs/d)*pen}else if(as<ax)m2=ss*as;else m1=sx*ax;
+      if(Math.abs(m1)>Math.abs(kx)){kx=m1;side=sx}if(Math.abs(m2)>Math.abs(ks))ks=m2;kh=true}
+    if(kh){const approach=side*Math.sin(BUS.yaw)*BUS.fdir;
+      const nearJ=J.some(c=>Math.abs(BUS.s-c)<CURB+(BUS.spec.L+(BUS.spec.artic||0))/2+3);
+      if(approach>.13&&BUS.v>.8&&Math.abs(ks)<.01&&!nearJ)BUS.climb=true;
+      else{BUS.wx-=kx*L.co-ks*L.si;BUS.wz-=-kx*L.si-ks*L.co;localize();updateRear(0);on=0;onL=onR=0;
+        if(BUS.v>1.5){BUS.v*=1-dt*.8;BUS.cond-=dt*.3;BUS.comfort-=dt*6;if(!(RUN.curbCd>0)){say('Scraping the kerb','bad');SFX.scrape();RUN.curbCd=3}}}}}
+  // wheels going up the kerb: a jolt, a lean and a fine for driving on the pavement
+  const was=BUS.walkN||0;BUS.walkN=on;
+  BUS.kerbY=.16*on/n;BUS.kerbRoll=.05*(onR-onL)/(n/2);
+  RUN.curbCd=(RUN.curbCd||0)-dt;RUN.walkCd=(RUN.walkCd||0)-dt;
+  if(on!==was&&BUS.v>.6&&MODE==='drive'){SFX.thump(Math.min(1,BUS.v/8));RUN.shake=Math.max(RUN.shake||0,.05+Math.min(.15,BUS.v*.015));BUS.comfort-=2+BUS.v*.5;if(BUS.v>6)BUS.cond-=.3}
+  RUN.walkT=on>=2&&BUS.v>1?(RUN.walkT||0)+dt:0;
+  if(on>0&&BUS.v>1)BUS.comfort-=dt*3;
+  if(RUN.walkT>1.2&&RUN.walkCd<=0&&MODE==='drive'){RUN.walkCd=12;fine(15,'Driving on the pavement')}
+  if(hit){
+    BUS.wx-=px*L.co-ps*L.si;BUS.wz-=-px*L.si-ps*L.co;localize();updateRear(0);
+    if(BUS.v>1.5){BUS.v*=1-dt*1.2;BUS.cond-=dt*.7;BUS.comfort-=dt*12;if(!(RUN.curbCd>0)){say('Scraping the wall','bad');SFX.scrape();RUN.curbCd=3}}}
+  // lamp posts, trees, benches, shelters: solid
+  let o=null;
+  if(on>0||Math.abs(BUS.x)>CURB-3)for(const b of L.blocks){if(!b.solids||BUS.s<b.s0-30||BUS.s>b.s1+30)continue;
+    for(const q of b.solids){if(Math.abs(q[1]-BUS.s)>BUS.spec.L+(BUS.spec.artic||0)+2)continue;if(BUS.walkN<2&&(q[1]<b.s0+8||q[1]>b.s1-8))continue; // a turning bus's tail swinging over a corner
+      const w=toW(L,q[0],q[1]);if(busHit(w[0],w[1],q[2])){o=[q,w];break}}if(o)break}
+  if(!o){BUS.pv=[BUS.wx,BUS.wz,BUS.ry,BUS.rwx,BUS.rwz,BUS.rry];return}
+  if(BUS.pv){[BUS.wx,BUS.wz,BUS.ry,BUS.rwx,BUS.rwz,BUS.rry]=BUS.pv;localize()}
+  const dv=BUS.v;BUS.v=0;BUS.hitCd=BUS.hitCd||0;
+  if(dv>1.1&&BUS.hitCd<=0&&MODE==='drive'){
+    const sev=dv<3.5?0:dv<7?1:2,dmg=[2,6,15][sev]+Math.round(dv*[.3,.7,1.4][sev]),secs=secPoses();
+    let k=0;for(let i=0;i<secs.length;i++){const p=secs[i],dx=o[1][0]-p[0],dz=o[1][1]-p[1],f=-dx*Math.sin(p[2])-dz*Math.cos(p[2]);if(Math.abs(f)<p[3]+o[0][2]+.3){k=i;break}}
+    BUS.cond-=dmg;BUS.comfort-=Math.min(40,dmg*1.5);BUS.hitCd=.9;RUN.shake=[.12,.3,.6][sev];SFX.crash(dv);dentAt(k,o[1][0],o[1][1],sev);
+    const f=[0,15,40][sev];if(f){RUN.cash-=f;RUN.fines+=f}say('Hit a '+o[0][3]+'! '+DENTW[sev]+' −'+dmg+'% condition'+(f?', −$'+f:''),'bad')}
 }
 const DENTW=['Small dent','Dent','Big dent!'];
 function collide(dt){
@@ -1802,6 +1952,9 @@ function dentAt(k,ax,az,sev){ // impact point on the body section nearest the ot
   if(hw-Math.abs(rx)<hl-Math.abs(fz))rx=Math.sign(rx||1)*hw;else fz=Math.sign(fz||1)*hl;
   const y=rnd(.65,1.25),sec=BUS.model.secs[k],zOff=k?(.45+S.artic/2):0;
   dentBus(sec,new T.Vector3(rx,y,fz+zOff),sev);
+  {const f=-fz,c=Math.cos(p[2]),s=Math.sin(p[2]),dx2=rx*c-f*s,dz2=-rx*s-f*c,ox=Math.abs(fz)>=hl-.01?-s*Math.sign(-fz):c*Math.sign(rx),oz=Math.abs(fz)>=hl-.01?-c*Math.sign(-fz):-s*Math.sign(rx);
+    crashDebris(p[0]+dx2,y,p[1]+dz2,ox,oz,sev,BUS.model.pm||null)}
+  if(!k&&fz<-hl*.45&&sev){const was=BUS.pull||0;BUS.pull=clamp(was+Math.sign(rx||1)*(sev===2?.022:.01),-.05,.05);if(Math.abs(BUS.pull)>.015&&Math.abs(was)<=.015)say('The steering pulls to the '+(BUS.pull>0?'right':'left')+' after that hit','bad')}
   const zone=Math.abs(fz)>=hl-.01?(fz<0?'front':'rear'):(rx>0?'right':'left')+(k?'Rear':fz<0?'Front':'Rear');
   RUN.dents.push({sev,zone});
 }
@@ -1809,7 +1962,7 @@ function dentAt(k,ax,az,sev){ // impact point on the body section nearest the ot
 /* ---- rules of the road ---- */
 function rules(dt,prevFront){
   const L=BUS.leg,front=BUS.s+BUS.spec.L/2*Math.cos(BUS.yaw);
-  if(BUS.fdir>0&&Math.abs(BUS.yaw)<.7)for(const I of L.inters){const line=I.c-CROSSW/2-4.1;
+  if(BUS.fdir>0&&Math.abs(BUS.yaw)<.7)for(const I of L.inters){const line=I.c-CROSSW/2+.3; // entering the junction itself on red
     if(prevFront<line&&front>=line&&BUS.x>-1&&RUN.prevLeg===L){if(I.state==='r'&&!I.ran){I.ran=true;fine(20,'Ran a red light')}}}
   RUN.prevLeg=L;
   const kmh=BUS.v*3.6;
@@ -1875,7 +2028,7 @@ function stops(dt){
       else if(!c.doneMsg){c.doneMsg=true;if(c.terminus){return endRun(true)}say(c.waiting.length?'Bus full: close the doors':'All aboard: close the doors','good');SFX.chime();saveCk()}
     }
   }
-  if(RUN.tix&&PROG.autoTix){RUN.tixT-=dt;if(RUN.tixT<=0)sellTicket(RUN.tix.want)}
+  if(RUN.tix&&PROG.autoTix){RUN.tixT-=dt;if(RUN.tixT<=0)sellTicket(RUN.tix.want,true)}
   // walkers between the stop and the door
   for(const w of RUN.walkers){
     w.t+=dt;const k=Math.min(1,w.t/w.dur);w.f.position.lerpVectors(w.a,w.b,k);w.f.position.y=.16+Math.abs(Math.sin(w.t*9))*.04;
@@ -1890,17 +2043,18 @@ function walker(off,look,w){
   if(off){f=personMesh(look,'stand');scene.add(f);a=dp;const rx=Math.cos(BUS.ry),rz=-Math.sin(BUS.ry);b=new T.Vector3(dp.x+rx*rnd(2.6,3.6)+rnd(-1,1),.16,dp.z+rz*rnd(2.6,3.6)+rnd(-1,1))}
   else{f=w.fig;if(f.parent)f.parent.updateWorldMatrix(true,false);scene.attach(f);a=f.position.clone();b=dp;if(f.geometry){const nf=personMesh(w.look,'stand');nf.position.copy(a);scene.remove(f);disposeMesh(f);scene.add(nf);f=nf}}
   f.position.copy(a);f.rotation.set(0,Math.atan2(-(b.x-a.x),-(b.z-a.z)),0);
-  RUN.walkers.push({f,a,b,t:0,dur:Math.max(.4,a.distanceTo(b)/(off?2.6:2.2)),cb:off?null:()=>{RUN.boarding=null;askTicket(w)}});
+  const slow=!off&&w&&w.type==='senior'&&!(BUS.kneel>.6);if(slow)w.noKneel=true;
+  RUN.walkers.push({f,a,b,t:0,dur:Math.max(.4,a.distanceTo(b)/(off?2.6:2.2))*(slow?1.9:1),cb:off?null:()=>{RUN.boarding=null;askTicket(w)}});
 }
 function askTicket(w){
   RUN.tix={w,want:wantTicket(w.type)};RUN.tixT=.9;
   showTix(whoText(w.look),pick(SAYS[w.type]||SAYS.adult).replace('{d}',destName(w.dest)));
 }
-function sellTicket(k){
+function sellTicket(k,auto){
   const t=RUN.tix;if(!t)return;
   if(k!==t.want){RUN.mistakes++;RUN.cash-=.5;say('"'+COMPLAIN[t.want]+'"','bad');SFX.buzz();tixWrong(k);return}
-  const T0=TICKETS.find(x=>x.k===k);RUN.cash+=T0.f;RUN.tixRev+=T0.f;RUN.tickets++;RUN.boarded++;
-  addRider(t.w.dest,t.w.type,t.w.look);RUN.tix=null;RUN.qT=.35;hideTix();showTicketCard(k,T0.f,t.w);SFX.print();
+  const T0=TICKETS.find(x=>x.k===k),fare=auto&&!(PROG.up||{}).machine?T0.f/2:T0.f;RUN.cash+=fare;RUN.tixRev+=fare;RUN.tickets++;RUN.boarded++;
+  addRider(t.w.dest,t.w.type,t.w.look);RUN.tix=null;RUN.qT=.35;hideTix();showTicketCard(k,fare,t.w);onBoarded(t.w);SFX.print();
 }
 function toggleDoors(){
   if(!RUN.on)return;
@@ -1915,7 +2069,7 @@ function toggleDoors(){
     }else{RUN.cur=null;say('Open the doors at a bus stop')}
   }else{
     if(RUN.tix||RUN.boarding){say('Finish selling the ticket first','bad');return}
-    BUS.doorOpen=false;SFX.door();
+    BUS.doorOpen=false;SFX.door();SFX.doorBeep();if(BUS.kneelOn)BUS.kneelOn=false;
     const c=RUN.cur;
     if(c){if(c.waiting.length&&BUS.riders.length<busCap()){RUN.missed++;say('Left '+c.waiting.length+' riders behind','bad')}c.state='served';RUN.cur=null;saveCk()}
   }
@@ -1944,6 +2098,7 @@ const SFX={
   chime:()=>{tone(660,.18,'sine',.14);tone(990,.35,'sine',.12,1,.14)},
   buzz:()=>{tone(130,.32,'square',.07);tone(98,.32,'square',.06)},
   door:()=>{burst(.7,.25,2600,'highpass');tone(180,.25,'sine',.06,.6)},
+  thump:(k)=>{tone(58,.16,'sine',.12+.2*k,.55);burst(.07,.06+.1*k,600,'lowpass')},
   crash:(v)=>{burst(.6+v*.03,Math.min(.7,.15+v*.05),700,'lowpass');tone(70,.4,'square',.1,.5);if(v>4)burst(.4,.25,3200,'highpass',.05)},
   scrape:()=>burst(.5,.18,420,'bandpass'),
   step:()=>tone(900,.05,'sine',.04),
@@ -1952,6 +2107,9 @@ const SFX={
   horn:()=>{tone(311,.45,'sawtooth',.05);tone(392,.45,'sawtooth',.045)},
   honk:()=>{tone(466,.25,'square',.03);tone(554,.25,'square',.025)},
   scream:()=>tone(900,.35,'sawtooth',.03,1.6),
+  doorBeep:()=>{for(let i=0;i<3;i++)tone(2350,.09,'square',.025,1,i*.22)},
+  hiss:()=>{burst(.75,.16,2400,'highpass');burst(.3,.08,900,'bandpass',.05)},
+  revBeep:()=>tone(1150,.32,'square',.03),
   print:()=>{for(let i=0;i<6;i++)burst(.05,.06,3000,'bandpass',i*.06);tone(1760,.08,'sine',.05,1,.4)}
 };
 function audioFrame(){
@@ -1993,6 +2151,7 @@ function buildCluster(){
   h+='<text id="odo" x="292" y="128" class="du">000.0 km</text>';
   const lamps=[['iL','l','#2adf6a'],['iR','r','#2adf6a'],['iDoor','door','#ffb000'],['iPark','park','#ff4033'],['iFuel','fuel','#ffb000'],['iAbs','abs','#ffb000'],['iBeam','beam','#5cc8ff']];
   lamps.forEach(([id,p,c],i)=>{const x=14+i*19,y=124;h+='<g id="'+id+'" transform="translate('+x+' '+y+') scale(.8)" opacity=".13"><path d="'+LAMP[p]+'" fill="'+(p==='beam'||p==='bat'?'none':c)+'" stroke="'+c+'" stroke-width="'+(p==='beam'?2.2:.6)+'"/></g>'});
+  h+='<text id="iStop" x="340" y="128" class="stopl" opacity=".13">STOP</text>';
   $('clus').innerHTML=h;setLimitArc(LV.limit);
 }
 function setLimitArc(lim){const A=v=>(-135+270*v/LIM_MAX)*Math.PI/180,a0=A(lim),a1=A(Math.min(LIM_MAX,lim+40)),r=58;
@@ -2015,6 +2174,7 @@ function hud(dt){
   $('nFuel').setAttribute('transform','rotate('+(-90+180*clamp(BUS.fuel/100,0,1)).toFixed(1)+' 292 74)');
   const blink=((BUS.indT*2.6)|0)%2===0;lampOn('iL',BUS.ind<0&&blink);lampOn('iR',BUS.ind>0&&blink);
   lampOn('iDoor',BUS.doors>.02);lampOn('iPark',BUS.doorOpen||(BUS.v<.1&&BUS.brk>0));lampOn('iFuel',BUS.fuel<18);lampOn('iAbs',BUS.skid||BUS.skidB);lampOn('iBeam',ENV.night>.3||ENV.rain>.3||ENV.fog>.3);
+  {const ns=nextStop();lampOn('iStop',!!(ns&&ns.req&&ns.state!=='serving'))}
   gpsFrame(dt);
   hudT-=dt;if(hudT>0)return;hudT=.1;
   put('lcdG',BUS.gear<0?'R':BUS.v<.05&&!BUS.thr?'N':'D'+BUS.gear);put('lcdS',String(Math.round(kmh)));
@@ -2037,7 +2197,7 @@ function banner(){
     sub=(dist===null?'':dist+' m • ')+why+' • '+(due>=0?'due in '+fmtDur(due):'late '+fmtDur(due));
     const bay=inBay(st);
     if(st.state==='serving'){cls='ok';sub=RUN.tix?'Sell a ticket: keys 1 to 6':RUN.cur&&RUN.cur.doneMsg?(st.terminus?'Route complete':'All aboard: close the doors ('+(isTouch?'Doors':'Space')+')'):'Riders getting off and on…'}
-    else if(bay&&BUS.v<.25&&need){cls='ok';sub='Open the doors: '+(isTouch?'tap Doors':'press Space')}
+    else if(bay&&BUS.v<.25&&need){cls='ok';sub='Open the doors: '+(isTouch?'tap Doors':'press Space')+(st.waiting.some(w=>w.type==='senior')&&!BUS.kneelOn?' • older rider: kneel ('+(isTouch?'Kneel':'K')+')':'')}
     else if(bay&&need){cls='ok';sub='In the bay: brake to a stop'}
     else if(need&&st.L===BUS.leg&&dist<90&&BUS.x<LANES[3]-1.2){cls='warn';sub='Move into the right lane for the bus bay'}
     else if(need&&st.L===BUS.leg&&dist<35&&BUS.v>9){cls='warn';sub='Slow down for the stop • '+dist+' m'}
@@ -2116,6 +2276,7 @@ addEventListener('keydown',e=>{
     if(e.repeat)return;
     if(RUN.tix&&/^Digit[1-6]$|^Numpad[1-6]$/.test(k)){sellTicket(TICKETS[+k.slice(-1)-1].k);e.preventDefault();return}
     if(k==='Space'){toggleDoors();e.preventDefault()}
+    else if(k==='KeyK')toggleKneel();
     else if(k==='KeyQ')setInd(-1);else if(k==='KeyE')setInd(1);
     else if(k==='KeyH'){SFX.horn();e.preventDefault()}
     else if(k==='KeyR')shiftGear();
@@ -2145,17 +2306,192 @@ function resetView(){CAMI.yaw=0;CAMI.pitch=0;CAMI.zoom=1}
 (function touch(){
   const wh=$('tWheel'),wg=$('tWheelG');let id=null,a0=0,rot0=0,rot=0;
   const ang=e=>{const r=wh.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI};
-  wh.addEventListener('pointerdown',e=>{au();id=e.pointerId;a0=ang(e);rot0=rot;wh.setPointerCapture(id);e.preventDefault()});
-  wh.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let d=ang(e)-a0;if(d>180)d-=360;if(d<-180)d+=360;rot=clamp(rot0+d,-150,150);a0=ang(e);rot0=rot;INP.tSteer=rot/150});
+  wh.addEventListener('pointerdown',e=>{au();INP.touchUsed=1;id=e.pointerId;a0=ang(e);rot0=rot;wh.setPointerCapture(id);e.preventDefault()});
+  wh.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let d=ang(e)-a0;if(d>180)d-=360;if(d<-180)d+=360;rot=clamp(rot0+d*1.6,-100,100);a0=ang(e);rot0=rot;INP.tSteer=Math.sign(rot)*Math.min(1,Math.abs(rot)/100)**.85});
   const up=e=>{if(e.pointerId!==id)return;id=null;rot=0;INP.tSteer=null};wh.addEventListener('pointerup',up);wh.addEventListener('pointercancel',up);
-  setInterval(()=>{const shown=id===null?BUS.steer/.62*150:rot;wg.setAttribute('transform','rotate('+shown.toFixed(1)+' 50 50)')},50);
+  let lastShown=null;const draw=()=>{const shown=id===null?BUS.steer/.62*100:rot;if(lastShown===null||Math.abs(shown-lastShown)>.3){lastShown=shown;wg.setAttribute('transform','rotate('+shown.toFixed(1)+' 50 50)')}requestAnimationFrame(draw)};requestAnimationFrame(draw);
   const pedal=(el,key)=>{el.addEventListener('pointerdown',e=>{au();INP[key]=1;el.classList.add('on');el.setPointerCapture(e.pointerId);e.preventDefault()});
     for(const t of ['pointerup','pointercancel'])el.addEventListener(t,()=>{INP[key]=0;el.classList.remove('on')})};
   pedal($('tGas'),'tGas');pedal($('tBrake'),'tBrake');
-  $('tDoor').addEventListener('click',()=>{au();toggleDoors()});$('tHorn').addEventListener('click',()=>{au();SFX.horn()});$('tGear').addEventListener('click',shiftGear);
+  $('tDoor').addEventListener('click',()=>{au();toggleDoors()});$('tHorn').addEventListener('click',()=>{au();SFX.horn()});$('tGear').addEventListener('click',shiftGear);$('tKneel').addEventListener('click',()=>{au();toggleKneel()});
   $('tIL').addEventListener('click',()=>setInd(-1));$('tIR').addEventListener('click',()=>setInd(1));
   for(const el of [wh,$('tGas'),$('tBrake'),cv])el.addEventListener('contextmenu',e=>e.preventDefault());
 })();
+
+/* ===== extras: mirrors, wipers, announcements, kneeling, emergency vehicles, upgrades ===== */
+
+/* ---- live mirrors: each frame one of the two side mirrors is drawn from a camera looking back ---- */
+const MIR={rt:[0,1].map(()=>new T.WebGLRenderTarget(lowGPU?96:144,lowGPU?256:384)),cam:new T.PerspectiveCamera(32,.36,.3,2500),k:0,mats:null};
+MIR.mats=MIR.rt.map(rt=>new T.MeshBasicMaterial({map:rt.texture}));
+function fitMirrors(m){if(!m.mirrors)return;m.mirrors.forEach((o,i)=>o.m.material=MIR.mats[i])}
+const _mp=new T.Vector3(),_mt=new T.Vector3();
+function mirrorFrame(){
+  const m=BUS.model;if(!m||!m.mirrors||MODE==='menu')return;
+  const near=(MODE==='drive'||MODE==='pause')&&(camMode===1||camMode===2)||(MODE==='garage'&&garIn);
+  MIR.f=(MIR.f||0)+1;if(!near&&MIR.f%12>1)return; // seen from outside: refresh now and then
+  const i=MIR.k=(MIR.k+1)%2,o=m.mirrors[i];
+  m.secs[0].g.updateWorldMatrix(true,false);_mp.copy(o.pos);m.secs[0].g.localToWorld(_mp);
+  const bx=Math.sin(BUS.ry),bz=Math.cos(BUS.ry),rx=Math.cos(BUS.ry),rz=-Math.sin(BUS.ry);
+  _mt.set(_mp.x+bx*30+rx*o.s*2.2,_mp.y-1.1,_mp.z+bz*30+rz*o.s*2.2);
+  MIR.cam.position.copy(_mp);MIR.cam.lookAt(_mt);
+  const sa=R.shadowMap.autoUpdate,dv=m.driver&&m.driver.visible;R.shadowMap.autoUpdate=false;if(m.driver)m.driver.visible=true;rain.visible=snow.visible=false;
+  R.setRenderTarget(MIR.rt[i]);R.render(scene,MIR.cam);R.setRenderTarget(null);R.shadowMap.autoUpdate=sa;if(m.driver)m.driver.visible=dv;
+}
+
+/* ---- wipers: on in rain and snow, faster in heavy rain ---- */
+let wipeP=0;
+function wiperFrame(dt){
+  const m=BUS.model;if(!m||!m.wipers)return;
+  const wet=ENV.snow>0?.7:ENV.rain;let on=wet>.05&&MODE!=='menu'&&MODE!=='garage';
+  if(on)wipeP+=dt*(wet>.6?1.4:.85);else if(wipeP%1>.02)wipeP+=dt*1.2;else wipeP=Math.floor(wipeP);
+  const ph=wipeP%1,sweep=ph<.6?(1-Math.cos(ph/.6*Math.PI*2))/2:0;
+  for(const w of m.wipers)w.rotation.z=1.42-sweep*1.55;
+}
+
+/* ---- the next-stop screen inside the bus, and spoken announcements ---- */
+function infoFrame(){
+  const m=BUS.model;if(!m||!m.info)return;const st=MODE==='drive'||MODE==='pause'?nextStop():null;
+  const clock=MODE==='drive'||MODE==='pause'?fmtClock(RUN.clock).slice(0,-3):'';
+  const txt=(st?(st.terminus?'Terminus: ':'Next stop: ')+st.name+(st.req?'  •  STOP':''):(LV.cycle?'City Circular':'Route '+LV.route))+'|'+clock;
+  if(txt===m.info.txt)return;m.info.txt=txt;
+  const g=m.info.g,[a,b]=txt.split('|');g.fillStyle='#07090a';g.fillRect(0,0,512,112);
+  g.fillStyle=st&&st.req?'#ff5a3c':'#ffb020';g.font='700 44px '+FONT;g.textBaseline='middle';
+  let fs=44;while(fs>20&&g.measureText(a).width>370){fs-=2;g.font='700 '+fs+'px '+FONT}
+  g.fillText(a,16,58);g.fillStyle='#ffb020';g.font='600 30px '+FONT;g.textAlign='right';g.fillText(b,500,58);g.textAlign='left';
+  m.info.tx.needsUpdate=true;
+}
+const ANN={last:-1,q:null};
+function speak(text){
+  if(!PROG.sound||PROG.voice===false||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;u.pitch=1;u.volume=.9;
+    const v=speechSynthesis.getVoices().find(v=>/en[-_]GB/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+function announce(dt){
+  if(MODE!=='drive')return;const st=nextStop();if(!st)return;
+  const key=st.idx+(st.terminus?'T':'');
+  if(key!==ANN.last&&BUS.doors<.05&&BUS.v>1){ANN.last=key;SFX.chime();ANN.q={t:.9,text:(st.terminus?'This bus terminates at ':'The next stop is ')+st.name+'.'}}
+  if(ANN.q){ANN.q.t-=dt;if(ANN.q.t<=0){speak(ANN.q.text);ANN.q=null}}
+}
+
+/* ---- kneeling: lowers the door side so older riders can step on ---- */
+function toggleKneel(){
+  if(MODE!=='drive')return;
+  if(BUS.v>.5&&!BUS.kneelOn){say('Stop the bus before kneeling','bad');return}
+  BUS.kneelOn=!BUS.kneelOn;burst(.9,.2,1800,'highpass');tone(90,.6,'sine',.05,.7);
+  say(BUS.kneelOn?'Kneeling: the bus is lowered':'Bus raised');
+}
+function kneelFrame(dt){BUS.kneel=clamp((BUS.kneel||0)+((BUS.kneelOn?1:0)-(BUS.kneel||0)>0?dt*1.2:-dt*1.2),0,1);if(!BUS.kneelOn&&BUS.kneel<.001)BUS.kneel=0}
+function onBoarded(w){
+  if(w.type!=='senior')return;
+  if(w.noKneel){BUS.comfort=Math.max(0,BUS.comfort-3);say('“Lowering the bus would help my knees”','bad')}
+  else{RUN.cash+=.3;say('“Thank you for lowering the bus” +$0.30','good')}
+}
+
+/* ---- emergency vehicles: an ambulance or police car comes up behind with its siren on ---- */
+const EM={sirenO:null,sirenG:null,lfo:0};
+const EMK=[{kind:'van',col:'#f6f6f2',band:'#2fa84f',band2:'#f2d21a',name:'ambulance',v:15.5},{kind:'sedan',col:'#f2f4f7',band:'#1d4fd1',band2:'#f2d21a',name:'police car',v:17},{kind:'truck',col:'#c81e1e',band:'#f2f2f2',band2:'#f2d21a',name:'fire engine',v:13.5}];
+const LB=[new T.MeshBasicMaterial({color:'#1e5bff',toneMapped:false}),new T.MeshBasicMaterial({color:'#ff2020',toneMapped:false}),new T.MeshBasicMaterial({color:'#20262b'})];
+function spawnEmergency(){
+  const L=BUS.leg;if(!(L.kind==='route'||L.kind==='filler'))return false;
+  const s=BUS.s-115,lo=L.parent?CROSSW/2+6:L.minS+6;if(s<lo)return false;
+  if(!laneFree(L,2,s,20,20,null,busBoxIn(L)))return false;
+  const E=pick(EMK),A=addAgent(L,E.kind,2,s,{emerg:E,v0:E.v*(LV.limit/50)**.5});A.v=A.v0;
+  const m=A.m,h=m.h,len=m.len,w=m.w;
+  for(const [y,c] of [[h*.42,E.band],[h*.42-.16,E.band2]])mk(G.box,paint(c),w+.03,.14,len*.92,0,y,0,m.inner);
+  const bar=new T.Group();bar.position.set(0,h+.06,-len*(E.kind==='truck'?.38:.1));m.inner.add(bar);
+  mk(G.box,LB[2],w*.7,.08,.28,0,0,0,bar);A.lights=[mk(G.box,LB[0],w*.32,.12,.24,-w*.18,.07,0,bar),mk(G.box,LB[E.name==='ambulance'?0:1],w*.32,.12,.24,w*.18,.07,0,bar)];
+  A.warned=false;A.blockT=0;
+  return true;
+}
+function emergencyStep(dt){
+  if(MODE!=='drive')return;
+  RUN.emT=(RUN.emT===undefined?rnd(60,120):RUN.emT)-dt;
+  if(RUN.emT<=0){RUN.emT=spawnEmergency()?rnd(130,240):10;if(LV.traffic<.2)RUN.emT+=200}
+  let near=1e9;
+  for(const L of W.legs)for(const A of L.agents){if(!A.emerg)continue;
+    const on=((RUN.t*7)|0)%2;A.lights[0].visible=!!on;A.lights[1].visible=!on;
+    const [ax,az]=toW(L,A.x,A.s),d=Math.hypot(ax-BUS.wx,az-BUS.wz);near=Math.min(near,d);
+    if(L!==BUS.leg)continue;
+    const behind=BUS.s-A.s;
+    if(behind>0&&behind<90&&!A.warned){A.warned=true;say('Siren behind you: keep right and let the '+A.emerg.name+' pass','bad')}
+    // the bus is in its way: lane 2 (or across both), and it is held up
+    const inLane=BUS.x<LANES[3]-1.2&&BUS.x>0;
+    if(behind>0&&behind<26&&inLane&&A.v<6){A.blockT+=dt;if(A.blockT>6&&!A.fined){A.fined=true;fine(25,'You blocked the '+A.emerg.name)}}
+    if(!A.passed&&A.s>BUS.s+BUS.spec.L/2+4){A.passed=true;if(!A.fined){RUN.cash+=2;say('You made way for the '+A.emerg.name+'  +$2','good')}}
+  }
+  // siren sound
+  if(!AU.c)return;const c=AU.c;
+  if(!EM.sirenO){const o=c.createOscillator();o.type='triangle';const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;const g=c.createGain();g.gain.value=0;o.connect(f);f.connect(g);g.connect(AU.out);o.start();EM.sirenO=o;EM.sirenG=g}
+  EM.lfo+=dt;const f=near<300?720+260*Math.sin(EM.lfo*2*Math.PI*.32):700;
+  EM.sirenO.frequency.setTargetAtTime(f,c.currentTime,.03);EM.sirenG.gain.setTargetAtTime(near<300?.09*Math.pow(1-near/300,1.6):0,c.currentTime,.1);
+}
+function emergencyOff(){if(EM.sirenG&&AU.c)EM.sirenG.gain.setTargetAtTime(0,AU.c.currentTime,.05)}
+
+/* ---- upgrades bought with career earnings ---- */
+const UPGRADES=[
+  {k:'brakes',n:'Better brakes',d:'Stop 15% shorter',c:60},
+  {k:'engine',n:'Engine tune',d:'12% quicker off the line',c:90},
+  {k:'tank',n:'Efficient drive',d:'Uses 25% less fuel or charge',c:70},
+  {k:'seats',n:'Comfort suspension',d:'Riders feel bumps and jerks a third less',c:80},
+  {k:'machine',n:'Smart ticket machine',d:'Automatic tickets earn the full fare',c:140}];
+function renderUpgrades(){
+  const up=PROG.up||(PROG.up={}),bank=PROG.bank||0;
+  $('upBank').textContent='Bank: $'+bank.toFixed(0);
+  $('ups').innerHTML=UPGRADES.map(u=>'<button type="button" class="upg'+(up[u.k]?' own':'')+'" data-k="'+u.k+'"'+(up[u.k]||bank<u.c?' disabled':'')+'><b>'+u.n+'</b><span>'+u.d+'</span><em>'+(up[u.k]?'Fitted ✓':'$'+u.c)+'</em></button>').join('');
+  for(const b of $('ups').querySelectorAll('button'))b.onclick=()=>{const u=UPGRADES.find(x=>x.k===b.dataset.k);if(up[u.k]||(PROG.bank||0)<u.c)return;PROG.bank-=u.c;up[u.k]=1;saveProg();SFX.chime();renderUpgrades()};
+}
+
+const DET={pv:0,rev:0};
+function detailStep(dt){ // air brakes sigh when the bus comes to a halt; reverse beeper
+  if(DET.pv>1.5&&BUS.v<.12&&BUS.brk>0)SFX.hiss();DET.pv=BUS.v;
+  if(BUS.fdir<0&&BUS.v>.03){DET.rev-=dt;if(DET.rev<=0){DET.rev=.9;SFX.revBeep()}}else DET.rev=0;
+}
+function extrasStep(dt){kneelFrame(dt);emergencyStep(dt);announce(dt);detailStep(dt);limpStep(dt)}
+function extrasFrame(dt){if(MODE!=='drive')kneelFrame(dt);wiperFrame(dt);infoFrame();mirrorFrame();debrisFrame(dt);smokeFrame(dt)}
+
+/* ---- crash debris: shards of glass, plastic and paint thrown out from the impact, left lying on the road ---- */
+const DEB={list:[],geo:null,mats:null};
+function crashDebris(x,y,z,ox,oz,sev,paintM){
+  if(!DEB.geo){DEB.geo=[new T.BoxGeometry(.09,.012,.06),new T.BoxGeometry(.16,.02,.07),new T.TetrahedronGeometry(.05)];
+    DEB.mats=[new T.MeshStandardMaterial({color:'#bfe3f2',roughness:.05,metalness:.2,transparent:true,opacity:.75}),new T.MeshStandardMaterial({color:'#1b1d20',roughness:.6}),new T.MeshStandardMaterial({color:'#ff7a1a',roughness:.4,emissive:'#401500'})]}
+  const n=[6,16,34][sev]*(lowGPU?.5:1);
+  for(let i=0;i<n;i++){
+    const r=Math.random(),mat=r<.45?DEB.mats[0]:r<.8?(paintM||DEB.mats[1]):r<.9?DEB.mats[2]:DEB.mats[1];
+    const m=new T.Mesh(DEB.geo[(Math.random()*3)|0],mat);m.castShadow=false;
+    const sp=rnd(1.5,3.5)+sev*1.6,spread=rnd(-.9,.9);
+    m.position.set(x+rnd(-.3,.3),y+rnd(-.2,.3),z+rnd(-.3,.3));scene.add(m);
+    DEB.list.push({m,vx:(ox+spread*oz)*sp+(-Math.sin(BUS.ry)*BUS.v*BUS.fdir*.5),vz:(oz-spread*ox)*sp+(-Math.cos(BUS.ry)*BUS.v*BUS.fdir*.5),vy:rnd(1,3.5)+sev,
+      sx:rnd(-12,12),sz:rnd(-12,12),t:0,rest:false})}
+  while(DEB.list.length>260){const d=DEB.list.shift();scene.remove(d.m)}
+  if(sev===2)for(let i=0;i<6;i++)puff(x,y+.3,z,.9,'#6c6c6c',.5)}
+function debrisFrame(dt){
+  for(const d of DEB.list){d.t+=dt;if(d.rest)continue;const m=d.m;
+    d.vy-=9.8*dt;m.position.x+=d.vx*dt;m.position.y+=d.vy*dt;m.position.z+=d.vz*dt;m.rotation.x+=d.sx*dt;m.rotation.z+=d.sz*dt;
+    if(m.position.y<.03){m.position.y=.03;if(Math.abs(d.vy)>1.2){d.vy=-d.vy*.3;d.vx*=.5;d.vz*=.5;d.sx*=.5;d.sz*=.5}else{d.rest=true;m.rotation.x=0;m.rotation.z=0;m.rotation.y=Math.random()*6.28}}}
+  // shards stay on the road for a while, then are cleared once far behind
+  DEB.list=DEB.list.filter(d=>{const far=Math.hypot(d.m.position.x-BUS.wx,d.m.position.z-BUS.wz)>160||d.t>90;if(far)scene.remove(d.m);return !far})}
+function clearDebris(){for(const d of DEB.list)scene.remove(d.m);DEB.list=[];for(const s of SMK.list)scene.remove(s.m);SMK.list=[]}
+
+/* ---- smoke: a puff on hard hits and a steady trail from a damaged engine ---- */
+const SMK={list:[],geo:null,t:0};
+function puff(x,y,z,size,col,life){
+  if(!SMK.geo)SMK.geo=new T.IcosahedronGeometry(1,1);
+  const m=new T.Mesh(SMK.geo,new T.MeshBasicMaterial({color:col,transparent:true,opacity:.5,depthWrite:false,fog:true}));
+  m.position.set(x+rnd(-.2,.2),y,z+rnd(-.2,.2));m.scale.setScalar(size*.3);scene.add(m);
+  SMK.list.push({m,life:life*rnd(2.5,4),t:0,size,vx:rnd(-.3,.3),vz:rnd(-.3,.3)});
+  if(SMK.list.length>(lowGPU?30:60)){const s=SMK.list.shift();scene.remove(s.m);s.m.material.dispose()}}
+function smokeFrame(dt){
+  if(MODE==='drive'&&BUS.cond<30&&BUS.model){SMK.t-=dt;if(SMK.t<=0){SMK.t=BUS.cond<15?.12:.3;
+    // most city buses carry the engine at the back
+    const S=BUS.spec,eng=S.nose?-S.L/2+.6:S.L/2-.4,x=BUS.wx+Math.sin(BUS.ry)*eng,z=BUS.wz+Math.cos(BUS.ry)*eng;
+    puff(x,S.H*.55,z,BUS.cond<15?1.2:.8,BUS.cond<15?'#2e2e2e':'#8a8a8a',.9)}}
+  SMK.list=SMK.list.filter(s=>{s.t+=dt;const k=s.t/s.life;if(k>=1){scene.remove(s.m);s.m.material.dispose();return false}
+    s.m.position.y+=dt*(.9+k);s.m.position.x+=s.vx*dt;s.m.position.z+=s.vz*dt;s.m.scale.setScalar(s.size*(.3+k*1.4));s.m.material.opacity=.5*(1-k);return true})}
+
+/* ---- limp mode: a badly damaged bus protects its engine ---- */
+function limpStep(dt){
+  if(BUS.cond<35&&!RUN.limp){RUN.limp=true;say('Engine warning: limp mode, top speed 30 km/h','bad');SFX.buzz()}
+}
 
 /* ===== cameras, weather particles, menus, flow and the main loop ===== */
 let MODE='load',last=0,camMode=PROG.cam||0,orbit=0,garIn=false,garSel=null;
@@ -2173,6 +2509,7 @@ function cameraFrame(dt){
     _a.set(BUS.wx+Math.sin(a)*r,Math.max(.6,h),BUS.wz+Math.cos(a)*r);_b.set(BUS.wx,S.H*.45,BUS.wz);camPos.copy(_a);camLook.copy(_b);fov=50}
   else if(inside){
     const eye=MODE==='garage'||camMode===2?m.pEye:m.eye;m.g.updateMatrixWorld();camPos.copy(eye);(eye===m.eye?m.secs[0].g:m.secs[0].g).localToWorld(camPos);
+    if(MODE==='drive'){const tt=RUN.t,dsl=BUS.spec.fuel==='Diesel'?1:0;camPos.y+=Math.sin(tt*17)*.005*Math.min(1,BUS.v/8)+Math.sin(tt*29)*.0018*dsl+clamp(-BUS.lon*.006,-.03,.03);const rx=Math.cos(BUS.ry),rz=-Math.sin(BUS.ry),sw=clamp(BUS.lat*.006,-.04,.04);camPos.x+=rx*sw;camPos.z+=rz*sw}
     const look=fy+(camMode===1?BUS.steer*.3:0),pit=CAMI.pitch*.7-(camMode===1?.06:.02);
     camLook.set(camPos.x-Math.sin(look)*Math.cos(pit)*20,camPos.y-Math.sin(pit)*20,camPos.z-Math.cos(look)*Math.cos(pit)*20);
     fov=clamp((isTouch&&innerHeight>innerWidth?80:68)*CAMI.zoom,30,100);snapCam=true}
@@ -2191,8 +2528,9 @@ function cameraFrame(dt){
 }
 function busFrame(dt){
   const m=BUS.model,S=BUS.spec;
-  m.g.position.set(BUS.wx,0,BUS.wz);m.g.rotation.y=BUS.ry;
-  const roll=clamp(-BUS.lat*.008*(S.decks===2?1.6:1),-.06,.06),pitch=clamp(BUS.lon*.004,-.03,.03);
+  BUS.ky=(BUS.ky||0)+((BUS.kerbY||0)-(BUS.ky||0))*Math.min(1,dt*9);BUS.kr=(BUS.kr||0)+((BUS.kerbRoll||0)-(BUS.kr||0))*Math.min(1,dt*9);
+  m.g.position.set(BUS.wx,-(BUS.kneel||0)*.05+BUS.ky,BUS.wz);m.g.rotation.y=BUS.ry;
+  const roll=clamp(-BUS.lat*.008*(S.decks===2?1.6:1),-.06,.06)-(BUS.kneel||0)*.03+BUS.kr,pitch=clamp(BUS.lon*.004,-.03,.03);
   m.body.rotation.z+=(roll-m.body.rotation.z)*Math.min(1,dt*5);m.body.rotation.x+=(pitch-m.body.rotation.x)*Math.min(1,dt*5);
   if(m.rear)m.rear.rotation.y=angN(BUS.rry-BUS.ry);
   for(const w of m.wheels){w.t.rotation.x-=BUS.v*BUS.fdir*dt/.5;if(w.front)w.wg.rotation.y=-BUS.steer}
@@ -2247,7 +2585,7 @@ function setupRun(lv,menu,ck,vi){
   if(ck){const b=BUSES.find(x=>x.id===ck.bus);if(b&&busUnlocked(b))PROG.bus=ck.bus}
   BUS.leg=null;BUS.wx=BUS.wz=0;BUS.s=0;
   const root=clearWorld(ck?ck.next:0);buildBus();
-  Object.assign(BUS,{v:0,fdir:1,steer:0,doorOpen:false,doors:0,fuel:100,cond:100,comfort:100,riders:[],lat:0,lon:0,hitCd:0,ind:0,indT:0,rpm:700,thr:0,brk:0});
+  Object.assign(BUS,{v:0,fdir:1,steer:0,doorOpen:false,doors:0,fuel:100,cond:100,comfort:100,riders:[],lat:0,lon:0,hitCd:0,ind:0,indT:0,rpm:700,thr:0,brk:0,kneel:0,kneelOn:false,pull:0,pv:null,kerbY:0,kerbRoll:0,walkN:0,ky:0,kr:0});ANN.last=-1;ANN.q=null;emergencyOff();clearDebris();RUN.emT=undefined;
   placeBus(root,LANES[3],menu?26:0,0);
   genAll();
   if(ck){Object.assign(BUS,{cond:ck.cond,fuel:Math.max(ck.fuel,8),comfort:ck.comfort});for(const r of ck.riders)addRider(r.dest,r.type||'adult')}
@@ -2256,19 +2594,19 @@ function setupRun(lv,menu,ck,vi){
   for(const k in hc)delete hc[k];buildCluster();buildDamage();$('hLvl').textContent=(lv.cycle?'Endless':'Route '+lv.route)+' • '+lv.name;$('msg').innerHTML='';snapCam=true;resetView();
 }
 function lvById(id){return id===0?ENDLESS:LEVELS.find(l=>l.id===id)}
-function goMenu(){if(MODE==='drive'||MODE==='pause')saveCk();MODE='menu';setupRun(LEVELS[0],true);renderMenu();renderCont();show('sMenu')}
+function goMenu(){emergencyOff();if(MODE==='drive'||MODE==='pause')saveCk();MODE='menu';setupRun(LEVELS[0],true);renderMenu();renderCont();show('sMenu')}
 function startLevel(lv,ck,vi){au();if(!ck)clearCk();MODE='drive';setupRun(lv,false,ck,vi);show(null);cv.focus({preventScroll:true});
   if(ck)say('Welcome back: stop '+(ck.next+1)+(lv.cycle?'':' of '+lv.stops),'good');else say(lv.name+' ('+RUN.vname+'): drive safely');saveCk()}
-function pause(){if(MODE!=='drive')return;MODE='pause';for(const k in INP)if(k!=='tSteer')INP[k]=0;show('sPause')}
+function pause(){if(MODE!=='drive')return;emergencyOff();$('pEnd').hidden=!LV.cycle;MODE='pause';for(const k in INP)if(k!=='tSteer')INP[k]=0;show('sPause')}
 function resume(){if(MODE!=='pause')return;MODE='drive';show(null);cv.focus({preventScroll:true})}
 function endRun(ok,why){
-  if(MODE!=='drive')return;MODE='result';RUN.on=false;clearCk();hideTix();
+  if(MODE!=='drive')return;emergencyOff();MODE='result';RUN.on=false;clearCk();hideTix();
   const comf=RUN.comfN?RUN.comfSum/RUN.comfN:100,ont=RUN.timed?RUN.onTime/RUN.timed:1;
-  let stars=0;if(ok){stars=1;if(RUN.missed===0&&BUS.cond>=60){stars=2;if(ont>=.75&&comf>=70&&RUN.fines<=3*RUN.offRoute&&RUN.fines===0&&RUN.mistakes<=1)stars=3}}
+  let stars=0;if(ok){stars=1;if(RUN.missed===0&&BUS.cond>=60){stars=2;if(ont>=.75&&comf>=70&&RUN.fines-3*RUN.offRoute<=0&&RUN.mistakes<=1)stars=3}}
   const id=LV.id;
-  if(ok)PROG.stars[id]=Math.max(PROG.stars[id]||0,stars);
+  if(ok&&!LV.cycle)PROG.stars[id]=Math.max(PROG.stars[id]||0,stars);
   const score=Math.round(RUN.cash*100)/100,best=PROG.best[id]||0;if(score>best)PROG.best[id]=score;PROG.bank=(PROG.bank||0)+Math.max(0,score);saveProg();
-  $('rTitle').textContent=ok?'Route complete':LV.cycle?'Shift over':'Route abandoned';
+  $('rTitle').textContent=LV.cycle?'Shift over':ok?'Route complete':'Route abandoned';
   $('rWhy').textContent=why||(ok?'Every rider is off at the depot.':'');
   $('rStars').innerHTML=LV.cycle?'':[1,2,3].map(i=>i<=stars?'★':'<i>★</i>').join('');
   const dn=[0,1,2].map(s=>RUN.dents.filter(d=>d.sev===s).length);
@@ -2309,7 +2647,7 @@ function renderMenu(){
 function renderCont(){const c=loadCk(),b=$('mCont');if(!c){b.hidden=true;return}const lv=lvById(c.lv);if(!lv){b.hidden=true;return}
   b.hidden=false;b.textContent='Continue '+lv.name+' • stop '+(c.next+1)+(lv.cycle?'':' of '+lv.stops)+' • $'+Math.round(c.cash);b.onclick=()=>startLevel(lv,c,c.variant)}
 /* garage with a live 3D preview */
-function openGarage(){MODE='garage';garSel=BUS.spec.id;garIn=false;setupRunGarage();renderGarage();show('sGarage');resetView()}
+function openGarage(){MODE='garage';garSel=BUS.spec.id;garIn=false;setupRunGarage();renderGarage();renderUpgrades();show('sGarage');resetView()}
 function setupRunGarage(){const spec=BUSES.find(b=>b.id===garSel)||BUSES[0];previewBus(spec);placeBus(BUS.leg,LANES[3],26,0)}
 function renderGarage(){
   const spec=BUSES.find(b=>b.id===garSel),ok=busUnlocked(spec),ts=totalStars();
@@ -2331,13 +2669,13 @@ $('mGarage').onclick=openGarage;$('gBack').onclick=()=>{MODE='menu';setupRun(LEV
 $('mHow').onclick=()=>show('sHow');$('hBack').onclick=()=>show('sMenu');
 $('mSnd2').onclick=$('bSnd').onclick=()=>{au();PROG.sound=!PROG.sound;saveProg();setSound()};
 $('bPause').onclick=pause;$('bCam').onclick=nextCam;$('bView').onclick=resetView;
-$('pRes').onclick=resume;$('pRetry').onclick=()=>{clearCk();startLevel(LV,null,RUN.variant)};$('pMenu').onclick=goMenu;
+$('pRes').onclick=resume;$('pEnd').onclick=()=>{MODE='drive';endRun(true,'Shift over: '+RUN.km.toFixed(1)+' km driven and '+RUN.delivered+' riders delivered.')};$('pRetry').onclick=()=>{clearCk();startLevel(LV,null,RUN.variant)};$('pMenu').onclick=goMenu;
 $('rRetry').onclick=()=>startLevel(LV,null,RUN.variant);$('rMenu').onclick=goMenu;
 
 function step(dt){
   RUN.t+=dt;RUN.clock+=dt;
   const pf=BUS.s+BUS.spec.L/2*Math.cos(BUS.yaw);
-  physics(dt);rules(dt,pf);updateLights(RUN.t);updateTraffic(dt,RUN.t);pedFrame(dt,RUN.t);stops(dt);
+  physics(dt);rules(dt,pf);updateLights(RUN.t);updateTraffic(dt,RUN.t);pedFrame(dt,RUN.t);stops(dt);extrasStep(dt);
   if(MODE!=='drive')return;
   RUN.genT-=dt;if(RUN.genT<=0){RUN.genT=.2;genAll(1)}
   RUN.trimT-=dt;if(RUN.trimT<=0){RUN.trimT=1;trimWorld()}
@@ -2353,7 +2691,7 @@ function frame(now){
   if(MODE==='drive')step(dt);
   else if(MODE==='menu'||MODE==='garage'){RUN.t+=dt;updateLights(RUN.t);updateTraffic(dt,RUN.t);RUN.genT=(RUN.genT||0)-dt;if(RUN.genT<=0){RUN.genT=.5;genAll(1);spawnTraffic(false)}}
   if(BUS.model){busFrame(dt);cameraFrame(dt)}
-  weatherFrame(dt,now/1000);audioFrame();if(MODE==='drive')hud(dt);
+  extrasFrame(dt);weatherFrame(dt,now/1000);audioFrame();if(MODE==='drive')hud(dt);
   R.render(scene,cam);
   requestAnimationFrame(frame);
 }
@@ -2370,7 +2708,7 @@ async function checkUpdate(){
 }
 $('upd').onclick=()=>{$('upd').firstChild.textContent='Updating…';saveCk();saveProg();location.reload()};
 setInterval(checkUpdate,60000);setTimeout(checkUpdate,4000);addEventListener('focus',checkUpdate);
-window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,PROG,get MODE(){return MODE},get LV(){return LV},dbg:{step,busFrame,INP,routeChain,toL,toW,nextStop,inBay,needsStop,toggleDoors,wantTicket,TICKETS,LANES,CURB,dentAt,lvById,variants,setupRun,goMenu,openGarage},get BUILD(){return BUILD},sellTicket,nextCam,setInd};
+window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,PROG,get MODE(){return MODE},get LV(){return LV},dbg:{CAMI,PEDS,knock,R,step,busFrame,toggleKneel,spawnEmergency,UPGRADES,INP,routeChain,toL,toW,nextStop,inBay,needsStop,toggleDoors,wantTicket,TICKETS,LANES,CURB,dentAt,lvById,variants,setupRun,goMenu,openGarage},get BUILD(){return BUILD},sellTicket,nextCam,setInd};
 function boot(data){
   if(data&&data.prog)Object.assign(PROG,data.prog);
   setSound();goMenu();

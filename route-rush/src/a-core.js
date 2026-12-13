@@ -442,4 +442,5 @@ function personGeo(L,pose){
   const g=mergeParts(P);g.scale(L.scale,L.scale,L.scale);g.computeBoundingSphere();return g;
 }
 function personMesh(L,pose,inside){const m=new T.Mesh(personGeo(L,pose),inside?M.personIn:M.person);m.castShadow=!inside;m.geometry.userData.own=1;return m}
-function disposeMesh(o){o.traverse(m=>{if(m.isMesh&&m.geometry&&m.geometry.userData.own)m.geometry.dispose()})}
+function disposeMesh(o){o.traverse(m=>{if(!m.isMesh)return;if(m.geometry&&m.geometry.userData.own)m.geometry.dispose();
+  for(const mt of Array.isArray(m.material)?m.material:[m.material])if(mt&&mt.userData.own){if(mt.map)mt.map.dispose();mt.dispose();mt.userData.own=0}})}
