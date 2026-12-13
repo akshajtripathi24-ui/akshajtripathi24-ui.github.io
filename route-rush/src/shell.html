@@ -14,7 +14,7 @@
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;background:#0b2a31}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b2a31;touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{color:var(--ink);font:16px/1.45 Overpass,"Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 button{font:inherit;font-weight:800;color:var(--ink);background:var(--well);border:0;border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation}
@@ -205,7 +205,32 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
   .buses{grid-template-columns:1fr 1fr}
   #levels{grid-template-columns:repeat(3,minmax(0,1fr))}.lt{min-height:70px;padding:6px 8px 8px}.lt .t{font-size:14px}
 }
-@media (pointer:fine){#touch{display:none}}
+@media (pointer:fine){body:not(.touchnow) #touch{display:none}}
+.tc{display:none}@media (pointer:coarse){.kb,.kbb{display:none}.tc{display:inline}}
+@media (max-width:380px){.info b{max-width:100px}.tools button{min-width:36px;padding:0 7px}.info strong{font-size:16px}.info{padding:4px 8px 5px}}
+/* touch layout: positions are set by layHUD(); these keep the pieces compact */
+body.selling #touch{display:none}
+body.selling.tland .bot{visibility:hidden}
+body.tlay #msg div:nth-last-child(n+3){display:none}
+body.selling #msg div:nth-last-child(n+2){display:none}
+body.tlay #msg{overflow:hidden;justify-content:flex-end}
+body.tlay .route{display:none}
+#tix{overflow:auto;overscroll-behavior:contain}
+#msg{transition:top .2s}
+body.tlay #msg div{font-size:16px;padding:6px 12px 7px}
+body.tlay .top{flex-wrap:wrap}
+body.tlay .top .info:not(.cl){flex:0 1 auto;min-width:0}
+body.tlay .tools{flex:none;margin-left:auto}
+body.tlay .wheel,body.tlay .pedals,body.tlay .tbtns{transition:none}
+body.tland .info.cl{display:none}
+body.tland #nxt{max-width:none}
+@media (max-height:500px) and (pointer:coarse){
+  .info{padding:4px 10px 5px}.info strong{font-size:17px}.info b{font-size:12px}
+  #nxt{padding:4px 10px 5px}#nxt .dot{width:28px;height:28px}#nxt .tx b{font-size:14px}#nxt .tx span{font-size:12px}
+  .tools button{min-height:38px;min-width:40px}
+  #tixWho{font-size:15px}#tixSay{font-size:13px;margin-bottom:5px}#tixB button{min-height:42px;padding:4px 8px}
+  .info em{display:none}
+}
 @media (prefers-reduced-motion:reduce){#msg div,#tk.in{animation:none}}
 </style>
 </head>
@@ -289,23 +314,23 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
   <div class="wrap">
     <h2>How to drive</h2>
     <div class="how">
-      <div><b>Steer and drive</b><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> turn the wheel; <kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake. Rain and snow mean longer braking and less grip.</div>
-      <div><b>Follow the GPS</b>The map at the side shows your route in blue and the next turn. Signal with <kbd>Q</kbd> or <kbd>E</kbd> before you turn, or pay a small fine. Miss a turn and the GPS finds a new way.</div>
+      <div><b>Steer and drive</b><span class="kb"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> turn the wheel; <kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake.</span><span class="tc">Drag the steering wheel at the bottom left round to steer; hold Gas and Brake at the bottom right.</span> Rain and snow mean longer braking and less grip.</div>
+      <div><b>Follow the GPS</b>The map at the side shows your route in blue and the next turn. Signal with <span class="kb"><kbd>Q</kbd> or <kbd>E</kbd></span><span class="tc">◀ or ▶</span> before you turn, or pay a small fine. Miss a turn and the GPS finds a new way.</div>
       <div><b>Routes and pay</b>Every level has three ways to drive it: Direct, Standard and Scenic. Longer routes have more turns and earn more for every kilometre you drive on the route.</div>
-      <div><b>Bus stops</b>Pull into the yellow bay in the right lane, stop fully, then press <kbd>Space</kbd> to open the doors. Close them when everyone is aboard.</div>
-      <div><b>Tickets</b>Each boarding rider asks for a ticket. Press <kbd>1</kbd> to <kbd>6</kbd> or tap the right one: adult, child, student, senior, day ticket, or a pass. The wrong ticket upsets them.</div>
+      <div><b>Bus stops</b>Pull into the yellow bay in the right lane, stop fully, then <span class="kb">press <kbd>Space</kbd></span><span class="tc">tap Doors</span> to open the doors. Close them when everyone is aboard.</div>
+      <div><b>Tickets</b>Each boarding rider asks for a ticket. <span class="kb">Press <kbd>1</kbd> to <kbd>6</kbd> or click</span><span class="tc">Tap</span> the right one: adult, child, student, senior, day ticket, or a pass. The wrong ticket upsets them.</div>
       <div><b>Dents</b>A light knock makes a small dent, a harder one a medium dent, and a real crash a big one. The damage diagram shows where the bus is hurt.</div>
-      <div><b>Look around</b>Drag the screen in any camera to look around, scroll or pinch to zoom, and press <kbd>V</kbd> or double-tap to reset. <kbd>C</kbd> changes the camera.</div>
+      <div><b>Look around</b>Drag the screen in any camera to look around, scroll or pinch to zoom, and <span class="kb">press <kbd>V</kbd> or </span>double-tap to reset. <span class="kb"><kbd>C</kbd></span><span class="tc">The camera button</span> changes the camera.</div>
       <div><b>Rules of the road</b>Stop at red lights, give way at zebra crossings and keep under the speed limit, or pay a fine. Oncoming traffic uses the left two lanes.</div>
       <div><b>Stars</b>1 star for finishing, 2 for no missed stops and a healthy bus, 3 for also being on time, smooth, fine-free and with at most one ticket mistake.</div>
       <div><b>Saving</b>Your progress saves on its own. Leave mid-route and the menu offers Continue. When there is a new version, an Update button appears at the top.</div>
-      <div><b>Kneeling</b>Stopped at a stop with older riders waiting? Press <kbd>K</kbd> to lower the bus so they can step on. Closing the doors or pressing the gas raises it again.</div>
+      <div><b>Kneeling</b>Stopped at a stop with older riders waiting? <span class="kb">Press <kbd>K</kbd></span><span class="tc">Tap Kneel</span> to lower the bus so they can step on. Closing the doors or pressing the gas raises it again.</div>
       <div><b>Pavement</b>You can mount the kerb and drive on the pavement, but lamp posts, trees and shelters are solid, people jump out of the way, and it costs $15. Hitting someone costs $100; three in one shift and you are suspended.</div>
       <div><b>Damage</b>Hits leave dents where they land and throw debris on the road. A hard front hit can pull the steering to one side. Below 35% condition the engine goes into limp mode (30 km/h), and below 30% it smokes.</div>
       <div><b>Sirens</b>When an ambulance, police car or fire engine comes up behind you, keep to the right lane and let it pass. Blocking it costs $25.</div>
       <div><b>Mirrors</b>In the driver view the side mirrors show what is behind you. Drag to glance at them.</div>
       <div><b>Upgrades</b>Spend your career earnings in the garage on better brakes, a tuned engine, efficient driving, comfort suspension or a smart ticket machine.</div>
-      <div><b>More keys</b><kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>K</kbd> kneel, <kbd>P</kbd> pause.</div>
+      <div class="kbb"><b>More keys</b><kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>K</kbd> kneel, <kbd>P</kbd> pause.</div>
     </div>
     <div class="navrow"><button class="go" id="hBack" type="button">Back</button></div>
   </div>

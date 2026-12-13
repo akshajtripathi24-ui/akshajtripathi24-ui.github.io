@@ -170,5 +170,7 @@ function smokeFrame(dt){
 
 /* ---- limp mode: a badly damaged bus protects its engine ---- */
 function limpStep(dt){
+  if(RUN.suspendT>0){RUN.suspendT-=dt;if(RUN.suspendT<=0){endRun(false,'Three people were hit on this shift. The depot has suspended you, and the bus was taken off the road.');return}}
   if(BUS.cond<35&&!RUN.limp){RUN.limp=true;say('Engine warning: limp mode, top speed 30 km/h','bad');SFX.buzz()}
+  if(BUS.fuel<15&&!RUN.lowFuel&&MODE==='drive'){RUN.lowFuel=true;const f=BUS.spec.fuel;say((f==='Battery'||f==='Overhead wire'?'Battery':f==='Hydrogen'?'Hydrogen':'Fuel')+' low: '+Math.round(BUS.fuel)+'% left','bad');SFX.buzz()}
 }

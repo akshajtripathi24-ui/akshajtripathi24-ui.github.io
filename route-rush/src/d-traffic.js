@@ -135,7 +135,7 @@ function updateTraffic(dt,t){
     L.agents=L.agents.filter(A=>{
       if(A.stat&&A.kind!=='works'&&!A.parked&&!A.crashed)return true;
       const far=Math.hypot(...(([x,z])=>[x-BUS.wx,z-BUS.wz])(toW(L,A.x,A.s)))>460;
-      const gone=far||(!A.stat&&(A.dir>0?(A.s>Math.min(L.capS-14,L.cursor-4)||(cur&&A.s<BUS.s-(A.emerg?160:90))):(!L.parent&&(A.s<L.minS+2||(cur&&A.s<BUS.s-70)))));
+      const gone=far||A.kill||(!A.stat&&(A.dir>0?(A.s>Math.min(L.capS-14,L.cursor-4)||(cur&&A.s<BUS.s-(A.emerg?160:90))):(!L.parent&&(A.s<L.minS+2||(cur&&A.s<BUS.s-70)))));
       if(gone)removeAgent(A);return !gone;
     });
   }

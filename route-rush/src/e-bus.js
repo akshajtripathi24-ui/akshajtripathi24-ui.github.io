@@ -5,6 +5,10 @@ const RUN={on:false,cash:0,fines:0,t:0,clock:0,startClock:0,served:0,missed:0,on
 let PROG={stars:{},best:{},bus:'city',paints:{},sound:true,cam:0,autoTix:false,bank:0,up:{},voice:true,sel:1,variant:1};
 try{const old=JSON.parse(localStorage.getItem('routerush3')||'null'),cur=JSON.parse(localStorage.getItem('routerush4')||'null');
   if(cur)Object.assign(PROG,cur);else if(old){PROG.stars=old.stars||{};PROG.best=old.best||{};PROG.sound=old.sound!==false;if(old.bus)PROG.bus=old.bus;if(old.paint)PROG.paints[PROG.bus]=old.paint}}catch(e){}
+// a damaged or very old save must never stop the game from starting
+for(const k of ['stars','best','paints','up'])if(!PROG[k]||typeof PROG[k]!=='object')PROG[k]={};
+for(const k of ['bank','cam','sel','variant'])if(typeof PROG[k]!=='number'||!isFinite(PROG[k]))PROG[k]=k==='sel'||k==='variant'?1:0;
+if(typeof PROG.bus!=='string')PROG.bus='city';
 function saveProg(){try{localStorage.setItem('routerush4',JSON.stringify(PROG))}catch(e){}}
 function totalStars(){let n=0;for(const k in PROG.stars)if(+k>0)n+=PROG.stars[k]||0;return n}
 function busUnlocked(b){return totalStars()>=(b.unlock||0)}
@@ -207,6 +211,8 @@ function collide(dt){
         const bvx=-Math.sin(BUS.ry)*BUS.v*BUS.fdir,bvz=-Math.cos(BUS.ry)*BUS.v*BUS.fdir,av=A.stat?0:A.v*A.dir,avx=-Math.sin(L.h)*av,avz=-Math.cos(L.h)*av;
         const dv=Math.max(0,-((bvx-avx)*h.n[0]+(bvz-avz)*h.n[1]));
         if(dv>0&&!(BUS.hitCd<=0&&dv>1.1))BUS.v*=.3; // leaning on it: no new dent
+        // a car wedged against the bus that cannot move either would block both for ever: after a while it gives up and leaves
+        if(!A.parked&&A.kind!=='works'){A.touch=RUN.t-(A.lastTouch||-9)<.3?(A.touch||0)+dt:0;A.lastTouch=RUN.t;if(A.touch>4&&(BUS.thr>0||BUS.fdir<0))A.kill=true}
         if(BUS.hitCd<=0&&dv>1.1){
           const sev=dv<3.5?0:dv<7?1:2,dmg=[2,7,18][sev]+Math.round(dv*[.3,.8,1.6][sev]);
           BUS.cond-=dmg;BUS.comfort-=Math.min(45,dmg*1.6);BUS.hitCd=.9;BUS.v*=sev?.25:.5;RUN.shake=[.12,.3,.6][sev];SFX.crash(dv);

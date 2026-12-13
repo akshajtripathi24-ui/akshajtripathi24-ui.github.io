@@ -153,8 +153,10 @@ function genBlock(L){
   // parked cars and roadworks (kept clear of stops and junction mouths)
   const avoid=(s,l)=>s<s0+(sideFirst?30:28)||s>s1-26||(stop&&s>stop.s-28&&s<stop.s+stop.len+14&&l===3);
   if(!rootFirst){
-    for(let s=s0+20;s<s1-26;s+=rnd(24,60))if(Math.random()<LV.parked*.55&&!avoid(s,3))addParked(L,s);
-    if(L.kind==='route'&&Math.random()<LV.works){const l=Math.random()<.5?2:3,s=rnd(s0+30,s1-40);if(!avoid(s,l)&&!avoid(s+12,l))addWorks(L,l,s)}
+    const parkS=[];
+    for(let s=s0+20;s<s1-26;s+=rnd(24,60))if(Math.random()<LV.parked*.55&&!avoid(s,3)){addParked(L,s);parkS.push(s)}
+    // roadworks in the inside lane must not face a parked car in the kerb lane: traffic in both lanes would have to merge into the other and gridlock
+    if(L.kind==='route'&&Math.random()<LV.works){const l=Math.random()<.5?2:3,s=rnd(s0+30,s1-40);if(!avoid(s,l)&&!avoid(s+12,l)&&!(l===2&&parkS.some(q=>q>s-50&&q<s+65)))addWorks(L,l,s)}
   }
   B.flush(L.g,b.objs);
   L.blocks.push(b);L.blockN++;L.cursor=s1+CROSSW/2;

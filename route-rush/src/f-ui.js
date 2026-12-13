@@ -182,8 +182,8 @@ function quad(g,L,x0,x1,s0,s1,col,k){const p=[toW(L,x0,s0),toW(L,x1,s0),toW(L,x1
   for(const b of $('tixB').querySelectorAll('button'))b.onclick=()=>{au();sellTicket(b.dataset.k)};
   $('tixAuto').onchange=e=>{PROG.autoTix=e.target.checked;saveProg()};
 })();
-function showTix(who,line){$('tixWho').textContent=who;$('tixSay').textContent='“'+line+'”';$('tixAuto').checked=!!PROG.autoTix;for(const b of $('tixB').querySelectorAll('button'))b.classList.remove('bad');$('tix').hidden=false}
-function hideTix(){$('tix').hidden=true}
+function showTix(who,line){$('tixWho').textContent=who;$('tixSay').textContent='“'+line+'”';$('tixAuto').checked=!!PROG.autoTix;for(const b of $('tixB').querySelectorAll('button'))b.classList.remove('bad');$('tix').hidden=false;layHUD()}
+function hideTix(){$('tix').hidden=true;layHUD()}
 function tixWrong(k){const b=$('tixB').querySelector('[data-k="'+k+'"]');if(b)b.classList.add('bad')}
 let tkTimer=0,tkNo=1000+(Math.random()*8000|0);
 function showTicketCard(k,f,w){const el=$('tk');tkNo++;
@@ -231,12 +231,78 @@ function resetView(){CAMI.yaw=0;CAMI.pitch=0;CAMI.zoom=1}
   const ang=e=>{const r=wh.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI};
   wh.addEventListener('pointerdown',e=>{au();INP.touchUsed=1;id=e.pointerId;a0=ang(e);rot0=rot;wh.setPointerCapture(id);e.preventDefault()});
   wh.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let d=ang(e)-a0;if(d>180)d-=360;if(d<-180)d+=360;rot=clamp(rot0+d*1.6,-100,100);a0=ang(e);rot0=rot;INP.tSteer=Math.sign(rot)*Math.min(1,Math.abs(rot)/100)**.85});
-  const up=e=>{if(e.pointerId!==id)return;id=null;rot=0;INP.tSteer=null};wh.addEventListener('pointerup',up);wh.addEventListener('pointercancel',up);
+  const up=e=>{if(e.pointerId!==id)return;id=null;rot=0;INP.tSteer=null};wh.addEventListener('pointerup',up);wh.addEventListener('pointercancel',up);wh.addEventListener('lostpointercapture',up);
   let lastShown=null;const draw=()=>{const shown=id===null?BUS.steer/.62*100:rot;if(lastShown===null||Math.abs(shown-lastShown)>.3){lastShown=shown;wg.setAttribute('transform','rotate('+shown.toFixed(1)+' 50 50)')}requestAnimationFrame(draw)};requestAnimationFrame(draw);
   const pedal=(el,key)=>{el.addEventListener('pointerdown',e=>{au();INP[key]=1;el.classList.add('on');el.setPointerCapture(e.pointerId);e.preventDefault()});
-    for(const t of ['pointerup','pointercancel'])el.addEventListener(t,()=>{INP[key]=0;el.classList.remove('on')})};
+    for(const t of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,()=>{INP[key]=0;el.classList.remove('on')})};
   pedal($('tGas'),'tGas');pedal($('tBrake'),'tBrake');
   $('tDoor').addEventListener('click',()=>{au();toggleDoors()});$('tHorn').addEventListener('click',()=>{au();SFX.horn()});$('tGear').addEventListener('click',shiftGear);$('tKneel').addEventListener('click',()=>{au();toggleKneel()});
   $('tIL').addEventListener('click',()=>setInd(-1));$('tIR').addEventListener('click',()=>setInd(1));
   for(const el of [wh,$('tGas'),$('tBrake'),cv])el.addEventListener('contextmenu',e=>e.preventDefault());
 })();
+
+/* ===== HUD layout: measured each time the screen changes, so nothing overlaps on any phone, tablet or monitor ===== */
+function layHUD(){
+  const hud=$('hud');if(!hud||hud.hidden)return;
+  const W=innerWidth,H=innerHeight,cs=getComputedStyle(hud),pl=parseFloat(cs.paddingLeft),pr=parseFloat(cs.paddingRight),pb=parseFloat(cs.paddingBottom),M=8;
+  const touch=!matchMedia('(pointer:fine)').matches||document.body.classList.contains('touchnow'),land=W>H,selling=!$('tix').hidden;
+  document.body.classList.toggle('selling',selling);document.body.classList.toggle('tlay',touch);document.body.classList.toggle('tland',touch&&land);
+  // place an element: sides not given are released ('auto'), except those kept for the stylesheet
+  const px=(el,o,keep=[])=>{for(const k of ['left','right','top','bottom'])el.style[k]=k in o?o[k]+'px':keep.includes(k)?'':'auto'};
+  const tb=document.querySelector('#hud .top').getBoundingClientRect().bottom;
+  const clus=$('clus'),bot=document.querySelector('#hud .bot'),dmg=document.querySelector('#hud .dmg');
+  const gps=$('gps'),msg=$('msg'),tix=$('tix');
+  gps.style.display=selling?'none':'';
+  if(!touch){
+    const cw=W<=560?230:W<=860?280:360,clusH=cw*150/360;clus.style.width=cw+'px';clus.style.height=clusH+'px';
+    if(dmg)dmg.style.display=W<=860?'none':'';
+    const gw=gps.offsetWidth||212;px(gps,{right:pr,top:tb+M});
+    const mw=Math.min(520,W-2*(gw+pr+M*2));msg.style.transform='';
+    if(selling){msg.style.width=Math.min(520,W-pl-pr)+'px';px(msg,{bottom:pb+4},['left'])}
+    else if(mw>=260){msg.style.width=mw+'px';px(msg,{top:Math.max(tb+M,H*.3)},['left'])}
+    else{msg.style.width=Math.min(520,W-pl-pr)+'px';px(msg,{top:Math.max(tb+M,gps.getBoundingClientRect().bottom+M)},['left'])}
+    tix.style.maxHeight=(H-tb-M*2)+'px';const th=tix.offsetHeight;
+    px(tix,{bottom:Math.max(pb,Math.min(pb+clusH+12,H-tb-M-th))},['left']);
+    return}
+  // ---- touch screens ----
+  const wheel=$('tWheel'),ped=document.querySelector('.pedals'),btns=document.querySelector('.tbtns');
+  const avail=W-pl-pr;
+  let k=clamp(Math.min(W,H)/(land?400:430),.72,1.15);
+  if(!land&&292*k+42>avail)k=(avail-42)/292;
+  k=clamp(k,.6,1.15);
+  const wS=150*k,pedH=130*k,pedW=142*k,side=Math.max(wS,pedW);
+  wheel.style.width=wheel.style.height=wS+'px';
+  ped.style.transform='scale('+k+')';ped.style.transformOrigin='100% 100%';
+  // cluster: between the wheel and the pedals in landscape, under them in portrait
+  let cw=land?Math.min(clamp((H-tb)*.62*2.4,190,330),avail-2*side-40):clamp(avail-20,200,320);cw=Math.max(170,cw);
+  const clusH=cw*150/360;clus.style.width=cw+'px';clus.style.height=clusH+'px';bot.style.justifyContent='center';
+  if(dmg){const dw=200;dmg.style.display=land&&avail-2*side-40>=cw+dw+12?'':'none'}
+  const ctlBottom=land?pb+4:pb+clusH+12;
+  px(wheel,{left:pl+6,bottom:ctlBottom});px(ped,{right:pr+6,bottom:ctlBottom});
+  const bk=Math.min(1,k*1.05);btns.style.transform='scale('+bk+')';
+  const bH=btns.offsetHeight*bk,bW=btns.offsetWidth*bk,ctlTop=H-ctlBottom-Math.max(wS,pedH);
+  let bTop,bAtTop;
+  if(H-ctlBottom-pedH-12-bH>=tb+M){btns.style.transformOrigin='100% 100%';px(btns,{right:pr+6,bottom:ctlBottom+pedH+12});bTop=H-(ctlBottom+pedH+12)-bH;bAtTop=false}
+  else{btns.style.transformOrigin='100% 0';px(btns,{right:pr+6,bottom:H-(tb+M)-btns.offsetHeight});bTop=tb+M;bAtTop=true} // #touch is a zero-height strip at the bottom edge
+  // GPS: top left, shrunk to the room above the wheel
+  const gpsC=$('gpsC'),gw=land?clamp(W*.2,110,170):clamp(W*.32,104,150);
+  const gText=56,roomG=H-ctlBottom-wS-tb-M*2-gText;
+  const gh=clamp(Math.min(gw*.8,roomG),0,140);
+  gpsC.style.width=(gw-8)+'px';gpsC.style.height=gh+'px';gpsC.style.display=gh<46?'none':'';
+  gps.style.width=gw+'px';px(gps,{left:pl,top:tb+M});
+  {const over=gps.getBoundingClientRect().bottom-(H-ctlBottom-wS)+M;if(over>0){const g2=gh-over;gpsC.style.height=Math.max(0,g2)+'px';gpsC.style.display=g2<46?'none':''}}
+  const gR=gps.getBoundingClientRect();
+  // messages: in the middle column under the bar; if it is too thin, just above the driving controls
+  msg.style.transform='none';
+  msg.style.maxHeight='';
+  if(selling){msg.style.width=avail+'px';px(msg,{left:pl,top:tb+M});return placeTix()}
+  const colL=gR.right+M,colR=(land||bAtTop)?W-pr-bW-M:W-pr-M;
+  if(colR-colL>=180){msg.style.width=(colR-colL)+'px';px(msg,{left:colL,top:tb+M})}
+  else{const right=bAtTop?0:bW+M,top=Math.max(gR.bottom,bAtTop?bTop+bH:0)+M;msg.style.width=(avail-right)+'px';msg.style.maxHeight=Math.max(0,ctlTop-M-top)+'px';px(msg,{left:pl,bottom:H-ctlTop+M})}
+  placeTix();
+  function placeTix(){tix.style.maxHeight=(H-tb-M*2-44-(land?0:clusH+12))+'px';px(tix,{bottom:land?pb:pb+clusH+12},['left'])}
+}
+// touchscreen laptops report a mouse as their main pointer: show the touch controls once a finger is used
+addEventListener('touchstart',()=>{document.body.classList.add('touchnow');layHUD()},{once:true,passive:true});
+addEventListener('resize',()=>requestAnimationFrame(layHUD));addEventListener('orientationchange',()=>setTimeout(layHUD,250));
+setInterval(()=>{if(MODE==='drive')layHUD()},700);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Route Rush</title>
-<meta name="rr-build" content="20261213182856">
+<meta name="rr-build" content="20261213194621">
 <meta name="claude:search" content="Route Rush is a realistic 3D city bus driving game. Drive a city bus, double-decker or electric bus or 10 other buses through 100 levels in 10 districts and an endless mode, choosing routes with turns, selling the right ticket to each rider: steer with a real steering wheel, obey traffic lights and speed limits, pull into named bus stops, open the doors for riders and keep to the timetable. A Three.js street with oncoming traffic, rain, sunset and night, chase and driver-cab cameras, and a garage of buses and paint colours. A bus simulator crossed with an arcade driving game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;background:#0b2a31}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b2a31;touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{color:var(--ink);font:16px/1.45 Overpass,"Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 button{font:inherit;font-weight:800;color:var(--ink);background:var(--well);border:0;border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation}
@@ -205,7 +205,32 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
   .buses{grid-template-columns:1fr 1fr}
   #levels{grid-template-columns:repeat(3,minmax(0,1fr))}.lt{min-height:70px;padding:6px 8px 8px}.lt .t{font-size:14px}
 }
-@media (pointer:fine){#touch{display:none}}
+@media (pointer:fine){body:not(.touchnow) #touch{display:none}}
+.tc{display:none}@media (pointer:coarse){.kb,.kbb{display:none}.tc{display:inline}}
+@media (max-width:380px){.info b{max-width:100px}.tools button{min-width:36px;padding:0 7px}.info strong{font-size:16px}.info{padding:4px 8px 5px}}
+/* touch layout: positions are set by layHUD(); these keep the pieces compact */
+body.selling #touch{display:none}
+body.selling.tland .bot{visibility:hidden}
+body.tlay #msg div:nth-last-child(n+3){display:none}
+body.selling #msg div:nth-last-child(n+2){display:none}
+body.tlay #msg{overflow:hidden;justify-content:flex-end}
+body.tlay .route{display:none}
+#tix{overflow:auto;overscroll-behavior:contain}
+#msg{transition:top .2s}
+body.tlay #msg div{font-size:16px;padding:6px 12px 7px}
+body.tlay .top{flex-wrap:wrap}
+body.tlay .top .info:not(.cl){flex:0 1 auto;min-width:0}
+body.tlay .tools{flex:none;margin-left:auto}
+body.tlay .wheel,body.tlay .pedals,body.tlay .tbtns{transition:none}
+body.tland .info.cl{display:none}
+body.tland #nxt{max-width:none}
+@media (max-height:500px) and (pointer:coarse){
+  .info{padding:4px 10px 5px}.info strong{font-size:17px}.info b{font-size:12px}
+  #nxt{padding:4px 10px 5px}#nxt .dot{width:28px;height:28px}#nxt .tx b{font-size:14px}#nxt .tx span{font-size:12px}
+  .tools button{min-height:38px;min-width:40px}
+  #tixWho{font-size:15px}#tixSay{font-size:13px;margin-bottom:5px}#tixB button{min-height:42px;padding:4px 8px}
+  .info em{display:none}
+}
 @media (prefers-reduced-motion:reduce){#msg div,#tk.in{animation:none}}
 </style>
 </head>
@@ -289,23 +314,23 @@ kbd{font:inherit;font-weight:800;font-size:13px;background:var(--well);color:var
   <div class="wrap">
     <h2>How to drive</h2>
     <div class="how">
-      <div><b>Steer and drive</b><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> turn the wheel; <kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake. Rain and snow mean longer braking and less grip.</div>
-      <div><b>Follow the GPS</b>The map at the side shows your route in blue and the next turn. Signal with <kbd>Q</kbd> or <kbd>E</kbd> before you turn, or pay a small fine. Miss a turn and the GPS finds a new way.</div>
+      <div><b>Steer and drive</b><span class="kb"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> turn the wheel; <kbd>↑</kbd>/<kbd>W</kbd> gas, <kbd>↓</kbd>/<kbd>S</kbd> brake.</span><span class="tc">Drag the steering wheel at the bottom left round to steer; hold Gas and Brake at the bottom right.</span> Rain and snow mean longer braking and less grip.</div>
+      <div><b>Follow the GPS</b>The map at the side shows your route in blue and the next turn. Signal with <span class="kb"><kbd>Q</kbd> or <kbd>E</kbd></span><span class="tc">◀ or ▶</span> before you turn, or pay a small fine. Miss a turn and the GPS finds a new way.</div>
       <div><b>Routes and pay</b>Every level has three ways to drive it: Direct, Standard and Scenic. Longer routes have more turns and earn more for every kilometre you drive on the route.</div>
-      <div><b>Bus stops</b>Pull into the yellow bay in the right lane, stop fully, then press <kbd>Space</kbd> to open the doors. Close them when everyone is aboard.</div>
-      <div><b>Tickets</b>Each boarding rider asks for a ticket. Press <kbd>1</kbd> to <kbd>6</kbd> or tap the right one: adult, child, student, senior, day ticket, or a pass. The wrong ticket upsets them.</div>
+      <div><b>Bus stops</b>Pull into the yellow bay in the right lane, stop fully, then <span class="kb">press <kbd>Space</kbd></span><span class="tc">tap Doors</span> to open the doors. Close them when everyone is aboard.</div>
+      <div><b>Tickets</b>Each boarding rider asks for a ticket. <span class="kb">Press <kbd>1</kbd> to <kbd>6</kbd> or click</span><span class="tc">Tap</span> the right one: adult, child, student, senior, day ticket, or a pass. The wrong ticket upsets them.</div>
       <div><b>Dents</b>A light knock makes a small dent, a harder one a medium dent, and a real crash a big one. The damage diagram shows where the bus is hurt.</div>
-      <div><b>Look around</b>Drag the screen in any camera to look around, scroll or pinch to zoom, and press <kbd>V</kbd> or double-tap to reset. <kbd>C</kbd> changes the camera.</div>
+      <div><b>Look around</b>Drag the screen in any camera to look around, scroll or pinch to zoom, and <span class="kb">press <kbd>V</kbd> or </span>double-tap to reset. <span class="kb"><kbd>C</kbd></span><span class="tc">The camera button</span> changes the camera.</div>
       <div><b>Rules of the road</b>Stop at red lights, give way at zebra crossings and keep under the speed limit, or pay a fine. Oncoming traffic uses the left two lanes.</div>
       <div><b>Stars</b>1 star for finishing, 2 for no missed stops and a healthy bus, 3 for also being on time, smooth, fine-free and with at most one ticket mistake.</div>
       <div><b>Saving</b>Your progress saves on its own. Leave mid-route and the menu offers Continue. When there is a new version, an Update button appears at the top.</div>
-      <div><b>Kneeling</b>Stopped at a stop with older riders waiting? Press <kbd>K</kbd> to lower the bus so they can step on. Closing the doors or pressing the gas raises it again.</div>
+      <div><b>Kneeling</b>Stopped at a stop with older riders waiting? <span class="kb">Press <kbd>K</kbd></span><span class="tc">Tap Kneel</span> to lower the bus so they can step on. Closing the doors or pressing the gas raises it again.</div>
       <div><b>Pavement</b>You can mount the kerb and drive on the pavement, but lamp posts, trees and shelters are solid, people jump out of the way, and it costs $15. Hitting someone costs $100; three in one shift and you are suspended.</div>
       <div><b>Damage</b>Hits leave dents where they land and throw debris on the road. A hard front hit can pull the steering to one side. Below 35% condition the engine goes into limp mode (30 km/h), and below 30% it smokes.</div>
       <div><b>Sirens</b>When an ambulance, police car or fire engine comes up behind you, keep to the right lane and let it pass. Blocking it costs $25.</div>
       <div><b>Mirrors</b>In the driver view the side mirrors show what is behind you. Drag to glance at them.</div>
       <div><b>Upgrades</b>Spend your career earnings in the garage on better brakes, a tuned engine, efficient driving, comfort suspension or a smart ticket machine.</div>
-      <div><b>More keys</b><kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>K</kbd> kneel, <kbd>P</kbd> pause.</div>
+      <div class="kbb"><b>More keys</b><kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>K</kbd> kneel, <kbd>P</kbd> pause.</div>
     </div>
     <div class="navrow"><button class="go" id="hBack" type="button">Back</button></div>
   </div>
@@ -1007,8 +1032,10 @@ function genBlock(L){
   // parked cars and roadworks (kept clear of stops and junction mouths)
   const avoid=(s,l)=>s<s0+(sideFirst?30:28)||s>s1-26||(stop&&s>stop.s-28&&s<stop.s+stop.len+14&&l===3);
   if(!rootFirst){
-    for(let s=s0+20;s<s1-26;s+=rnd(24,60))if(Math.random()<LV.parked*.55&&!avoid(s,3))addParked(L,s);
-    if(L.kind==='route'&&Math.random()<LV.works){const l=Math.random()<.5?2:3,s=rnd(s0+30,s1-40);if(!avoid(s,l)&&!avoid(s+12,l))addWorks(L,l,s)}
+    const parkS=[];
+    for(let s=s0+20;s<s1-26;s+=rnd(24,60))if(Math.random()<LV.parked*.55&&!avoid(s,3)){addParked(L,s);parkS.push(s)}
+    // roadworks in the inside lane must not face a parked car in the kerb lane: traffic in both lanes would have to merge into the other and gridlock
+    if(L.kind==='route'&&Math.random()<LV.works){const l=Math.random()<.5?2:3,s=rnd(s0+30,s1-40);if(!avoid(s,l)&&!avoid(s+12,l)&&!(l===2&&parkS.some(q=>q>s-50&&q<s+65)))addWorks(L,l,s)}
   }
   B.flush(L.g,b.objs);
   L.blocks.push(b);L.blockN++;L.cursor=s1+CROSSW/2;
@@ -1612,7 +1639,7 @@ function updateTraffic(dt,t){
     L.agents=L.agents.filter(A=>{
       if(A.stat&&A.kind!=='works'&&!A.parked&&!A.crashed)return true;
       const far=Math.hypot(...(([x,z])=>[x-BUS.wx,z-BUS.wz])(toW(L,A.x,A.s)))>460;
-      const gone=far||(!A.stat&&(A.dir>0?(A.s>Math.min(L.capS-14,L.cursor-4)||(cur&&A.s<BUS.s-(A.emerg?160:90))):(!L.parent&&(A.s<L.minS+2||(cur&&A.s<BUS.s-70)))));
+      const gone=far||A.kill||(!A.stat&&(A.dir>0?(A.s>Math.min(L.capS-14,L.cursor-4)||(cur&&A.s<BUS.s-(A.emerg?160:90))):(!L.parent&&(A.s<L.minS+2||(cur&&A.s<BUS.s-70)))));
       if(gone)removeAgent(A);return !gone;
     });
   }
@@ -1635,7 +1662,7 @@ function knock(p,soft){
   if(soft)return;
   RUN.pedHits=(RUN.pedHits||0)+1;fine(100,'You hit a pedestrian!');SFX.thump(1);SFX.scream();
   BUS.comfort=Math.max(0,BUS.comfort-20);BUS.cond-=1;BUS.v*=.9;RUN.shake=Math.max(RUN.shake||0,.18);
-  if(RUN.pedHits>=3)setTimeout(()=>{if(MODE==='drive')endRun(false,'Three people were hit on this shift. The depot has suspended you, and the bus was taken off the road.')},1800);
+  if(RUN.pedHits>=3&&!(RUN.suspendT>0))RUN.suspendT=1.8; // game time, so pausing cannot dodge it
   else if(RUN.pedHits===2)say('One more and the depot will suspend you','bad');
 }
 function dizzy(p){
@@ -1739,6 +1766,10 @@ const RUN={on:false,cash:0,fines:0,t:0,clock:0,startClock:0,served:0,missed:0,on
 let PROG={stars:{},best:{},bus:'city',paints:{},sound:true,cam:0,autoTix:false,bank:0,up:{},voice:true,sel:1,variant:1};
 try{const old=JSON.parse(localStorage.getItem('routerush3')||'null'),cur=JSON.parse(localStorage.getItem('routerush4')||'null');
   if(cur)Object.assign(PROG,cur);else if(old){PROG.stars=old.stars||{};PROG.best=old.best||{};PROG.sound=old.sound!==false;if(old.bus)PROG.bus=old.bus;if(old.paint)PROG.paints[PROG.bus]=old.paint}}catch(e){}
+// a damaged or very old save must never stop the game from starting
+for(const k of ['stars','best','paints','up'])if(!PROG[k]||typeof PROG[k]!=='object')PROG[k]={};
+for(const k of ['bank','cam','sel','variant'])if(typeof PROG[k]!=='number'||!isFinite(PROG[k]))PROG[k]=k==='sel'||k==='variant'?1:0;
+if(typeof PROG.bus!=='string')PROG.bus='city';
 function saveProg(){try{localStorage.setItem('routerush4',JSON.stringify(PROG))}catch(e){}}
 function totalStars(){let n=0;for(const k in PROG.stars)if(+k>0)n+=PROG.stars[k]||0;return n}
 function busUnlocked(b){return totalStars()>=(b.unlock||0)}
@@ -1941,6 +1972,8 @@ function collide(dt){
         const bvx=-Math.sin(BUS.ry)*BUS.v*BUS.fdir,bvz=-Math.cos(BUS.ry)*BUS.v*BUS.fdir,av=A.stat?0:A.v*A.dir,avx=-Math.sin(L.h)*av,avz=-Math.cos(L.h)*av;
         const dv=Math.max(0,-((bvx-avx)*h.n[0]+(bvz-avz)*h.n[1]));
         if(dv>0&&!(BUS.hitCd<=0&&dv>1.1))BUS.v*=.3; // leaning on it: no new dent
+        // a car wedged against the bus that cannot move either would block both for ever: after a while it gives up and leaves
+        if(!A.parked&&A.kind!=='works'){A.touch=RUN.t-(A.lastTouch||-9)<.3?(A.touch||0)+dt:0;A.lastTouch=RUN.t;if(A.touch>4&&(BUS.thr>0||BUS.fdir<0))A.kill=true}
         if(BUS.hitCd<=0&&dv>1.1){
           const sev=dv<3.5?0:dv<7?1:2,dmg=[2,7,18][sev]+Math.round(dv*[.3,.8,1.6][sev]);
           BUS.cond-=dmg;BUS.comfort-=Math.min(45,dmg*1.6);BUS.hitCd=.9;BUS.v*=sev?.25:.5;RUN.shake=[.12,.3,.6][sev];SFX.crash(dv);
@@ -2264,8 +2297,8 @@ function quad(g,L,x0,x1,s0,s1,col,k){const p=[toW(L,x0,s0),toW(L,x1,s0),toW(L,x1
   for(const b of $('tixB').querySelectorAll('button'))b.onclick=()=>{au();sellTicket(b.dataset.k)};
   $('tixAuto').onchange=e=>{PROG.autoTix=e.target.checked;saveProg()};
 })();
-function showTix(who,line){$('tixWho').textContent=who;$('tixSay').textContent='“'+line+'”';$('tixAuto').checked=!!PROG.autoTix;for(const b of $('tixB').querySelectorAll('button'))b.classList.remove('bad');$('tix').hidden=false}
-function hideTix(){$('tix').hidden=true}
+function showTix(who,line){$('tixWho').textContent=who;$('tixSay').textContent='“'+line+'”';$('tixAuto').checked=!!PROG.autoTix;for(const b of $('tixB').querySelectorAll('button'))b.classList.remove('bad');$('tix').hidden=false;layHUD()}
+function hideTix(){$('tix').hidden=true;layHUD()}
 function tixWrong(k){const b=$('tixB').querySelector('[data-k="'+k+'"]');if(b)b.classList.add('bad')}
 let tkTimer=0,tkNo=1000+(Math.random()*8000|0);
 function showTicketCard(k,f,w){const el=$('tk');tkNo++;
@@ -2313,15 +2346,81 @@ function resetView(){CAMI.yaw=0;CAMI.pitch=0;CAMI.zoom=1}
   const ang=e=>{const r=wh.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI};
   wh.addEventListener('pointerdown',e=>{au();INP.touchUsed=1;id=e.pointerId;a0=ang(e);rot0=rot;wh.setPointerCapture(id);e.preventDefault()});
   wh.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let d=ang(e)-a0;if(d>180)d-=360;if(d<-180)d+=360;rot=clamp(rot0+d*1.6,-100,100);a0=ang(e);rot0=rot;INP.tSteer=Math.sign(rot)*Math.min(1,Math.abs(rot)/100)**.85});
-  const up=e=>{if(e.pointerId!==id)return;id=null;rot=0;INP.tSteer=null};wh.addEventListener('pointerup',up);wh.addEventListener('pointercancel',up);
+  const up=e=>{if(e.pointerId!==id)return;id=null;rot=0;INP.tSteer=null};wh.addEventListener('pointerup',up);wh.addEventListener('pointercancel',up);wh.addEventListener('lostpointercapture',up);
   let lastShown=null;const draw=()=>{const shown=id===null?BUS.steer/.62*100:rot;if(lastShown===null||Math.abs(shown-lastShown)>.3){lastShown=shown;wg.setAttribute('transform','rotate('+shown.toFixed(1)+' 50 50)')}requestAnimationFrame(draw)};requestAnimationFrame(draw);
   const pedal=(el,key)=>{el.addEventListener('pointerdown',e=>{au();INP[key]=1;el.classList.add('on');el.setPointerCapture(e.pointerId);e.preventDefault()});
-    for(const t of ['pointerup','pointercancel'])el.addEventListener(t,()=>{INP[key]=0;el.classList.remove('on')})};
+    for(const t of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,()=>{INP[key]=0;el.classList.remove('on')})};
   pedal($('tGas'),'tGas');pedal($('tBrake'),'tBrake');
   $('tDoor').addEventListener('click',()=>{au();toggleDoors()});$('tHorn').addEventListener('click',()=>{au();SFX.horn()});$('tGear').addEventListener('click',shiftGear);$('tKneel').addEventListener('click',()=>{au();toggleKneel()});
   $('tIL').addEventListener('click',()=>setInd(-1));$('tIR').addEventListener('click',()=>setInd(1));
   for(const el of [wh,$('tGas'),$('tBrake'),cv])el.addEventListener('contextmenu',e=>e.preventDefault());
 })();
+
+/* ===== HUD layout: measured each time the screen changes, so nothing overlaps on any phone, tablet or monitor ===== */
+function layHUD(){
+  const hud=$('hud');if(!hud||hud.hidden)return;
+  const W=innerWidth,H=innerHeight,cs=getComputedStyle(hud),pl=parseFloat(cs.paddingLeft),pr=parseFloat(cs.paddingRight),pb=parseFloat(cs.paddingBottom),M=8;
+  const touch=!matchMedia('(pointer:fine)').matches||document.body.classList.contains('touchnow'),land=W>H,selling=!$('tix').hidden;
+  document.body.classList.toggle('selling',selling);document.body.classList.toggle('tlay',touch);document.body.classList.toggle('tland',touch&&land);
+  // place an element: sides not given are released ('auto'), except those kept for the stylesheet
+  const px=(el,o,keep=[])=>{for(const k of ['left','right','top','bottom'])el.style[k]=k in o?o[k]+'px':keep.includes(k)?'':'auto'};
+  const tb=document.querySelector('#hud .top').getBoundingClientRect().bottom;
+  const clus=$('clus'),bot=document.querySelector('#hud .bot'),dmg=document.querySelector('#hud .dmg');
+  const gps=$('gps'),msg=$('msg'),tix=$('tix');
+  gps.style.display=selling?'none':'';
+  if(!touch){
+    const cw=W<=560?230:W<=860?280:360,clusH=cw*150/360;clus.style.width=cw+'px';clus.style.height=clusH+'px';
+    if(dmg)dmg.style.display=W<=860?'none':'';
+    const gw=gps.offsetWidth||212;px(gps,{right:pr,top:tb+M});
+    const mw=Math.min(520,W-2*(gw+pr+M*2));msg.style.transform='';
+    if(selling){msg.style.width=Math.min(520,W-pl-pr)+'px';px(msg,{bottom:pb+4},['left'])}
+    else if(mw>=260){msg.style.width=mw+'px';px(msg,{top:Math.max(tb+M,H*.3)},['left'])}
+    else{msg.style.width=Math.min(520,W-pl-pr)+'px';px(msg,{top:Math.max(tb+M,gps.getBoundingClientRect().bottom+M)},['left'])}
+    tix.style.maxHeight=(H-tb-M*2)+'px';const th=tix.offsetHeight;
+    px(tix,{bottom:Math.max(pb,Math.min(pb+clusH+12,H-tb-M-th))},['left']);
+    return}
+  // ---- touch screens ----
+  const wheel=$('tWheel'),ped=document.querySelector('.pedals'),btns=document.querySelector('.tbtns');
+  const avail=W-pl-pr;
+  let k=clamp(Math.min(W,H)/(land?400:430),.72,1.15);
+  if(!land&&292*k+42>avail)k=(avail-42)/292;
+  k=clamp(k,.6,1.15);
+  const wS=150*k,pedH=130*k,pedW=142*k,side=Math.max(wS,pedW);
+  wheel.style.width=wheel.style.height=wS+'px';
+  ped.style.transform='scale('+k+')';ped.style.transformOrigin='100% 100%';
+  // cluster: between the wheel and the pedals in landscape, under them in portrait
+  let cw=land?Math.min(clamp((H-tb)*.62*2.4,190,330),avail-2*side-40):clamp(avail-20,200,320);cw=Math.max(170,cw);
+  const clusH=cw*150/360;clus.style.width=cw+'px';clus.style.height=clusH+'px';bot.style.justifyContent='center';
+  if(dmg){const dw=200;dmg.style.display=land&&avail-2*side-40>=cw+dw+12?'':'none'}
+  const ctlBottom=land?pb+4:pb+clusH+12;
+  px(wheel,{left:pl+6,bottom:ctlBottom});px(ped,{right:pr+6,bottom:ctlBottom});
+  const bk=Math.min(1,k*1.05);btns.style.transform='scale('+bk+')';
+  const bH=btns.offsetHeight*bk,bW=btns.offsetWidth*bk,ctlTop=H-ctlBottom-Math.max(wS,pedH);
+  let bTop,bAtTop;
+  if(H-ctlBottom-pedH-12-bH>=tb+M){btns.style.transformOrigin='100% 100%';px(btns,{right:pr+6,bottom:ctlBottom+pedH+12});bTop=H-(ctlBottom+pedH+12)-bH;bAtTop=false}
+  else{btns.style.transformOrigin='100% 0';px(btns,{right:pr+6,bottom:H-(tb+M)-btns.offsetHeight});bTop=tb+M;bAtTop=true} // #touch is a zero-height strip at the bottom edge
+  // GPS: top left, shrunk to the room above the wheel
+  const gpsC=$('gpsC'),gw=land?clamp(W*.2,110,170):clamp(W*.32,104,150);
+  const gText=56,roomG=H-ctlBottom-wS-tb-M*2-gText;
+  const gh=clamp(Math.min(gw*.8,roomG),0,140);
+  gpsC.style.width=(gw-8)+'px';gpsC.style.height=gh+'px';gpsC.style.display=gh<46?'none':'';
+  gps.style.width=gw+'px';px(gps,{left:pl,top:tb+M});
+  {const over=gps.getBoundingClientRect().bottom-(H-ctlBottom-wS)+M;if(over>0){const g2=gh-over;gpsC.style.height=Math.max(0,g2)+'px';gpsC.style.display=g2<46?'none':''}}
+  const gR=gps.getBoundingClientRect();
+  // messages: in the middle column under the bar; if it is too thin, just above the driving controls
+  msg.style.transform='none';
+  msg.style.maxHeight='';
+  if(selling){msg.style.width=avail+'px';px(msg,{left:pl,top:tb+M});return placeTix()}
+  const colL=gR.right+M,colR=(land||bAtTop)?W-pr-bW-M:W-pr-M;
+  if(colR-colL>=180){msg.style.width=(colR-colL)+'px';px(msg,{left:colL,top:tb+M})}
+  else{const right=bAtTop?0:bW+M,top=Math.max(gR.bottom,bAtTop?bTop+bH:0)+M;msg.style.width=(avail-right)+'px';msg.style.maxHeight=Math.max(0,ctlTop-M-top)+'px';px(msg,{left:pl,bottom:H-ctlTop+M})}
+  placeTix();
+  function placeTix(){tix.style.maxHeight=(H-tb-M*2-44-(land?0:clusH+12))+'px';px(tix,{bottom:land?pb:pb+clusH+12},['left'])}
+}
+// touchscreen laptops report a mouse as their main pointer: show the touch controls once a finger is used
+addEventListener('touchstart',()=>{document.body.classList.add('touchnow');layHUD()},{once:true,passive:true});
+addEventListener('resize',()=>requestAnimationFrame(layHUD));addEventListener('orientationchange',()=>setTimeout(layHUD,250));
+setInterval(()=>{if(MODE==='drive')layHUD()},700);
 
 /* ===== extras: mirrors, wipers, announcements, kneeling, emergency vehicles, upgrades ===== */
 
@@ -2495,7 +2594,9 @@ function smokeFrame(dt){
 
 /* ---- limp mode: a badly damaged bus protects its engine ---- */
 function limpStep(dt){
+  if(RUN.suspendT>0){RUN.suspendT-=dt;if(RUN.suspendT<=0){endRun(false,'Three people were hit on this shift. The depot has suspended you, and the bus was taken off the road.');return}}
   if(BUS.cond<35&&!RUN.limp){RUN.limp=true;say('Engine warning: limp mode, top speed 30 km/h','bad');SFX.buzz()}
+  if(BUS.fuel<15&&!RUN.lowFuel&&MODE==='drive'){RUN.lowFuel=true;const f=BUS.spec.fuel;say((f==='Battery'||f==='Overhead wire'?'Battery':f==='Hydrogen'?'Hydrogen':'Fuel')+' low: '+Math.round(BUS.fuel)+'% left','bad');SFX.buzz()}
 }
 
 /* ===== cameras, weather particles, menus, flow and the main loop ===== */
@@ -2578,13 +2679,13 @@ function variants(lv){
     mk2('C','Scenic','The long way round with lots of turns. More distance, more pay.',3,4+(r()*2|0),7,1.1)]}
 
 /* ===== flow ===== */
-function show(id){document.body.classList.toggle('drv',MODE==='drive'||MODE==='pause');for(const s of ['sMenu','sGarage','sHow','sPause','sRes'])$(s).hidden=s!==id;$('hud').hidden=!(MODE==='drive'||MODE==='pause')}
+function show(id){document.body.classList.toggle('drv',MODE==='drive'||MODE==='pause');for(const s of ['sMenu','sGarage','sHow','sPause','sRes'])$(s).hidden=s!==id;$('hud').hidden=!(MODE==='drive'||MODE==='pause');layHUD()}
 function setupRun(lv,menu,ck,vi){
   LV=lv;setTime(lv.hour,lv);setSurface();
   clearPeds();for(const w of RUN.walkers){scene.remove(w.f);disposeMesh(w.f)}hideTix();
   const vs=variants(lv);vi=clamp(vi===undefined?PROG.variant:vi,0,vs.length-1);const V=vs[vi];
   Object.assign(RUN,{on:!menu,cash:0,fines:0,t:0,clock:lv.hour*3600,startClock:lv.hour*3600,served:0,missed:0,onTime:0,timed:0,comfSum:0,comfN:0,delivered:0,boarded:0,speedT:0,speedCd:0,walkers:[],cur:null,tix:null,boarding:null,shake:0,nextWeather:200,
-    tickets:0,tixRev:0,mistakes:0,km:0,kmPay:0,rate:V.rate,every:V.every,slack:V.slack,plan:V.plan.slice(),planK:0,variant:vi,vname:V.name,dents:[],fineLog:[],turnsOk:0,offRoute:0,pedHits:0,saveT:10,stopBase:ck?ck.next:0,prevLeg:null,genT:0,trimT:0,spawnT:0});
+    tickets:0,tixRev:0,mistakes:0,km:0,kmPay:0,rate:V.rate,every:V.every,slack:V.slack,plan:V.plan.slice(),planK:0,variant:vi,vname:V.name,dents:[],fineLog:[],turnsOk:0,offRoute:0,pedHits:0,limp:false,lowFuel:false,suspendT:0,walkT:0,walkCd:0,curbCd:0,doorWarn:0,wrongT:0,wrongCd:0,wwCd:0,saveT:10,stopBase:ck?ck.next:0,prevLeg:null,genT:0,trimT:0,spawnT:0});
   if(ck){Object.assign(RUN,{cash:ck.cash,fines:ck.fines,served:ck.served,missed:ck.missed,onTime:ck.onTime,timed:ck.timed,delivered:ck.delivered,boarded:ck.boarded,tickets:ck.tickets||0,tixRev:ck.tixRev||0,mistakes:ck.mistakes||0,km:ck.km||0,kmPay:ck.kmPay||0,
     comfSum:ck.comfSum,comfN:ck.comfN,clock:ck.clock,startClock:ck.clock-18*ck.next,t:ck.t||0,plan:genPlan(ck.turnsLeft||0),planK:0})}
   if(ck){const b=BUSES.find(x=>x.id===ck.bus);if(b&&busUnlocked(b))PROG.bus=ck.bus}
@@ -2615,7 +2716,8 @@ function endRun(ok,why){
   $('rWhy').textContent=why||(ok?'Every rider is off at the depot.':'');
   $('rStars').innerHTML=LV.cycle?'':[1,2,3].map(i=>i<=stars?'★':'<i>★</i>').join('');
   const dn=[0,1,2].map(s=>RUN.dents.filter(d=>d.sev===s).length);
-  const cells=[['big','Money earned','$'+score.toFixed(2)],['','Tickets sold',RUN.tickets],['','Ticket money','$'+RUN.tixRev.toFixed(2)],['','Ticket mistakes',RUN.mistakes],['','Distance',RUN.km.toFixed(2)+' km'],['','Distance pay','$'+RUN.kmPay.toFixed(2)],
+  const fm=v=>(v<0?'−$':'$')+Math.abs(v).toFixed(2);
+  const cells=[['big','Money earned',fm(score)],['','Tickets sold',RUN.tickets],['','Ticket money','$'+RUN.tixRev.toFixed(2)],['','Ticket mistakes',RUN.mistakes],['','Distance',RUN.km.toFixed(2)+' km'],['','Distance pay','$'+RUN.kmPay.toFixed(2)],
     ['','Riders delivered',RUN.delivered],['','On time',RUN.timed?RUN.onTime+' of '+RUN.timed:'–'],['','Missed stops',RUN.missed],['','Turns made',RUN.turnsOk+(RUN.offRoute?' ('+RUN.offRoute+' off route)':'')],['','Ride comfort',Math.round(comf)+'%'],['','Bus condition',Math.round(BUS.cond)+'%'],
     ['','Dents',dn[0]+dn[1]+dn[2]?dn[0]+' small, '+dn[1]+' medium, '+dn[2]+' big':'None'],['','Fines','$'+RUN.fines]];
   $('rGrid').innerHTML=cells.map(c=>'<div class="'+c[0]+'"><b>'+c[1]+'</b><span>'+c[2]+'</span></div>').join('');

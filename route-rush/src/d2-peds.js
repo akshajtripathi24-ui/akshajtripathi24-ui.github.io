@@ -15,7 +15,7 @@ function knock(p,soft){
   if(soft)return;
   RUN.pedHits=(RUN.pedHits||0)+1;fine(100,'You hit a pedestrian!');SFX.thump(1);SFX.scream();
   BUS.comfort=Math.max(0,BUS.comfort-20);BUS.cond-=1;BUS.v*=.9;RUN.shake=Math.max(RUN.shake||0,.18);
-  if(RUN.pedHits>=3)setTimeout(()=>{if(MODE==='drive')endRun(false,'Three people were hit on this shift. The depot has suspended you, and the bus was taken off the road.')},1800);
+  if(RUN.pedHits>=3&&!(RUN.suspendT>0))RUN.suspendT=1.8; // game time, so pausing cannot dodge it
   else if(RUN.pedHits===2)say('One more and the depot will suspend you','bad');
 }
 function dizzy(p){

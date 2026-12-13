@@ -78,13 +78,13 @@ function variants(lv){
     mk2('C','Scenic','The long way round with lots of turns. More distance, more pay.',3,4+(r()*2|0),7,1.1)]}
 
 /* ===== flow ===== */
-function show(id){document.body.classList.toggle('drv',MODE==='drive'||MODE==='pause');for(const s of ['sMenu','sGarage','sHow','sPause','sRes'])$(s).hidden=s!==id;$('hud').hidden=!(MODE==='drive'||MODE==='pause')}
+function show(id){document.body.classList.toggle('drv',MODE==='drive'||MODE==='pause');for(const s of ['sMenu','sGarage','sHow','sPause','sRes'])$(s).hidden=s!==id;$('hud').hidden=!(MODE==='drive'||MODE==='pause');layHUD()}
 function setupRun(lv,menu,ck,vi){
   LV=lv;setTime(lv.hour,lv);setSurface();
   clearPeds();for(const w of RUN.walkers){scene.remove(w.f);disposeMesh(w.f)}hideTix();
   const vs=variants(lv);vi=clamp(vi===undefined?PROG.variant:vi,0,vs.length-1);const V=vs[vi];
   Object.assign(RUN,{on:!menu,cash:0,fines:0,t:0,clock:lv.hour*3600,startClock:lv.hour*3600,served:0,missed:0,onTime:0,timed:0,comfSum:0,comfN:0,delivered:0,boarded:0,speedT:0,speedCd:0,walkers:[],cur:null,tix:null,boarding:null,shake:0,nextWeather:200,
-    tickets:0,tixRev:0,mistakes:0,km:0,kmPay:0,rate:V.rate,every:V.every,slack:V.slack,plan:V.plan.slice(),planK:0,variant:vi,vname:V.name,dents:[],fineLog:[],turnsOk:0,offRoute:0,pedHits:0,saveT:10,stopBase:ck?ck.next:0,prevLeg:null,genT:0,trimT:0,spawnT:0});
+    tickets:0,tixRev:0,mistakes:0,km:0,kmPay:0,rate:V.rate,every:V.every,slack:V.slack,plan:V.plan.slice(),planK:0,variant:vi,vname:V.name,dents:[],fineLog:[],turnsOk:0,offRoute:0,pedHits:0,limp:false,lowFuel:false,suspendT:0,walkT:0,walkCd:0,curbCd:0,doorWarn:0,wrongT:0,wrongCd:0,wwCd:0,saveT:10,stopBase:ck?ck.next:0,prevLeg:null,genT:0,trimT:0,spawnT:0});
   if(ck){Object.assign(RUN,{cash:ck.cash,fines:ck.fines,served:ck.served,missed:ck.missed,onTime:ck.onTime,timed:ck.timed,delivered:ck.delivered,boarded:ck.boarded,tickets:ck.tickets||0,tixRev:ck.tixRev||0,mistakes:ck.mistakes||0,km:ck.km||0,kmPay:ck.kmPay||0,
     comfSum:ck.comfSum,comfN:ck.comfN,clock:ck.clock,startClock:ck.clock-18*ck.next,t:ck.t||0,plan:genPlan(ck.turnsLeft||0),planK:0})}
   if(ck){const b=BUSES.find(x=>x.id===ck.bus);if(b&&busUnlocked(b))PROG.bus=ck.bus}
@@ -115,7 +115,8 @@ function endRun(ok,why){
   $('rWhy').textContent=why||(ok?'Every rider is off at the depot.':'');
   $('rStars').innerHTML=LV.cycle?'':[1,2,3].map(i=>i<=stars?'★':'<i>★</i>').join('');
   const dn=[0,1,2].map(s=>RUN.dents.filter(d=>d.sev===s).length);
-  const cells=[['big','Money earned','$'+score.toFixed(2)],['','Tickets sold',RUN.tickets],['','Ticket money','$'+RUN.tixRev.toFixed(2)],['','Ticket mistakes',RUN.mistakes],['','Distance',RUN.km.toFixed(2)+' km'],['','Distance pay','$'+RUN.kmPay.toFixed(2)],
+  const fm=v=>(v<0?'−$':'$')+Math.abs(v).toFixed(2);
+  const cells=[['big','Money earned',fm(score)],['','Tickets sold',RUN.tickets],['','Ticket money','$'+RUN.tixRev.toFixed(2)],['','Ticket mistakes',RUN.mistakes],['','Distance',RUN.km.toFixed(2)+' km'],['','Distance pay','$'+RUN.kmPay.toFixed(2)],
     ['','Riders delivered',RUN.delivered],['','On time',RUN.timed?RUN.onTime+' of '+RUN.timed:'–'],['','Missed stops',RUN.missed],['','Turns made',RUN.turnsOk+(RUN.offRoute?' ('+RUN.offRoute+' off route)':'')],['','Ride comfort',Math.round(comf)+'%'],['','Bus condition',Math.round(BUS.cond)+'%'],
     ['','Dents',dn[0]+dn[1]+dn[2]?dn[0]+' small, '+dn[1]+' medium, '+dn[2]+' big':'None'],['','Fines','$'+RUN.fines]];
   $('rGrid').innerHTML=cells.map(c=>'<div class="'+c[0]+'"><b>'+c[1]+'</b><span>'+c[2]+'</span></div>').join('');
