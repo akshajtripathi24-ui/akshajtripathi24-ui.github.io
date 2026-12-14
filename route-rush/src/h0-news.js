@@ -1,6 +1,12 @@
 /* ===== versions and the update log ("What's new") ===== */
-const VERSION='5.4';
+const VERSION='5.5';
 const NEWS=[
+ {v:'5.5',d:'14 December 2026',t:'Diversions',items:[
+  'Roads on your route can be closed by an accident or emergency works, with barriers and a ROAD CLOSED sign',
+  'Yellow DIVERSION signs and the GPS send you down a side street, and the route carries on from there',
+  'Miss the diversion and the road is blocked: reverse back to the junction and take it',
+  'Traffic stuck at a closure clears away instead of queueing for ever',
+  'Fixed: turning onto a street whose next turn was already planned could count as going off route']},
  {v:'5.4',d:'14 December 2026',t:'Screens and settings',items:[
   'Zoom the GPS map, and a route map on the pause screen',
   'Colour-blind friendly colours, three text sizes and left-handed touch controls',

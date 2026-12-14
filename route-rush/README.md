@@ -75,6 +75,11 @@ changes, and an **Update** button when a newer version is out.
   cab radio, subtitles, hints on or off, driving lesson, screen stays on, save and load progress
   files, reset progress, frame rate counter, cinematic, wheel and side cameras, and installing it
   as an app that works offline.
+- **5.5 Diversions:** now and then a road on your route is closed just past a junction by an
+  accident or emergency works. Yellow DIVERSION signs and the GPS send you down the side street,
+  and the route carries on from there. If you drive past, the barriers stop you and the GPS asks
+  you to reverse back to the junction. This version also fixes a bug where turning onto a street
+  whose next turn had already been planned could count as going off route.
 
 Some of these are simpler than in a full simulator: the extra buses are variants of the same
 builders, the radio plays generated tunes, and the route map in the pause screen shows the

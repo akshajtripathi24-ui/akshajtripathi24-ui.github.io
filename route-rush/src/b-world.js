@@ -99,7 +99,7 @@ function trimWorld(){
 function overlapKill(L,box){
   for(const O of W.legs){if(O===L||O===L.parent)continue;
     O.blocks=O.blocks.filter(b=>{if(b.box[0]>box[1]||b.box[1]<box[0]||b.box[2]>box[3]||b.box[3]<box[2])return true;
-      if(Math.hypot(b.cx-BUS.wx,b.cz-BUS.wz)<80)return true;killBlock(b);return false});
+      if(Math.hypot(b.cx-BUS.wx,b.cz-BUS.wz)<80||b.inter&&b.inter.div&&O===BUS.leg)return true;killBlock(b);return false});
     if(O.capped&&O.cap.length){const [cx,cz]=toW(O,0,O.capS+8);if(cx>box[0]-10&&cx<box[1]+10&&cz>box[2]-10&&cz<box[3]+10)killObjs(O.cap,O.g)}
   }
 }

@@ -76,7 +76,7 @@ function legSwitch(){
     BUS.leg=S;localize();if(MODE!=='drive')return;
     if(BUS.ind!==sd&&BUS.fdir>0)fine(2,'Signal before turning');
     BUS.ind=0;
-    if(S.kind==='route'){RUN.turnsOk++;say('Turned onto '+S.name,'good');SFX.chime()}
+    if(S.kind==='route'||(S.kind==='filler'&&I.turn===sd)){RUN.turnsOk++;say('Turned onto '+S.name,'good');SFX.chime()}
     else reroute(L,S);
     return}
 }

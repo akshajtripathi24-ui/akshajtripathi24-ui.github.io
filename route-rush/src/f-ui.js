@@ -171,7 +171,7 @@ function gpsFrame(dt){
   g.beginPath();const u=W2/200;g.moveTo(0,-10*u);g.lineTo(7*u,8*u);g.lineTo(0,4*u);g.lineTo(-7*u,8*u);g.closePath();g.fill();g.stroke();
   // instruction
   const ch=routeChain(3),cur=ch[0];let arrow='↑',txt='',sub2=BUS.leg?BUS.leg.name:'';
-  if(cur&&cur.I){const d=Math.max(0,Math.round(cur.I.c-BUS.s)),nx=cur.I.side[cur.I.turn];arrow=cur.I.turn>0?'↱':'↰';txt=(d<15?'Turn ':'In '+d+' m turn ')+(cur.I.turn>0?'right':'left');sub2='onto '+(nx?nx.name:'the next street')}
+  if(cur&&cur.I){const d=Math.max(0,Math.round(cur.I.c-BUS.s)),nx=cur.I.side[cur.I.turn];arrow=cur.I.turn>0?'↱':'↰';txt=(cur.I.div?'Diversion: ':'')+(d<15?'Turn ':'In '+d+' m turn ')+(cur.I.turn>0?'right':'left');sub2='onto '+(nx?nx.name:'the next street')}
   else if(BUS.leg&&(BUS.leg.kind==='side'||BUS.leg.capped)&&BUS.leg.capS-BUS.s<120){arrow='⤺';txt='Dead end ahead';sub2='Turn around at a junction'}
   else{const st=nextStop();txt=st?'Continue to '+st.name:'Continue';}
   if(Math.abs(BUS.yaw)>2.2&&BUS.v>.5){arrow='⤺';txt='Turn around'}
