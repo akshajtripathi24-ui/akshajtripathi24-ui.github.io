@@ -82,7 +82,7 @@ function wakeSync(){const want=PROG.wake!==false&&(MODE==='drive'||MODE==='pause
 document.addEventListener('visibilitychange',wakeSync);
 
 // ---- progress: export, import and reset ----
-$('sExport').onclick=()=>{const blob=new Blob([JSON.stringify({game:'route-rush',v:VERSION,prog:PROG},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='route-rush-progress.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('sExport').onclick=()=>{let framed=false;try{framed=window.top!==window}catch(e){framed=true}if(framed&&!/github\.io$/.test(location.hostname)){$('sProgMsg').textContent='Saving to a file is not allowed in this preview. Open the game at akshajtripathi24-ui.github.io/route-rush to save your progress.';return}const blob=new Blob([JSON.stringify({game:'route-rush',v:VERSION,prog:PROG},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='route-rush-progress.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 $('sImport').onclick=()=>$('sImportF').click();
 $('sImportF').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t)}catch(x){}
   if(!d||d.game!=='route-rush'||!d.prog||typeof d.prog!=='object'||typeof d.prog.stars!=='object'){$('sProgMsg').textContent='That file is not a Route Rush progress file.';return}
