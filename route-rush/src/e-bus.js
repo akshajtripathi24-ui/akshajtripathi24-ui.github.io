@@ -103,22 +103,23 @@ function fine(amount,text){(RUN.fineLog||(RUN.fineLog=[])).push(text);RUN.fines+
 
 /* ---- driving physics ---- */
 function physics(dt){
-  const S=BUS.spec,v=BUS.v,grip=ENV.snow?.45:ENV.wet?.58:.88;
+  const S=BUS.spec,v=BUS.v,grip=(ENV.snow?.45:ENV.wet?.58:.88)*tyreK();
   const lim=clamp(.62/(1+(v/10.5)**2),.08,.62);
   const steerIn=INP.tSteer!==null?INP.tSteer:(INP.right-INP.left);
-  const rate=steerIn!==0?(INP.tSteer!==null?4.2:.95*S.agil/(1+v/12)):(INP.touchUsed?3.2:1.5)/(1+v/16);
+  const sens=PROG.steer||1,rate=steerIn!==0?(INP.tSteer!==null?4.2*sens:.95*S.agil*sens/(1+v/12)):(INP.touchUsed?3.2:1.5)/(1+v/16);
   BUS.steer+=clamp(steerIn*lim+(BUS.pull||0)*Math.min(1,v/6)-BUS.steer,-rate*dt,rate*dt);
   let gas=Math.max(INP.gas,INP.tGas),brk=Math.max(INP.brake,INP.tBrake);
   if(RUN.tix||BUS.doorOpen||BUS.doors>.05){if(gas>0&&!RUN.doorWarn){say('Close the doors to drive','bad');RUN.doorWarn=2.5}gas=0;brk=Math.max(brk,.6)}
   RUN.doorWarn=Math.max(0,(RUN.doorWarn||0)-dt);
   if(BUS.fuel<=0)gas=0;
+  gas=driveGate(gas,dt);if(BUS.pbrake)brk=Math.max(brk,.9);
   BUS.thr=gas;BUS.brk=brk;
-  const UP=PROG.up||{},top=BUS.fdir>0?(BUS.cond<35?Math.min(S.top,8.4):S.top):4.2,acc=(BUS.fdir>0?S.acc*(1+.12*(UP.engine|0)):1.2)*(ENV.snow?.7:1);
+  const UP=PROG.up||{},top=Math.min(BUS.fdir>0?(BUS.cond<35?Math.min(S.top,8.4):S.top):4.2,BUS.lim&&BUS.fdir>0?LV.limit/3.6-.25:99),acc=(BUS.fdir>0?S.acc*(1+.12*(UP.engine|0)):1.2)*(ENV.snow?.7:1);
   if(BUS.kneel>.05&&gas>0)BUS.kneelOn=false;
-  let a=gas*acc*Math.max(0,1-(v/top)**2);
-  a-=brk*S.brk*(1+.15*(UP.brakes|0))*(grip/.88);
+  let a=gas*acc*gearK()*heatK()*Math.max(0,1-(v/top)**2);
+  a-=brk*S.brk*(1+.15*(UP.brakes|0))*(grip/.88)*brakeK();
   if(BUS.kneel>.3&&BUS.fdir>0)a=Math.min(a,(1.2-v)*2);
-  a-=(gas?0:.32)+.0035*v*v;
+  a-=(gas?0:.32)+.0035*v*v+(gas||v<1?0:.32*(BUS.ret|0));
   if(v<.05&&gas===0)a=Math.min(a,0);
   BUS.v=Math.max(0,v+a*dt);
   BUS.lon=(BUS.v-v)/Math.max(dt,1e-3);
@@ -134,9 +135,9 @@ function physics(dt){
   updateRear(dt);
   // automatic gearbox and engine speed for the rev counter
   const gb=[0,3.2,6.5,10,14,99];let gr=1;while(gr<5&&BUS.v>gb[gr])gr++;BUS.gear=BUS.fdir<0?-1:gr;
-  const lo=gb[gr-1],hi=Math.min(gb[gr],S.top);BUS.rpm=lerp(BUS.rpm,700+clamp((BUS.v-lo)/Math.max(1,hi-lo),0,1)*1500*(gas?1:.7)+gas*260,Math.min(1,dt*6));
+  const lo=gb[gr-1],hi=Math.min(gb[gr],S.top);BUS.rpm=BUS.engOn===false?lerp(BUS.rpm,0,Math.min(1,dt*3)):lerp(BUS.rpm,700+clamp((BUS.v-lo)/Math.max(1,hi-lo),0,1)*1500*(gas?1:.7)+gas*260,Math.min(1,dt*6));
   // energy
-  const f=S.fuel,use=(.05+gas*.16+BUS.v*.006)*dt*.55*(LV.cycle?.6:1)*(f==='Hydrogen'?.8:1);
+  const f=S.fuel,use=(BUS.engOn===false||BUS.idleOff?0:1)*(.05+gas*.16+BUS.v*.006)*dt*.55*(LV.cycle?.6:1)*(f==='Hydrogen'?.8:1);
   BUS.fuel-=(f==='Overhead wire'?use*.25:use)*(1-.25*(UP.tank|0));
   if((f==='Battery'||f==='Overhead wire')&&brk&&BUS.v>1)BUS.fuel=Math.min(100,BUS.fuel+brk*BUS.v*.012*dt);
   // distance pay while on the route
@@ -271,7 +272,7 @@ function fmtDur(sec){sec=Math.round(Math.abs(sec));return Math.floor(sec/60)+':'
 function stopDue(st){if(!st.due)st.due=RUN.startClock+35+(st.rpos+20)/(LV.sched*(RUN.slack||1))+18*st.idx;return st.due}
 function destName(i){return !LV.cycle&&i===LV.stops-1?'Depot terminus':W.names.length?W.names[i%W.names.length]:'the next stop'}
 function seatRider(r){
-  const m=BUS.model,free=m.seats.filter(s=>!s.used),slot=free.length?free[Math.random()*Math.min(free.length,6)|0]:m.stand.find(s=>!s.used);
+  const m=BUS.model,wc=r.type==='wheelchair',fs=wc?m.stand.find(s=>!s.used):null,free=fs?[]:m.seats.filter(s=>!s.used),slot=fs||(free.length?free[Math.random()*Math.min(free.length,6)|0]:m.stand.find(s=>!s.used));
   if(!slot)return;slot.used=r;r.slot=slot;
   const f=personMesh(r.look,free.length?'sit':'stand',true);f.position.copy(slot.p);f.rotation.y=slot.ry;slot.g.add(f);r.fig=f;
 }
@@ -293,16 +294,18 @@ function stops(dt){
   }
   // doors
   const target=BUS.doorOpen?1:0;BUS.doors+=clamp(target-BUS.doors,-dt*1.6,dt*1.6);
-  for(const d of BUS.model.doors){d.m.position.z=d.z0+d.k*BUS.doors*(d.w/2-.06);d.m.position.x=BUS.spec.Wd/2+.02+Math.min(1,BUS.doors*3)*.1}
+  for(const d of BUS.model.doors){const dk=BUS.rearOnly&&isFrontDoor(d)?0:BUS.doors;d.m.position.z=d.z0+d.k*dk*(d.w/2-.06);d.m.position.x=BUS.spec.Wd/2+.02+Math.min(1,dk*3)*.1}
   // one rider at a time: off first, then on (each new rider buys a ticket at the front door)
   if(BUS.doorOpen&&BUS.doors>.9&&RUN.cur&&!RUN.tix&&!RUN.boarding){
     const c=RUN.cur;RUN.qT-=dt;
     if(RUN.qT<=0){
       RUN.qT=.5;
       const i=BUS.riders.findIndex(r=>r.dest===c.idx||c.terminus);
-      if(i>=0){const r=BUS.riders.splice(i,1)[0];RUN.delivered++;const tip=Math.round(BUS.comfort/100*1.5*10)/10;RUN.cash+=tip;unseatRider(r);walker(true,r.look);SFX.step()}
-      else if(c.waiting.length&&BUS.riders.length<busCap()){const w=c.waiting.shift();RUN.boarding=w;walker(false,null,w)}
-      else if(!c.doneMsg){c.doneMsg=true;if(c.terminus){return endRun(true)}say(c.waiting.length?'Bus full: close the doors':'All aboard: close the doors','good');SFX.chime();saveCk()}
+      if(i>=0){const r=BUS.riders.splice(i,1)[0];RUN.delivered++;lostItem();const tip=Math.round(BUS.comfort/100*1.5*10)/10;RUN.cash+=tip;RUN.tips=(RUN.tips||0)+tip;alighted(r,tip);unseatRider(r);walker(true,r.look);SFX.step()}
+      else if(c.waiting.length&&BUS.riders.length<busCap()&&nextBoarder(c)){const w=nextBoarder(c);if(w.type==='wheelchair')RUN.wcBoard++;c.waiting.splice(c.waiting.indexOf(w),1);RUN.boarding=w;walker(false,null,w)}
+      else if(c.waiting.length&&BUS.riders.length<busCap()&&rampWait(c)){}
+      else if(!c.doneMsg&&!c.terminus&&maybeRunner(c)){}
+      else if(!c.doneMsg){c.doneMsg=true;if(c.terminus){if(sleeperCheck(c))return;return endRun(true)}say(c.waiting.length?'Bus full: close the doors':'All aboard: close the doors','good');SFX.chime();saveCk()}
     }
   }
   if(RUN.tix&&PROG.autoTix){RUN.tixT-=dt;if(RUN.tixT<=0)sellTicket(RUN.tix.want,true)}
@@ -329,12 +332,16 @@ function askTicket(w){
 }
 function sellTicket(k,auto){
   const t=RUN.tix;if(!t)return;
+  if(t.change){changePick(t,TICKETS.findIndex(x=>x.k===k));return}
   if(k!==t.want){RUN.mistakes++;RUN.cash-=.5;say('"'+COMPLAIN[t.want]+'"','bad');SFX.buzz();tixWrong(k);return}
-  const T0=TICKETS.find(x=>x.k===k),fare=auto&&!(PROG.up||{}).machine?T0.f/2:T0.f;RUN.cash+=fare;RUN.tixRev+=fare;RUN.tickets++;RUN.boarded++;
-  addRider(t.w.dest,t.w.type,t.w.look);RUN.tix=null;RUN.qT=.35;hideTix();showTicketCard(k,fare,t.w);onBoarded(t.w);SFX.print();
+  const T0=TICKETS.find(x=>x.k===k),fare=auto&&!(PROG.up||{}).machine?T0.f/2:T0.f;
+  if(!auto&&!t.paidOk&&cashStep(t,k,fare))return;RUN.cash+=fare;RUN.tixRev+=fare;RUN.tickets++;{const tb=RUN.tixBy||(RUN.tixBy={});tb[k]=tb[k]||[0,0];tb[k][0]++;tb[k][1]+=fare}RUN.boarded++;
+  addRider(t.w.dest,t.w.type,t.w.look);RUN.tix=null;RUN.qT=.35;hideTix();showTicketCard(k,fare,t.w);onBoarded(t.w);SFX.print();if(k==='pass'||t.card)tapBeep();
 }
-function toggleDoors(){
+function toggleDoors(rear){
   if(!RUN.on)return;
+  if(BUS.doorOpen&&BUS.rearOnly&&!rear){BUS.rearOnly=false;SFX.door();say('Front door open: riders can board');return}
+  if(!BUS.doorOpen&&BUS.v<=.25)BUS.rearOnly=!!rear;
   if(!BUS.doorOpen){
     if(BUS.v>.25){say('Stop the bus before opening the doors','bad');return}
     BUS.doorOpen=true;SFX.door();
@@ -346,8 +353,8 @@ function toggleDoors(){
     }else{RUN.cur=null;say('Open the doors at a bus stop')}
   }else{
     if(RUN.tix||RUN.boarding){say('Finish selling the ticket first','bad');return}
-    BUS.doorOpen=false;SFX.door();SFX.doorBeep();if(BUS.kneelOn)BUS.kneelOn=false;
+    BUS.doorOpen=false;BUS.rearOnly=false;SFX.door();SFX.doorBeep();if(BUS.kneelOn)BUS.kneelOn=false;BUS.rampOn=false;
     const c=RUN.cur;
-    if(c){if(c.waiting.length&&BUS.riders.length<busCap()){RUN.missed++;say('Left '+c.waiting.length+' riders behind','bad')}c.state='served';RUN.cur=null;saveCk()}
+    if(c){if(c.waiting.length&&BUS.riders.length<busCap()){RUN.missed++;say('Left '+c.waiting.length+' riders behind','bad');leftWheelchair(c)}c.state='served';RUN.cur=null;saveCk()}
   }
 }

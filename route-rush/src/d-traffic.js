@@ -108,7 +108,7 @@ function updateTraffic(dt,t){
       // a siren behind: move over to the right lane, or slow down
       if(!A.emerg&&d>0){const E=L.agents.find(o=>o.emerg&&o.s<A.s&&A.s-o.s<70&&Math.abs(o.x-A.x)<2);if(E){if(A.lane===2&&A.tl===2&&laneFree(L,3,A.s,10,14,A,bb)){A.tl=3;A.cool=6}else if(A.lane===2)A.yieldT=1.5}}
       A.yieldT=(A.yieldT||0)-dt;
-      if(d>0&&lead!==undefined&&(lead?(lead.stat||lead.v<3||(A.emerg&&lead.v<A.v0*.8)):(A.emerg&&busLead))&&gap<(A.emerg?40:32)&&A.tl===A.lane&&!(A.cool>0)){
+      if(d>0&&lead!==undefined&&(lead?(lead.stat||lead.v<3||(lead.slow&&!A.slow)||(A.emerg&&lead.v<A.v0*.8)):(A.emerg&&busLead))&&gap<(A.emerg?40:32)&&A.tl===A.lane&&!(A.cool>0)){
         const tl=A.lane===3?2:3;
         if(laneFree(L,tl,A.s,14,20,A,bb)){A.tl=tl;A.cool=4}else A.cool=.6;
       }

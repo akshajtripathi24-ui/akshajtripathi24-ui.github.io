@@ -406,12 +406,17 @@ function makeLook(type){
   else if(type==='student'){L.scale=rnd(.95,1.03);L.shirt=pick(['#4a4e69','#9a8c98','#22223b','#355070','#6d597a','#b56576','#2a9d8f']);L.acc.push('backpack','hood');if(Math.random()<.5)L.acc.push('phones');L.bag=pick(['#22223b','#3d405b','#81b29a','#e07a5f'])}
   else if(type==='senior'){L.hair=pick(GREYS);L.hs=pick(['short','bun','bald','short']);L.shirt=pick(['#8d7b68','#a4907c','#6b705c','#7f5539','#9c6644','#5e548e']);L.pants=pick(['#4a4e4d','#6b705c','#5c5048']);L.scale=rnd(.92,.98);L.acc.push('cane')}
   else if(type==='tourist'){L.shirt=pick(['#ffd166','#06d6a0','#ef476f','#118ab2','#ffffff','#f78c6b']);L.pants=pick(['#c2b280','#d4c5a0','#8fa1b3']);L.acc.push('hat','camera');if(Math.random()<.45)L.acc.push('suitcase');L.hatc=pick(['#f1e3c6','#e9d8a6','#ffffff','#c9b28a'])}
+  else if(type==='pram'){L.acc.push('pram')}
+  else if(type==='bike'){L.acc.push('bike');if(Math.random()<.5)L.acc.push('backpack');L.bag=pick(['#1b1b1b','#2a6fdb','#c8553d'])}
+  else if(type==='guide'){L.acc.push('dog')}
+  else if(type==='wheelchair'){L.acc.push('wheelchair');if(Math.random()<.3)L.acc.push('bag')}
   else if(type==='pass'){L.acc.push('lanyard');if(Math.random()<.5){L.acc.push('suit');L.shirt=pick(['#2b2d42','#3d405b','#1d3557','#4a4e69']);L.pants=L.shirt}}
   else{if(Math.random()<.18){L.acc.push('hivis');L.shirt=pick(['#e9f00a','#ff8c1a'])}else if(Math.random()<.25){L.acc.push('suit');L.shirt=pick(['#2b2d42','#3d405b','#1d3557']);L.pants=L.shirt}if(Math.random()<.3)L.acc.push('bag')}
   return L;
 }
 function personGeo(L,pose){
   const P=[],A=(geo,c,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>P.push([geo,mx(x,y,z,sx,sy,sz,ry,rx,rz),new T.Color(c)]);
+  const wc=L.acc.includes('wheelchair');if(wc&&pose!=='body')pose='sit';
   const sit=pose==='sit',legs=pose!=='body',ty=sit?.8:1.17,hy=sit?1.27:1.64,zt=sit?.02:0;
   if(sit){
     if(legs){for(const s of [-1,1]){A(G.box,L.shoe,s*.09,.04,-.44,.11,.08,.24);A(PG.leg,L.pants,s*.09,.25,-.42,1,.5,1);A(PG.leg,L.pants,s*.095,.47,-.2,1.05,.48,1.05,Math.PI/2)}}
@@ -427,6 +432,11 @@ function personGeo(L,pose){
   A(PG.neck,L.skin,0,hy-.13,zt);A(PG.head,L.skin,0,hy,zt,1,1.12,1.05);
   if(L.hs!=='bald'){A(PG.hair,L.hair,0,hy+.02,zt+.012,1.04,1.05,1.06);if(L.hs==='long')A(G.box,L.hair,0,hy-.12,zt+.08,.2,.28,.08);if(L.hs==='bun')A(G.sph8,L.hair,0,hy+.06,zt+.12,.06,.06,.06)}
   const a=L.acc;
+  if(wc){const F='#2b2f36',Ty='#111317';for(const s of [-1,1]){A(G.cyl,Ty,s*.31,.3,.08,.3,.035,.3,0,0,Math.PI/2);A(G.cyl,'#9aa3a8',s*.34,.3,.08,.25,.01,.25,0,0,Math.PI/2);A(G.cyl,Ty,s*.2,.07,-.42,.07,.03,.07,0,0,Math.PI/2);A(G.box,F,s*.22,.62,.05,.03,.03,.5);A(G.box,F,s*.22,.7,.27,.03,.45,.03)}
+    A(G.box,'#1d2125',0,.44,0,.42,.04,.42);A(G.box,'#1d2125',0,.78,.24,.42,.42,.03);A(G.box,F,0,.1,-.44,.3,.02,.12)}
+  if(a.includes('pram')&&!sit){const F='#2b2f36';A(G.box,'#3d5a80',0,.78,-.62,.42,.34,.6);A(G.box,'#24364f',0,.98,-.8,.42,.18,.3,-.5);for(const s of [-1,1]){A(G.cyl,'#111317',s*.2,.14,-.42,.13,.03,.13,0,0,Math.PI/2);A(G.cyl,'#111317',s*.2,.14,-.82,.13,.03,.13,0,0,Math.PI/2);A(G.box,F,s*.2,.88,-.28,.025,.025,.36,-.9)}}
+  if(a.includes('bike')&&!sit){for(const z of [-.1,.12])A(G.cyl,'#1b1b1b',.36,.24,z,.22,.025,.22,0,0,Math.PI/2);A(G.box,'#c8553d',.36,.3,0,.03,.06,.4)}
+  if(a.includes('dog')){const D='#c9a66b';A(G.box,D,.42,.36,-.05,.18,.2,.52);A(G.box,D,.42,.52,-.36,.15,.16,.2);A(G.box,'#2b2b2b',.42,.47,-.48,.08,.07,.08);for(const z of [-.24,.14])for(const x of [.36,.48])A(G.box,D,x,.13,z,.05,.26,.05);A(G.box,'#e8e8e8',.42,.48,-.02,.2,.05,.3);A(G.box,'#7a5230',.3,.62,-.15,.02,.02,.3,.6)}
   if(a.includes('backpack'))A(G.box,L.bag,0,ty+.04,zt+.17,.3,.36,.14);
   if(a.includes('hood'))A(G.sph8,L.shirt,0,hy-.12,zt+.11,.13,.09,.07);
   if(a.includes('phones')){A(G.box,'#111111',0,hy+.11,zt,.25,.03,.05);for(const s of [-1,1])A(G.box,'#111111',s*.115,hy,zt,.04,.07,.07)}

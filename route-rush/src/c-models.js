@@ -1,4 +1,4 @@
-/* ===== vehicles: traffic cars and the 13 buses (with interiors and dentable panels) ===== */
+/* ===== vehicles: traffic cars and the buses (with interiors and dentable panels) ===== */
 const BUSES=[
  {id:'city',name:'City Classic',desc:'A dependable diesel single-decker with two doors. Balanced in every way.',L:12,Wd:2.55,H:3.2,fl:.36,belt:1.12,wt:2.72,wb:5.9,fo:2.7,doors:[[1.3,1.2],[6.3,1.3]],seats:'city',top:17.5,acc:1.7,brk:6.2,agil:1,fuel:'Diesel',unlock:0,roof:'ac',paint:'#f2b705',seatCol:'#2d4b8e'},
  {id:'midi',name:'Midi Hopper',desc:'Shorter and nimbler, made for tight old streets.',L:10.2,Wd:2.45,H:3.1,fl:.36,belt:1.12,wt:2.65,wb:5,fo:2.4,doors:[[1.25,1.1],[5.3,1.2]],seats:'city',top:17,acc:1.85,brk:6.3,agil:1.12,fuel:'Diesel',unlock:0,roof:'ac',paint:'#1f6fb2',seatCol:'#7d2a3c'},

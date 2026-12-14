@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Route Rush</title>
 <meta name="rr-build" content="<!--BUILD-->">
-<meta name="claude:search" content="Route Rush is a realistic 3D city bus driving game. Drive a city bus, double-decker or electric bus or 10 other buses through 100 levels in 10 districts and an endless mode, choosing routes with turns, selling the right ticket to each rider: steer with a real steering wheel, obey traffic lights and speed limits, pull into named bus stops, open the doors for riders and keep to the timetable. A Three.js street with oncoming traffic, rain, sunset and night, chase and driver-cab cameras, and a garage of buses and paint colours. A bus simulator crossed with an arcade driving game.">
+<meta name="rr-version" content="<!--VERSION-->">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2a31">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="claude:search" content="Route Rush is a realistic 3D city bus driving game. Drive a city bus, double-decker or electric bus or dozens of other buses through 300 levels in 30 districts and an endless mode, choosing routes with turns, selling the right ticket to each rider: steer with a real steering wheel, obey traffic lights and speed limits, pull into named bus stops, open the doors for riders and keep to the timetable. A Three.js street with oncoming traffic, rain, sunset and night, chase and driver-cab cameras, and a garage of buses and paint colours. A bus simulator crossed with an arcade driving game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -93,8 +98,8 @@ button.go:hover{background:#ffd466}
 #tixB kbd{grid-row:span 2}
 #tixB b{font-size:15px;line-height:1.1}#tixB span{font-size:13px;color:var(--mute);font-weight:700}
 #tixB button.bad{background:#7a1f18}
-.auto{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute);font-weight:600}
-.auto input{width:20px;height:20px;accent-color:var(--sun)}
+.auto{display:flex;gap:8px;align-items:center;margin-top:8px;min-height:40px;font-size:14px;color:var(--mute);font-weight:600}
+.auto input{width:26px;height:26px;flex:none;accent-color:var(--sun)}
 #tk{position:absolute;right:max(14px,env(safe-area-inset-right));top:42%;width:180px;padding:10px 14px 12px;background:#f6f1e3;color:#24211a;border-radius:4px;font-family:ui-monospace,Menlo,Consolas,monospace;display:grid;gap:2px;box-shadow:0 8px 22px rgba(0,0,0,.45);border-top:3px dashed #b8ad92}
 #tk b{font-size:12px;letter-spacing:1px}#tk span{font-size:12px}#tk strong{font-size:18px;font-family:Overpass,sans-serif;font-weight:900}#tk em{font-style:normal;font-size:20px;font-weight:800}#tk i{font-style:normal;font-size:11px;color:#6b6352}
 #tk.in{animation:tkin 2.4s forwards}
@@ -103,6 +108,91 @@ button.go:hover{background:#ffd466}
 #upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 70px);z-index:40;background:#2adf6a;color:#04161b;box-shadow:0 6px 18px rgba(0,0,0,.4);display:flex;gap:8px;align-items:center}
 #upd:hover{background:#5ef08f}
 body:not(.drv) #upd{top:max(10px,env(safe-area-inset-top));left:auto;right:max(12px,env(safe-area-inset-right));transform:none}
+/* v4: engine button, More panel, camera flash, reviews */
+body.onNews #upd{display:none}
+#engBtn{position:absolute;left:50%;bottom:42%;transform:translateX(-50%);z-index:6;background:#2adf6a;color:#04161b;font-size:20px;min-height:58px;padding:0 26px;display:flex;gap:10px;align-items:center;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:engp 1.6s ease-in-out infinite}
+#engBtn:disabled{background:#ffc53d;animation:none}
+#engBtn kbd{font-size:14px}
+@keyframes engp{50%{box-shadow:0 0 0 8px rgba(42,223,106,.25),0 8px 24px rgba(0,0,0,.45)}}
+#moreP{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;pointer-events:auto;padding:14px;max-width:calc(100vw - 24px)}
+#moreP>b{display:block;margin-bottom:8px}
+#moreP .mg{display:grid;grid-template-columns:repeat(3,minmax(92px,1fr));gap:8px}
+#moreP button,.tbtns button{font-size:14px}
+#moreP button.on,.tbtns button.on{background:var(--sun);color:#0b2a31}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30}
+#flash.go{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+#rRev h3{margin:14px 0 8px;font-size:18px}#rRev h3 span{color:var(--sun)}
+#rRev .rv{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin:6px 0}
+#rRev .rv b{margin-right:8px}#rRev .rs{color:var(--sun);letter-spacing:1px}#rRev .rs i{color:rgba(255,255,255,.2);font-style:normal}
+#rRev .rv p{margin:4px 0 0;color:var(--mute);font-size:14px}
+/* v4.1 */
+body.photo #hud>*:not(#photoBar){visibility:hidden!important}body.photo #upd{display:none}
+#photoBar{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;pointer-events:auto;padding:10px 14px;max-width:calc(100vw - 20px)}
+#photoBar span{font-size:14px;color:var(--mute)}
+.psum{margin:6px 0 14px}
+#rBest{margin:6px 0 10px;padding:10px 14px;border-radius:12px;background:rgba(42,223,106,.14);color:var(--ink);font-size:15px}#rBest b{color:#5ef08f}
+#mDaily{width:100%;max-width:620px;min-height:54px;margin-top:8px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:rgba(255,197,61,.16);border:2px solid var(--sun);gap:2px;padding:8px 16px}
+#mDaily b{color:var(--sun)}#mDaily span{font-size:13px;font-weight:600;color:var(--ink)}
+.sets{display:grid;gap:14px;padding:16px;max-width:640px}
+.sets label,.sets .row{display:grid;grid-template-columns:minmax(120px,190px) 1fr auto;gap:10px;align-items:center}
+.sets input{font:inherit;padding:9px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:var(--ink);min-width:0}
+.sets input[type=range]{padding:0;accent-color:var(--sun)}
+.sets em{font-style:normal;color:var(--mute);font-size:14px;min-width:3.5em}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:40px;padding:0 12px}.seg button.sel{background:var(--sun);color:#0b2a31}
+@media (max-width:520px){.sets label,.sets .row{grid-template-columns:1fr}}
+.stg{max-width:860px}
+.achh{margin:18px 0 8px}.achh span{color:var(--mute);font-size:15px}
+#achList{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;max-width:960px}
+.ach{display:grid;grid-template-columns:28px 1fr;gap:0 8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);opacity:.6}
+.ach.got{opacity:1;background:rgba(255,197,61,.14)}.ach i{grid-row:span 2;font-style:normal;font-size:22px;color:var(--sun)}.ach span{font-size:13px;color:var(--mute)}
+/* v5.0 */
+#moreP{max-height:calc(100vh - 24px);overflow:auto}
+@media (orientation:landscape) and (max-height:520px){#moreP .mg{grid-template-columns:repeat(5,minmax(84px,1fr))}#moreP button{min-height:38px;padding:0 8px}}
+#mist{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 70%,rgba(225,232,238,.55),rgba(210,220,228,.95));transition:opacity .4s}
+#wetGlass{position:absolute;inset:0;pointer-events:none;opacity:0;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:opacity .6s}#wetGlass.on{opacity:1}
+#rcamL{position:absolute;border:3px solid #0b1418;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.4);pointer-events:none}
+#rcamL span{position:absolute;left:8px;top:6px;font-size:11px;font-weight:900;letter-spacing:1px;color:#ffc53d;text-shadow:0 1px 2px #000}
+.care{display:grid;grid-template-columns:80px 1fr 48px auto;gap:10px;align-items:center;margin:6px 0;max-width:640px}.care em{font-style:normal;color:var(--mute)}.care button{min-height:38px;padding:0 12px;font-size:14px}
+.care .bar{height:10px}
+.rcpt{margin:10px 0}.rcpt summary{cursor:pointer;font-weight:800}
+#rReceipt{background:#f5efe0;color:#2a2620;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:12px 14px;border-radius:8px;white-space:pre;overflow-x:auto;max-width:100%}
+/* v5.4 */
+.gz{position:absolute;top:6px;left:6px;display:grid;gap:4px;z-index:2}.gz button{width:34px;height:34px;min-height:0;padding:0;font-size:20px;border-radius:9px;background:rgba(11,42,49,.85)}
+#pMap{display:block;width:100%;height:min(34vh,260px);border-radius:12px;margin:10px 0;background:#16242c}
+#tut{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 86px);transform:translateX(-50%);z-index:6;display:grid;gap:2px;padding:10px 16px;max-width:min(560px,calc(100vw - 24px));border:2px solid var(--sun);text-align:center}#tut b{color:var(--sun)}#tut span{font-size:16px;font-weight:700}
+#subs{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 118px);transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.78);color:#fff;font-size:18px;font-weight:700;padding:6px 14px;border-radius:8px;max-width:calc(100vw - 40px);text-align:center}
+#fps{position:fixed;right:8px;bottom:4px;z-index:20;font:700 12px/1 monospace;color:#8f8;background:rgba(0,0,0,.6);padding:3px 6px;border-radius:4px;pointer-events:none}
+.seth{margin:14px 0 2px;font-size:16px;color:var(--sun);display:flex;align-items:center;gap:10px}.sethint{margin:0;font-size:13px;opacity:.8}
+#sKeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}#sKeys button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;font-size:14px}#sKeys button.wait{background:var(--sun);color:#0b2a31}
+#sKeys kbd{font:700 13px/1 inherit;background:rgba(255,255,255,.15);padding:4px 7px;border-radius:5px}button.sm{min-height:30px;padding:0 10px;font-size:13px}button.danger{background:#a4161a!important;color:#fff}
+.scr .wrap,.scr .card,#msg,#tix,#evP,#tut,#subs{zoom:var(--ts,1)}
+body.cb .good,body.cb #mChal li.ok,body.cb #gCmpBox td.up{color:#5ab4ff!important}body.cb #msg .good{background:rgba(20,90,170,.92)}body.cb #msg .bad{background:rgba(190,110,0,.94)}body.cb .bar i{background:#5ab4ff}
+body.lefty .pedals{flex-direction:row-reverse}
+/* v5.3 */
+#mRank{width:100%;max-width:620px;margin-top:8px;padding:8px 16px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center}
+#mRank b{color:var(--sun);font-size:16px}#mRank span{font-size:13px;font-weight:600;text-align:right}#mRank .bar{grid-column:1/-1}
+.bar{height:8px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;background:var(--sun)}
+#mMore53{width:100%;max-width:620px;margin-top:8px;padding:8px 16px}#mMore53 summary{cursor:pointer;font-weight:800;min-height:28px}
+#mChal ul{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:4px}#mChal li{display:flex;justify-content:space-between;gap:10px;font-size:14px}#mChal li em{font-style:normal;opacity:.8;white-space:nowrap}#mChal li.ok{color:#8be28b}
+#mContract{display:grid;gap:6px;margin-top:4px}#mContract .seg{flex-wrap:wrap}#mContract span{font-size:13px;opacity:.85}
+#rCareer{display:grid;gap:4px;padding:10px 14px;margin-top:10px;font-size:15px}#rCareer:empty{display:none}
+.md{font-style:normal;font-size:14px}.md1{color:#cd7f32}.md2{color:#c0c0c0}.md3{color:#ffd700}.lt{position:relative}.lt .md{position:absolute;top:4px;right:6px}
+#rTl .tlbar{position:relative;height:14px;border-radius:7px;background:rgba(255,255,255,.1);margin:6px 0 8px}#rTl .tlbar i{position:absolute;top:2px;width:4px;height:10px;border-radius:2px;background:#9ad}
+#rTl i.bad,#rTl li.bad b{background:none;color:#ff7b6b}#rTl .tlbar i.bad{background:#ff6b5b}#rTl .tlbar i.good{background:#6bd36b}#rTl .tlbar i.ev{background:var(--sun)}
+#rTl ol{list-style:none;padding:0;margin:0;display:grid;gap:2px;font-size:14px;max-height:220px;overflow:auto}#rTl li b{display:inline-block;min-width:44px}
+#stBoard ol{padding-left:22px;display:grid;gap:4px;margin:0}#stBoard li span{display:block;font-size:13px;opacity:.8}.strank{font-weight:800;color:var(--sun);margin:4px 0}
+#gExtra{display:grid;gap:8px;margin-top:8px}#gExtra .crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#gExtra .crow>span{min-width:110px;font-weight:700}
+.paints.sm button{width:30px;height:30px}#gExtra .hist{margin:0;font-size:14px;opacity:.85}#gCmp{justify-self:start}
+#gCmpBox table{border-collapse:collapse;font-size:14px}#gCmpBox th,#gCmpBox td{padding:4px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.1)}#gCmpBox td.up{color:#8be28b}#gCmpBox td.dn{color:#ff9a8a}
+/* v5.2 */
+#glare{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:1;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,250,220,.95) 0,rgba(255,226,160,.55) 12%,rgba(255,200,120,.15) 35%,transparent 60%)}
+/* v5.1 */
+#evP{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:8;pointer-events:auto;width:min(460px,calc(100vw - 24px));padding:12px 14px;display:grid;gap:6px;border:2px solid var(--sun)}
+#evP #evT{color:var(--sun);font-size:17px}#evP #evX{font-size:15px}
+#evB{display:grid;gap:6px;margin-top:4px}#evB button{text-align:left;min-height:42px;font-size:15px}
+#tixC{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#tixC button{display:grid;gap:2px;justify-items:start;min-height:52px}#tixC button.bad{background:#7a1f1a}
+.sets select{font:inherit;padding:9px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:#0d2228;color:var(--ink);max-width:100%}
 /* touch controls */
 #touch{position:absolute;inset:auto 0 0 0;height:0}
 .wheel{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(150px,calc(env(safe-area-inset-bottom) + 150px));width:150px;height:150px;pointer-events:auto;touch-action:none}
@@ -122,6 +212,8 @@ body:not(.drv) #upd{top:max(10px,env(safe-area-inset-top));left:auto;right:max(1
 .scr h2{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:8px 0 6px;font-weight:900;color:var(--sun)}
 .navrow{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 #mCont{width:100%;max-width:620px;min-height:54px;background:#2adf6a;color:#04161b;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gk{margin:4px 0 10px}.gk span{opacity:.6;font-weight:600}
+#regs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.rg{display:grid;text-align:left;padding:6px 14px;background:rgba(255,255,255,.07);border:2px solid transparent}.rg span{font-size:12px;font-weight:600;color:var(--mute)}.rg.sel{border-color:var(--sun);background:rgba(255,197,61,.14)}
 #dtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
 .dt{flex:none;display:grid;text-align:left;padding:8px 14px;min-width:120px;border-left:5px solid var(--c);background:var(--panel)}
 .dt b{font-size:16px}.dt span{font-size:13px;color:var(--mute);font-weight:700}
@@ -168,6 +260,18 @@ body:not(.drv) #upd{top:max(10px,env(safe-area-inset-top));left:auto;right:max(1
 .res span{font-size:19px;font-weight:900}
 .res .big{grid-column:1/-1}.res .big span{font-size:34px;color:var(--sun)}
 .stars{font-size:44px;letter-spacing:6px;color:var(--sun);line-height:1;margin:6px 0}
+.nupd{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-radius:14px;margin:6px 0 14px}
+.nupd b{display:block;font-size:17px}.nupd span{display:block;color:var(--mute);font-size:14px;font-weight:600}
+.nupd button{flex:none}
+#newsList{display:grid;gap:10px}
+.nv{background:var(--panel);border-radius:14px;padding:12px 16px 10px}
+.nv.cur{outline:2px solid var(--sun)}
+.nv header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.nv header b{color:var(--sun);font-size:18px;font-weight:900}.nv header i{font-style:normal;font-size:12px;font-weight:800;background:var(--sun);color:#0b2a31;border-radius:6px;padding:1px 7px}
+.nv header span{margin-left:auto;color:var(--mute);font-size:14px;font-weight:600}
+.nv h3{margin:4px 0 4px;font-size:16px}
+.nv ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}.nv li{margin:2px 0}
+#mVer{color:var(--mute);font-size:13px;font-weight:700;margin-top:6px}
 .how{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
 .how div{background:var(--panel);border-radius:14px;padding:12px 14px;font-size:15px;color:var(--mute)}
 .how b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
@@ -237,7 +341,7 @@ body.tland #nxt{max-width:none}
 <body>
 <div id="load"><div><h1>Route Rush</h1><p id="loadp">Loading the 3D city…</p></div></div>
 <canvas id="gl" tabindex="0" aria-label="3D view of the bus and the city. Drag to look around."></canvas>
-<button id="upd" type="button" hidden>⟳<span class="ut"> Update available: tap to update</span><span>&nbsp;</span></button>
+<button id="upd" type="button" hidden>⟳<span class="ut"> Update available<span id="updV"></span>: tap to update</span><span>&nbsp;</span></button>
 
 <div id="hud" hidden>
   <div class="top">
@@ -246,12 +350,13 @@ body.tland #nxt{max-width:none}
     <div class="info pan cl"><b>Clock</b><strong id="hClock">8:00</strong><em><span id="hTix">0</span> tickets</em></div>
     <div class="tools">
       <button id="bCam" type="button" aria-label="Change camera" title="Camera (C)"><svg viewBox="0 0 24 24"><path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></button>
+      <button id="bPhoto" type="button" aria-label="Photo mode" title="Photo mode (O)"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 0 1 6.9 4H12.6L10 3.7A8 8 0 0 1 12 4zM7.8 5.2 10.6 10 7.4 15.5 4.3 10.1a8 8 0 0 1 3.5-4.9zM4.3 13.9H10l2.6 4.4a8 8 0 0 1-8.3-4.4zM14.4 18.8 11.6 14l3.2-5.5 3.1 5.4a8 8 0 0 1-3.5 4.9zm-2.9-8.7h5.9l-3 5.1-2.9-5.1z"/></svg></button>
       <button id="bView" type="button" aria-label="Reset the view" title="Reset view (V)"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
       <button id="bSnd" type="button" aria-label="Sound on" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
       <button id="bPause" type="button" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
     </div>
   </div>
-  <div id="gps" class="pan" aria-label="GPS map"><canvas id="gpsC" width="400" height="340"></canvas><div class="gi"><span id="gA">↑</span><div><b id="gT">Continue</b><span id="gS"></span></div></div></div>
+  <div id="gps" class="pan" aria-label="GPS map"><canvas id="gpsC" width="400" height="340"></canvas><div class="gz"><button id="gZin" type="button" aria-label="Zoom the map in">+</button><button id="gZout" type="button" aria-label="Zoom the map out">−</button></div><div class="gi"><span id="gA">↑</span><div><b id="gT">Continue</b><span id="gS"></span></div></div></div>
   <div id="msg" aria-live="polite"></div>
   <div class="bot">
     <svg id="clus" viewBox="0 0 360 150" aria-label="Instrument cluster: speed, engine speed, fuel and warning lamps"></svg>
@@ -266,13 +371,22 @@ body.tland #nxt{max-width:none}
   </div>
   <div id="tix" class="pan" hidden>
     <b id="tixWho">Rider</b><span id="tixSay"></span>
-    <div id="tixB"></div>
+    <div id="tixB"></div><div id="tixC" hidden></div>
     <label class="auto"><input type="checkbox" id="tixAuto"> Sell tickets automatically (half the ticket money)</label>
   </div>
   <div id="tk" hidden></div>
+  <button id="engBtn" type="button" hidden><span id="engT">Start engine</span><kbd class="kb" id="engK">I</kbd></button>
+  <div id="moreP" class="pan" hidden><b>More controls</b><div class="mg"><button id="mEng" type="button">Start engine</button><button id="mPark" type="button">Park brake</button><button id="mHead" type="button">Headlights</button><button id="mInt" type="button">Saloon lights</button><button id="mHaz" type="button">Hazards</button><button id="mLim" type="button">Limiter</button><button id="mPhoto" type="button">Photo</button><button id="mSign" type="button">Sign</button><button id="mRear" type="button">Rear door</button><button id="mCru" type="button">Cruise</button><button id="mRet" type="button">Retarder</button><button id="mFlash" type="button">Flash lights</button><button id="mWip" type="button">Wipers: auto</button><button id="mDem" type="button">Demister</button><button id="mGu" type="button" hidden>Gear +</button><button id="mGd" type="button" hidden>Gear −</button><button id="mRadio" type="button">Radio</button></div></div>
+  <div id="evP" class="pan" hidden><b id="evT">Event</b><span id="evX"></span><div id="evB"></div></div>
+  <div id="mist"></div><div id="wetGlass"></div><div id="rcamL" hidden><span>REAR CAMERA</span></div>
+  <div id="photoBar" class="pan" hidden><span>Photo mode: drag to frame, pinch or scroll to zoom</span><button class="go" id="phSave" type="button">Save picture</button><button id="phBack" type="button">Back</button></div>
+  <div id="flash"></div>
+  <div id="tut" class="pan" hidden></div>
+  <div id="subs" hidden></div>
+  <div id="fps" hidden></div>
   <div id="touch">
     <div class="wheel" id="tWheel"><svg viewBox="0 0 100 100"><g id="tWheelG"><circle cx="50" cy="50" r="44" fill="none" stroke="#1d2328" stroke-width="10"/><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M8 52h28M64 52h28M50 60v32" stroke="#1d2328" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="52" r="12" fill="#1d2328"/><rect x="46" y="4" width="8" height="10" rx="2" fill="#ffc53d"/></g></svg></div>
-    <div class="tbtns"><button id="tIL" type="button" aria-label="Left indicator">◀</button><button id="tIR" type="button" aria-label="Right indicator">▶</button><button id="tDoor" type="button">Doors</button><button id="tHorn" type="button">Horn</button><button id="tKneel" type="button">Kneel</button><button id="tGear" type="button">Gear</button></div>
+    <div class="tbtns"><button id="tIL" type="button" aria-label="Left indicator">◀</button><button id="tIR" type="button" aria-label="Right indicator">▶</button><button id="tDoor" type="button">Doors</button><button id="tHorn" type="button">Horn</button><button id="tKneel" type="button">Kneel</button><button id="tRamp" type="button">Ramp</button><button id="tGear" type="button">Gear</button><button id="tMore" type="button" aria-label="More controls">More</button></div>
     <div class="pedals"><div class="pedal" id="tBrake">Brake</div><div class="pedal gas" id="tGas">Gas</div></div>
   </div>
 </div>
@@ -280,10 +394,16 @@ body.tland #nxt{max-width:none}
 <section id="sMenu" class="scr" hidden>
   <div class="wrap">
     <div class="brand">Route Rush</div>
-    <p class="lede">Drive 13 real-feeling buses across 10 districts. Follow the GPS, take your turns, stop at red lights, pull into the stops and sell every rider the right ticket.</p>
+    <p class="lede">Drive real-feeling buses across 30 districts and 300 levels. Follow the GPS, take your turns, stop at red lights, pull into the stops and sell every rider the right ticket.</p>
     <p id="career"></p>
+    <div id="mVer"></div>
     <button id="mCont" type="button" hidden>Continue</button>
-    <div class="navrow"><button class="go" id="mGarage" type="button">Garage</button><button id="mHow" type="button">How to drive</button><button id="mSnd2" type="button">Sound on</button></div>
+    <button id="mDaily" type="button"><b>Daily route</b><span></span></button>
+    <div class="navrow"><button id="mLesson" type="button">Driving lesson</button><button id="mInstall" type="button" hidden>Install the app</button></div>
+    <div id="mRank" class="pan"></div>
+    <details id="mMore53" class="pan"><summary>Challenges and contract</summary><div id="mChal"></div><div id="mContract"></div></details>
+    <div class="navrow"><button class="go" id="mGarage" type="button">Garage</button><button id="mHow" type="button">How to drive</button><button id="mNews" type="button">What's new</button><button id="mStats" type="button">Stats</button><button id="mSet" type="button">Settings</button><button id="mSnd2" type="button">Sound on</button></div>
+    <div id="regs" aria-label="Regions"></div>
     <div id="dtabs" role="tablist" aria-label="Districts"></div>
     <div class="lvwrap">
       <div id="levels"></div>
@@ -300,10 +420,13 @@ body.tland #nxt{max-width:none}
   <div class="wrap gwrap">
     <h2>Garage</h2>
     <p class="lede" style="font-size:15px">Earn stars to unlock buses. Drag to turn the bus; try the inside view.</p>
+    <div class="seg gk" id="gKinds"></div>
     <div class="buses" id="buses"></div>
     <h3 id="gName">Bus</h3><p id="gDesc"></p><p id="gMeta"></p>
     <div class="st5" id="gStats"></div>
     <div class="paints" id="paints"></div>
+    <div id="gCare"></div>
+    <div id="gExtra"></div>
     <h3 class="uph">Upgrades <span id="upBank"></span></h3><p class="upn">Bought with your career earnings. They fit every bus.</p>
     <div id="ups"></div>
     <div class="navrow"><button class="go" id="gSel" type="button">Drive this bus</button><button id="gIn" type="button">Inside view</button><button id="gBack" type="button">Done</button></div>
@@ -330,15 +453,102 @@ body.tland #nxt{max-width:none}
       <div><b>Sirens</b>When an ambulance, police car or fire engine comes up behind you, keep to the right lane and let it pass. Blocking it costs $25.</div>
       <div><b>Mirrors</b>In the driver view the side mirrors show what is behind you. Drag to glance at them.</div>
       <div><b>Upgrades</b>Spend your career earnings in the garage on better brakes, a tuned engine, efficient driving, comfort suspension or a smart ticket machine.</div>
-      <div class="kbb"><b>More keys</b><kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>K</kbd> kneel, <kbd>P</kbd> pause.</div>
+      <div><b>Starting up</b>Every shift starts with the engine off. <span class="kb">Press <kbd>I</kbd></span><span class="tc">Tap Start engine</span> and wait for the gauges to sweep before you drive.</div>
+      <div><b>Wheelchair ramp</b>Some riders use a wheelchair. With the doors open, <span class="kb">press <kbd>B</kbd></span><span class="tc">tap Ramp</span> to fold out the ramp so they can roll on. Leave without them and riders are unhappy.</div>
+      <div><b>Saloon lights</b>At dusk, at night and in heavy rain, switch on the lights inside the bus (<span class="kb"><kbd>L</kbd></span><span class="tc">More, then Saloon lights</span>). Riders hate sitting in the dark.</div>
+      <div><b>Speed cameras</b>A white sign with a camera warns you. Pass the yellow camera over the limit and you get a $30 fine.</div>
+      <div><b>Reviews</b>At the end of a route, three riders review your driving: smoothness, timing, safety and service.</div>
+      <div><b>Lights and brakes</b>Switch on the headlights when it gets dark (<span class="kb"><kbd>N</kbd>, press again for main beam</span><span class="tc">More, then Headlights</span>). Dip them for oncoming traffic. Every shift starts with the parking brake on: release it before you drive.</div>
+      <div><b>Speed bumps and potholes</b>Red and white humps cross some streets. Take them slowly or your riders get thrown about. Potholes jolt the bus and hurt it at speed.</div>
+      <div><b>Runners and lost property</b>Sometimes a rider sprints for the bus as you finish at a stop: keep the doors open for a bonus. Things left on the bus earn $5 each when handed in at the depot.</div>
+      <div><b>Daily route, stats and badges</b>A new daily route every day pays a $25 bonus. The Stats page shows your career and 15 achievements to earn.</div>
+      <div><b>Make it comfortable</b>Settings has colour-blind friendly colours, bigger text, left-handed touch controls, tilt steering, subtitles, a volume mixer, key remapping and a game controller option. Zoom the map with <span class="kb"><kbd>-</kbd> and <kbd>=</kbd> or</span> the + and − buttons. <span class="kb">Press <kbd>,</kbd> for the cab radio.</span></div>
+      <div><b>New here?</b>Try the Driving lesson on the main menu. It walks you through your first stop step by step.</div>
+      <div><b>Career</b>Earn XP to climb the ranks from Trainee to Legend of the Road. Win bronze, silver and gold medals on each level, finish daily and weekly challenges, and pick a contract for extra pay. Maintenance comes out of your bank after each shift.</div>
+      <div><b>Make it yours</b>Choose a stripe livery and seat colour for each bus in the garage, compare buses, set your horn and put your own route number and destination on the sign in Settings.</div>
+      <div><b>Busy streets</b>Cyclists, motorbikes, taxis that stop without warning, bin lorries and double-parked vans. Go round them when it is safe. Accidents and fallen trees block a lane.</div>
+      <div><b>Road rules</b>Red bus lanes are yours. Never stop in a yellow box junction. Stop when the level crossing lights flash, and keep to the limit near traffic police. In the kerb lane, red lights change sooner for buses.</div>
+      <div><b>Weather</b>Thunderstorms, puddles, ice patches in the snow and low sun glare at dawn and dusk.</div>
+      <div><b>Riders</b>Parents with prams, cyclists with folding bikes, people with guide dogs and whole school groups ride the bus. Some pay cash: give the right change. Brake hard with people standing and they stumble.</div>
+      <div><b>On the bus</b>Things happen: loud music, fare dodgers, questions, a lost child, even the mayor. Choose what to do with <span class="kb"><kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd> or a click</span><span class="tc">a tap</span>.</div>
+      <div><b>Wear and care</b>Brakes and tyres wear out and the bus gets dirty. Service, re-tyre and wash it in the garage. Worn brakes stop you shorter, worn tyres grip less.</div>
+      <div><b>Driving aids</b>Cruise control holds your speed until you brake. The retarder slows the bus gently when you lift off, saving the brakes. A manual gearbox can be chosen in Settings.</div>
+      <div><b>Doors and the sign</b>Set the destination sign before your first stop, or riders get confused. The rear door can open on its own for riders getting off; boarding needs the front door.</div>
+      <div><b>Weather glass</b>The windscreen mists up in the cold and rain: use the demister. Wipers can be set to off, slow, fast or automatic.</div>
+      <div><b>Long shifts</b>After 20 minutes at the wheel the tachograph asks for a break: stop with the doors open for 20 seconds. In endless shifts, every eighth stop is the depot, where you refuel.</div>
+      <div class="kbb"><b>More keys</b><kbd>Enter</kbd> destination sign, <kbd>F</kbd> rear door, <kbd>T</kbd> cruise control, <kbd>J</kbd> retarder, <kbd>G</kbd> flash headlights, <kbd>Y</kbd> wipers, <kbd>M</kbd> demister, <kbd>]</kbd> <kbd>[</kbd> manual gears, hold <kbd>H</kbd> for a long horn. <kbd>I</kbd> engine, <kbd>Z</kbd> parking brake, <kbd>N</kbd> headlights, <kbd>X</kbd> hazards, <kbd>U</kbd> speed limiter, <kbd>B</kbd> ramp, <kbd>L</kbd> saloon lights, <kbd>O</kbd> photo mode, <kbd>R</kbd> reverse gear, <kbd>H</kbd> horn, <kbd>K</kbd> kneel, <kbd>P</kbd> pause.</div>
     </div>
     <div class="navrow"><button class="go" id="hBack" type="button">Back</button></div>
+  </div>
+</section>
+<section id="sNews" class="scr" hidden>
+  <div class="wrap">
+    <h2>What's new</h2>
+    <div class="nupd pan"><div><b id="nVer">You have version</b><span id="nUpdS"></span></div><button id="nUpd" type="button">Check for updates</button></div>
+    <div id="newsList"></div>
+    <div class="navrow"><button class="go" id="nBack" type="button">Back</button></div>
+  </div>
+</section>
+<section id="sSet" class="scr" hidden>
+  <div class="wrap">
+    <h2>Settings</h2>
+    <div class="sets pan">
+      <label><span>Driver name</span><input id="sName" maxlength="16" placeholder="Your name" autocomplete="off"><em id="sBadge"></em></label>
+      <label><span>Steering sensitivity</span><input id="sSteer" type="range" min="0.6" max="1.8" step="0.1"><em id="sSteerV"></em></label>
+      <div class="row"><span>Graphics</span><div class="seg" id="sGfx"><button type="button" data-v="auto">Auto</button><button type="button" data-v="low">Low</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="high">High</button></div></div>
+      <div class="row"><span>Gearbox</span><div class="seg" id="sGear"><button type="button" data-v="auto">Automatic</button><button type="button" data-v="manual">Manual</button></div></div>
+      <label><span>Driver seat height</span><input id="sSeat" type="range" min="-0.15" max="0.3" step="0.05"><em id="sSeatV"></em></label>
+      <div class="row"><span>Speed</span><div class="seg" id="sUnits"><button type="button" data-v="kmh">km/h</button><button type="button" data-v="mph">mph</button></div></div>
+      <div class="row"><span>Spoken announcements</span><div class="seg" id="sVoice"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+      <div class="row" id="sVoiceRow"><span>Announcement voice</span><select id="sVoices"></select></div>
+      <div class="row" id="sVibRow"><span>Vibration</span><div class="seg" id="sVib"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+      <div class="row"><span>Horn</span><div class="seg" id="sHornT"><button type="button" data-v="city">City</button><button type="button" data-v="deep">Deep</button><button type="button" data-v="twin">Twin</button><button type="button" data-v="coach">Coach</button></div></div>
+      <label><span>Your route number on the sign</span><input id="sRno" maxlength="3" placeholder="Level's own" autocomplete="off"></label>
+      <label><span>Your destination on the sign</span><input id="sRdest" maxlength="22" placeholder="Level's own" autocomplete="off"></label>
+      <h3 class="seth">Screen and access</h3>
+      <div class="row"><span>Colour-blind friendly colours</span><div class="seg" id="sCb"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+      <div class="row"><span>Text size</span><div class="seg" id="sTs"><button type="button" data-v="1">Normal</button><button type="button" data-v="1.15">Large</button><button type="button" data-v="1.3">Larger</button></div></div>
+      <div class="row"><span>Touch controls</span><div class="seg" id="sHand"><button type="button" data-v="right">Pedals on the right</button><button type="button" data-v="left">Pedals on the left</button></div></div>
+      <div class="row" id="sTiltRow"><span>Tilt the phone to steer</span><div class="seg" id="sTilt"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+      <div class="row"><span>Subtitles for announcements</span><div class="seg" id="sSubs"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+      <div class="row"><span>Hints</span><div class="seg" id="sHints"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+      <div class="row" id="sWakeRow"><span>Keep the screen on while driving</span><div class="seg" id="sWake"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+      <div class="row"><span>Frame rate counter</span><div class="seg" id="sFps"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+      <h3 class="seth">Volume</h3>
+      <label><span>Everything</span><input id="vMaster" type="range" min="0" max="1" step="0.05"></label>
+      <label><span>Engine and road</span><input id="vEng" type="range" min="0" max="1.5" step="0.05"></label>
+      <label><span>Cab radio</span><input id="vRadio" type="range" min="0" max="1" step="0.05"></label>
+      <h3 class="seth kb">Keys <button id="sKeysReset" type="button" class="sm">Reset keys</button></h3>
+      <p class="kb sethint">Click an action, then press the key you want for it. The arrow keys always work too.</p>
+      <div id="sKeys" class="kb"></div>
+      <h3 class="seth">Your progress</h3>
+      <div class="row"><span>Back up or move to another device</span><div class="seg"><button id="sExport" type="button">Save to a file</button><button id="sImport" type="button">Load from a file</button></div></div>
+      <input id="sImportF" type="file" accept="application/json,.json" hidden>
+      <div class="row"><span>Start again from nothing</span><button id="sReset" type="button">Reset progress</button></div>
+      <p id="sProgMsg" class="sethint" aria-live="polite"></p>
+      <div class="row"><span>Screen</span><button id="sFull" type="button">Fullscreen</button></div>
+    </div>
+    <div class="navrow"><button class="go" id="sBack" type="button">Done</button></div>
+  </div>
+</section>
+<section id="sStats" class="scr" hidden>
+  <div class="wrap">
+    <h2>Your career</h2>
+    <div class="res stg" id="stGrid"></div>
+    <p id="stRank" class="strank"></p>
+    <h3 class="achh">Achievements <span id="achN"></span></h3>
+    <div id="achList"></div>
+    <h3 class="achh">Your best shifts</h3>
+    <div id="stBoard"></div>
+    <div class="navrow"><button class="go" id="stBack" type="button">Back</button></div>
   </div>
 </section>
 <section id="sPause" class="scr" hidden>
   <div class="card">
     <h2>Paused</h2>
     <p>The bus is idling.</p>
+    <div class="res psum" id="pSum"></div>
+    <canvas id="pMap" aria-label="Route map"></canvas>
     <div class="btns"><button class="go" id="pRes" type="button">Resume</button><button id="pEnd" type="button" hidden>End shift</button><button id="pRetry" type="button">Restart</button><button id="pMenu" type="button">Menu</button></div>
   </div>
 </section>
@@ -348,7 +558,12 @@ body.tland #nxt{max-width:none}
     <h2 id="rTitle">Route complete</h2>
     <p id="rWhy"></p>
     <div class="stars" id="rStars"></div>
+    <p id="rBest" hidden></p>
     <div class="res" id="rGrid"></div>
+    <div id="rCareer" class="pan"></div>
+    <div id="rRev"></div>
+    <details class="rcpt"><summary>Shift timeline</summary><div id="rTl"></div></details>
+    <details class="rcpt"><summary>Shift receipt</summary><pre id="rReceipt"></pre></details>
     <div class="btns"><button class="go" id="rNext" type="button">Next level</button><button id="rRetry" type="button">Drive again</button><button id="rMenu" type="button">Menu</button></div>
   </div>
 </section>

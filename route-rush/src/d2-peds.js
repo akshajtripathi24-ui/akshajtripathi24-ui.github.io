@@ -71,7 +71,7 @@ function pedFrame(dt,t){
   while(PEDS.walk.length<want&&tries-->0){
     const s=BUS.s+rnd(-50,160),sd=Math.random()<.5?1:-1,x=sd*rnd(8.3,11);
     if(!onWalk(L,s))continue;{const q=toW(L,x,s);if(busHit(q[0],q[1],3))continue}
-    const type=wpick(LV.mix),fig=personMesh(makeLook(type),'stand');L.g.add(fig);
+    const type=MODE==='drive'&&Math.random()<.07?'guide':wpick(LV.mix),fig=personMesh(makeLook(type),'stand');L.g.add(fig);if(MODE==='drive')pedExtras(fig);
     PEDS.walk.push({L,s,x,dir:Math.random()<.5?1:-1,v:type==='senior'?rnd(.7,1):type==='child'?rnd(1.1,1.5):rnd(1.1,1.6),fig,ph:rnd(6)});
   }
   for(const p of PEDS.walk){

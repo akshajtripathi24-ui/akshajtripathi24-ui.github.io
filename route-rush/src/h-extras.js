@@ -22,8 +22,8 @@ function mirrorFrame(){
 let wipeP=0;
 function wiperFrame(dt){
   const m=BUS.model;if(!m||!m.wipers)return;
-  const wet=ENV.snow>0?.7:ENV.rain;let on=wet>.05&&MODE!=='menu'&&MODE!=='garage';
-  if(on)wipeP+=dt*(wet>.6?1.4:.85);else if(wipeP%1>.02)wipeP+=dt*1.2;else wipeP=Math.floor(wipeP);
+  const wet=ENV.snow>0?.7:ENV.rain,wm=MODE==='drive'||MODE==='pause'?(BUS.wip===undefined?3:BUS.wip):3;let on=(wm===3?wet>.05:wm>0)&&MODE!=='menu'&&MODE!=='garage';
+  if(on)wipeP+=dt*(wm===1?.85:wm===2?1.45:wet>.6?1.4:.85);else if(wipeP%1>.02)wipeP+=dt*1.2;else wipeP=Math.floor(wipeP);
   const ph=wipeP%1,sweep=ph<.6?(1-Math.cos(ph/.6*Math.PI*2))/2:0;
   for(const w of m.wipers)w.rotation.z=1.42-sweep*1.55;
 }
@@ -44,7 +44,7 @@ const ANN={last:-1,q:null};
 function speak(text){
   if(!PROG.sound||PROG.voice===false||!('speechSynthesis' in window))return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;u.pitch=1;u.volume=.9;
-    const v=speechSynthesis.getVoices().find(v=>/en[-_]GB/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+    const v=speechSynthesis.getVoices().find(v=>PROG.voiceName&&v.name===PROG.voiceName)||speechSynthesis.getVoices().find(v=>/en[-_]GB/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
 }
 function announce(dt){
   if(MODE!=='drive')return;const st=nextStop();if(!st)return;
@@ -126,7 +126,7 @@ function detailStep(dt){ // air brakes sigh when the bus comes to a halt; revers
   if(DET.pv>1.5&&BUS.v<.12&&BUS.brk>0)SFX.hiss();DET.pv=BUS.v;
   if(BUS.fdir<0&&BUS.v>.03){DET.rev-=dt;if(DET.rev<=0){DET.rev=.9;SFX.revBeep()}}else DET.rev=0;
 }
-function extrasStep(dt){kneelFrame(dt);emergencyStep(dt);announce(dt);detailStep(dt);limpStep(dt)}
+function extrasStep(dt){moreStep(dt);kneelFrame(dt);emergencyStep(dt);announce(dt);detailStep(dt);limpStep(dt)}
 function extrasFrame(dt){if(MODE!=='drive')kneelFrame(dt);wiperFrame(dt);infoFrame();mirrorFrame();debrisFrame(dt);smokeFrame(dt)}
 
 /* ---- crash debris: shards of glass, plastic and paint thrown out from the impact, left lying on the road ---- */

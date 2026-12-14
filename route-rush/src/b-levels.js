@@ -1,4 +1,4 @@
-/* ===== 100 levels in 10 districts, passengers and tickets ===== */
+/* ===== 300 levels in 30 districts, passengers and tickets ===== */
 const DISTRICTS=[
  {name:'Old Town',col:'#c8553d',blurb:'Narrow old streets, gentle traffic and lots of older riders.',h:[7.6,11],w:{rain:.12},tr:[.35,.7],tall:[9,22],st:[0,1,4,5],lim:50,mix:{adult:5,senior:4,child:1,student:1,tourist:2,pass:2},tree:.8,
   words:['Cathedral','Clock Tower','Gatehouse','Cobblestone','Guildhall','Abbey','Market Cross','Old Mill','Castle Hill','Bell Lane']},
@@ -19,11 +19,52 @@ const DISTRICTS=[
  {name:'Winter Heights',col:'#8ecae6',blurb:'Snow on the ground and ice on the road. Be gentle on the pedals.',h:[8,16],w:{snow:1},tr:[.35,.7],tall:[9,28],st:[0,1,4,5],lim:40,mix:{adult:5,senior:2,child:2,student:2,tourist:1,pass:3},tree:.8,
   words:['Frost','Snowfield','Icicle','Pine Ridge','Glacier','Sleigh','Winter Park','Ski Lodge','Chalet','Aurora']},
  {name:'Night Lines',col:'#14213d',blurb:'The last buses of the night, in drizzle and mist.',h:[21.6,26.5],w:{rain:.5,fog:.35},tr:[.4,.8],tall:[12,50],st:[0,1,2,3],lim:50,mix:{adult:6,student:3,pass:2,senior:1,child:0,tourist:1},tree:.6,
-  words:['Midnight','Moonlight','Owl','Lantern','Starlight','Nightingale','Neon','Late Show','Dawn Patrol','Last Orders']}];
+  words:['Midnight','Moonlight','Owl','Lantern','Starlight','Nightingale','Neon','Late Show','Dawn Patrol','Last Orders']},
+ // ---- v4.2: twenty more districts, levels 101 to 300 ----
+ {name:'Chinatown',col:'#d1342f',blurb:'Lanterns, crowds and steady evening trade on tight streets.',h:[16,20.5],w:{rain:.25},tr:[.6,1],tall:[10,30],st:[0,2,3,5],lim:50,mix:{adult:5,tourist:4,senior:2,student:2,pass:2,child:1},tree:.4,parked:1.4,
+  words:['Lantern','Dragon Gate','Jade','Red Pavilion','Tea House','Lotus','Silk Road','Golden Bell','Bamboo','Moon Gate']},
+ {name:'Industrial Estate',col:'#7a6a55',blurb:'Early shifts, mist and lorries everywhere. Workers in hi-vis fill the bus.',h:[5.4,7.4],w:{fog:.6,rain:.3},tr:[.45,.8],tall:[8,18],st:[1,3,4],lim:50,mix:{adult:8,pass:4,student:1,senior:0,child:0,tourist:0},tree:.2,trucks:1.6,works:1.4,
+  words:['Foundry','Gasworks','Steelyard','Rivet','Kiln','Crane','Boiler','Forge','Depot Yard','Smelter']},
+ {name:'Seafront',col:'#3fa7d6',blurb:'Promenade breezes, sudden showers and day trippers with buckets and spades.',h:[11,18],w:{rain:.4},tr:[.4,.8],tall:[7,20],st:[0,1,4,5],lim:50,mix:{tourist:6,adult:4,child:3,senior:2,pass:1,student:1},tree:.5,
+  words:['Promenade','Pier','Lighthouse','Sandcastle','Seagull','Boardwalk','Rock Pool','Bandstand','Beach Hut','Esplanade']},
+ {name:'Hospital Quarter',col:'#2a9d6f',blurb:'Patients, visitors and nurses on shift. Smooth driving matters most here.',h:[8,15],w:{rain:.3},tr:[.5,.85],tall:[10,34],st:[1,2,3],lim:40,mix:{senior:6,adult:4,pass:3,child:1,student:1,tourist:0},tree:.7,
+  words:['Infirmary','Clinic','Maternity','Outpatients','Physio','Pharmacy','Ward Nine','Recovery','Bluebell','Nightingale']},
+ {name:'Stadium',col:'#4b2e83',blurb:'Match day. Crowds at every stop and heavy traffic around the ground.',h:[17.5,19.8],w:{rain:.35},tr:[.9,1.35],tall:[9,26],st:[1,2,3,4],lim:50,mix:{adult:7,student:3,child:2,pass:2,tourist:2,senior:1},tree:.4,parked:1.5,
+  words:['Kick Off','Terrace','Turnstile','Final Whistle','Penalty','Extra Time','Half Time','Grandstand','Floodlight','Derby Day']},
+ {name:'Garden Village',col:'#6a994e',blurb:'Leafy lanes, cottage gardens and very polite passengers.',h:[9,16],w:{rain:.2},tr:[.25,.55],tall:[6,11],st:[0,4,5],lim:40,mix:{senior:5,adult:3,child:3,pass:1,student:1,tourist:1},tree:1,
+  words:['Rose Arbour','Foxglove','Orchard','Willow','Hollyhock','Primrose','Meadow','Lavender','Bluebell Wood','Honeysuckle']},
+ {name:'Tech Park',col:'#00a6a6',blurb:'Glass offices and the morning commute. Almost everyone has a pass.',h:[7.2,9.4],w:{rain:.2,fog:.15},tr:[.7,1.1],tall:[14,48],st:[2,3],lim:50,mix:{pass:8,adult:4,student:2,senior:0,child:0,tourist:0},tree:.6,
+  words:['Silicon','Data','Circuit','Server','Pixel','Quantum','Fibre','Byte','Cloud','Startup']},
+ {name:'Cathedral Hill',col:'#8d6e63',blurb:'Morning mist round the spires, tourists and choir boys.',h:[6.5,10],w:{fog:.7},tr:[.35,.7],tall:[9,22],st:[0,1,4,5],lim:40,mix:{tourist:5,senior:3,adult:3,child:2,pass:1,student:1},tree:.7,
+  words:['Spire','Cloister','Chapter House','Vestry','Choir','Belfry','Nave','Crypt','Lantern Tower','Close']},
+ {name:'Canal Quarter',col:'#4a7c8c',blurb:'Towpaths, lock gates and a steady drizzle over the water.',h:[10,17],w:{rain:.7},tr:[.45,.8],tall:[9,24],st:[0,1,3,5],lim:50,mix:{adult:5,student:3,tourist:2,pass:2,senior:2,child:1},tree:.8,
+  words:['Lock Gate','Towpath','Narrowboat','Wharf','Swing Bridge','Basin','Aqueduct','Mooring','Heron','Lockkeeper']},
+ {name:'Theatre Land',col:'#a4133c',blurb:'Bright lights and late crowds pouring out after the shows.',h:[21.4,23.8],w:{rain:.35},tr:[.6,1],tall:[12,40],st:[0,2,3,5],lim:50,mix:{tourist:4,adult:6,student:2,pass:2,senior:1,child:0},tree:.4,
+  words:['Encore','Curtain Call','Matinee','Footlights','Stage Door','Overture','Interval','Box Office','Spotlight','Finale']},
+ {name:'Northern Hills',col:'#90a4ae',blurb:'Snowy villages high above the city. Take the bends gently.',h:[8,15],w:{snow:1},tr:[.25,.55],tall:[6,14],st:[0,4,5],lim:40,mix:{adult:4,senior:3,child:3,pass:2,student:1,tourist:1},tree:.9,
+  words:['Summit','Ridge','Pine','Fell','Snowcap','Tarn','Crag','Larch','Highland','Moorland']},
+ {name:'Lakeside',col:'#5b8bd0',blurb:'Fog lifting off the water and lazy morning traffic.',h:[6.2,10.5],w:{fog:.75},tr:[.3,.65],tall:[7,18],st:[0,1,4,5],lim:50,mix:{tourist:3,adult:4,senior:3,child:2,pass:2,student:1},tree:.9,
+  words:['Jetty','Boathouse','Reed Bed','Swan','Marina','Kingfisher','Shoreline','Lily Pad','Ferry Slip','Mirror Water']},
+ {name:'Ring Road',col:'#f28f3b',blurb:'Fast wide roads round the city, and heavy traffic at every junction.',h:[7.5,18.5],w:{rain:.3},tr:[.85,1.3],tall:[8,30],st:[2,3],lim:70,mix:{adult:6,pass:4,student:2,senior:1,child:1,tourist:1},tree:.3,fast:1.25,trucks:1,
+  words:['Orbital','Bypass','Flyover','Interchange','Slip Road','Gyratory','Overpass','Underpass','Junction','Cloverleaf']},
+ {name:'Old Mill Town',col:'#9c6644',blurb:'Wet cobbles, steep terraces and red-brick mills.',h:[8,16],w:{rain:.8},tr:[.35,.7],tall:[8,20],st:[0,1,4],lim:40,mix:{adult:4,senior:4,child:2,student:1,pass:2,tourist:1},tree:.6,
+  words:['Loom','Spindle','Mill Race','Weaver','Cotton','Waterwheel','Chimney','Bobbin','Shuttle','Warehouse']},
+ {name:'Festival Fields',col:'#ff9f1c',blurb:'Summer festival week: music, tents and huge crowds of visitors.',h:[12,20.5],w:{rain:.25},tr:[.6,1.05],tall:[6,16],st:[0,4,5],lim:50,mix:{tourist:6,student:5,adult:3,child:1,pass:1,senior:0},tree:.8,parked:1.6,
+  words:['Main Stage','Wristband','Bunting','Encore','Glitter','Headliner','Campfire','Ferris Wheel','Food Truck','Sunset Set']},
+ {name:'Midnight Express',col:'#22223b',blurb:'The all-night service through fog and drizzle. Quiet roads, sleepy riders.',h:[23.6,28.5],w:{rain:.5,fog:.5},tr:[.3,.6],tall:[12,50],st:[0,1,2,3],lim:50,mix:{adult:6,student:3,pass:2,senior:0,child:0,tourist:1},tree:.6,
+  words:['Witching Hour','Owl Run','Graveyard Shift','Small Hours','Insomnia','Night Bus','Twilight','Stargazer','Moonrise','First Light']},
+ {name:'Blizzard Pass',col:'#cfe8ef',blurb:'Heavy snow and poor grip. The hardest weather on the network.',h:[7,17],w:{snow:1,fog:.4},tr:[.3,.6],tall:[6,14],st:[0,4,5],lim:40,mix:{adult:5,senior:2,child:2,student:2,pass:2,tourist:1},tree:.9,
+  words:['Avalanche','Whiteout','Snowdrift','Icicle','Frostbite','Glacier','Permafrost','Snowplough','Hailstone','Polar']},
+ {name:'Capital Boulevard',col:'#264653',blurb:'Embassies, ministries and towers, at the height of the evening rush.',h:[16.8,18.6],w:{rain:.25},tr:[1,1.4],tall:[30,95],st:[2,3],lim:50,mix:{pass:6,adult:6,tourist:2,student:1,senior:1,child:0},tree:.5,
+  words:['Parliament','Embassy','Ministry','Monument','Treasury','Senate','Plaza','Colonnade','Obelisk','Avenue Royal']},
+ {name:'Coastal Highway',col:'#1d7874',blurb:'Fast cliff-top roads in wind and rain, linking the seaside towns.',h:[9,19],w:{rain:.65,fog:.25},tr:[.5,.9],tall:[6,16],st:[0,1,4],lim:70,mix:{tourist:4,adult:4,senior:2,child:2,pass:2,student:1},tree:.5,fast:1.2,
+  words:['Clifftop','Headland','Cove','Breakwater','Seawall','Lookout','Smugglers','Driftwood','Tidal','Shipwreck']},
+ {name:'Grand Terminal',col:'#ffd166',blurb:'The final district: everything at once, at the busiest bus station in the land.',h:[7,22],w:{rain:.4,fog:.2},tr:[1,1.45],tall:[20,90],st:[0,1,2,3,4,5],lim:50,mix:{adult:5,pass:4,tourist:3,student:2,senior:2,child:1},tree:.5,parked:1.5,works:1.5,
+  words:['Concourse','Platform','Departure','Arrival','Interchange','Timetable','Rush Hour','Last Call','Grand Central','Master Driver']}];
 const SUFFIX=['Loop','Line','Circular','Link','Hopper','Express','Shuttle','Sprinter','Rider','Flyer'];
 const LEVELS=[];
 DISTRICTS.forEach((D,d)=>{for(let n=0;n<10;n++){
-  const id=d*10+n+1,r=seeded(id*977+13),k=(id-1)/99,fin=n===9;
+  const id=d*10+n+1,r=seeded(id*977+13),k=id<=100?(id-1)/99:clamp(.5+(id-101)/199*.5,0,1),fin=n===9;
   const wx={rain:0,snow:0,fog:0};
   if(D.w.snow)wx.snow=.7+r()*.3;
   if(D.w.rain&&r()<D.w.rain)wx.rain=+(.55+r()*.45).toFixed(2);
@@ -48,15 +89,23 @@ const STOPNAMES=['Maple Avenue','Harbour Street','Library','Market Square','Elm 
 /* passengers and tickets */
 const TICKETS=[{k:'adult',n:'Adult',f:2.5},{k:'child',n:'Child',f:1.2},{k:'student',n:'Student',f:1.5},{k:'senior',n:'Senior',f:1},{k:'day',n:'Day pass',f:6},{k:'pass',n:'Scan pass',f:0}];
 const TNAME={adult:'Adult single',child:'Child single',student:'Student single',senior:'Senior single',day:'Day pass',pass:'Pass checked'};
-function wantTicket(type){return type==='tourist'?'day':type}
+function wantTicket(type){return type==='tourist'?'day':type==='wheelchair'||type==='pram'||type==='bike'||type==='guide'?'adult':type}
 const SAYS={
   adult:['One to {d}, please.','Single to {d}.','{d}, please.','Hi! Just to {d}.','A ticket to {d}, thanks.'],
   child:['Child ticket to {d}, please!','I\'m eight! Going to {d}.','One for me to {d}. I\'m in year four.'],
   student:['Student ticket to {d}. Here\'s my ID.','{d}, please. I\'ve got my student card.','Student fare to {d}?'],
   senior:['Senior fare to {d}, please.','Here\'s my senior card. {d}, please.','{d}, please. I\'m 76, you know.'],
   tourist:['A day pass, please! We\'re sightseeing.','Can I get a ticket for the whole day?','Day ticket, please. Is {d} nice?'],
+  wheelchair:['One to {d}, please. Thanks for the ramp!','{d}, please.','Single to {d}, thank you.'],
+  pram:['One to {d}, please. Mind the pram!','Single to {d}. Thanks for waiting.'],
+  bike:['{d}, please. It folds up, I promise.','Single to {d}. Is the bike OK here?'],
+  guide:['Could you tell me when we reach {d}, please?','{d}, please. Is there a seat near the front?'],
   pass:['I\'ve got a monthly pass.','Just tapping my pass.','Season pass. Morning!','Pass holder, thanks.']};
 function whoText(L){const a=L.acc;
+  if(L.type==='wheelchair')return 'Someone in a wheelchair';
+  if(L.type==='pram')return 'A parent with a pram';
+  if(L.type==='bike')return 'A cyclist with a folding bike';
+  if(L.type==='guide')return 'Someone with a guide dog';
   if(L.type==='child')return 'A child with a school bag';
   if(L.type==='student')return 'A young person with a backpack';
   if(L.type==='senior')return 'An older person with a walking stick';

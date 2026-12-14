@@ -7,19 +7,20 @@ Drive a bus through a 3D city that builds itself around you. Follow the GPS, tak
 stop at red lights, pull into named stops, open the doors and sell every rider the right ticket.
 
 ## What is in it
-- **100 levels in 10 districts** (Old Town, Riverside, University, Harbour, Downtown, Suburbs,
-  Market District, Airport Link, Winter Heights and Night Lines), plus an endless free-roam shift.
-  Each district opens with 10 more stars. Morning, sunset and night; rain, fog and snow.
+- **300 levels in 30 districts**, grouped into three regions (The city, Beyond the city, Far and
+  wide), plus an endless free-roam shift, a daily route and a driving lesson. Each district opens
+  with 10 more stars. Morning, sunset and night; rain, thunderstorms, fog and snow.
 - **Routes with turns.** Every level can be driven three ways: Direct, Standard or Scenic.
   Longer routes have more turns and pay more for every kilometre driven on the route.
   Miss a turn and the GPS finds a new way (for a small fee).
 - **GPS map** at the side showing the route in blue, the stops, and the next turn.
 - **Tickets.** Each rider asks for one: adult, child, student, senior, day ticket or a pass.
   The wrong ticket upsets them. You can let the machine sell them for half the money.
-- **13 buses**, every one with an interior: City Classic, Midi Hopper, Mini Shuttle, Double
-  Decker, Electric Glider, School Bus, Articulated (bendy), Trolleybus, Intercity Coach,
-  Hydrogen Hopper, Heritage Liner, Airport Shuttle and Open-Top Tour. Unlock them with stars
-  and paint them in the garage, where you can also look inside.
+- **63 buses**, every one with an interior: 13 originals (City Classic, Double Decker,
+  Articulated, Trolleybus, Intercity Coach and more) and 50 variants built from them (single and
+  double deckers, bendy buses, electric, hydrogen, coaches, school, heritage, airport and special
+  buses). Unlock them with stars, then paint them, pick a stripe livery and seat colour, compare
+  them and look inside in the garage. Each bus keeps its own mileage, wear and history.
 - **Dents** sized by how hard you hit: small, medium or big. A big front hit cracks the
   windscreen. A damage diagram shows which part of the bus is hurt.
 - **A real dashboard:** rev counter, speedometer with the speed limit marked, fuel or charge
@@ -46,8 +47,42 @@ stop at red lights, pull into named stops, open the doors and sell every rider t
   damaged bus goes into limp mode (30 km/h) and smokes.
 - **Endless mode:** pause and choose **End shift** to bank what you earned.
 
+## Added in versions 4 and 5
+The game has an **update log** (What's new on the main menu) listing every version with its
+changes, and an **Update** button when a newer version is out.
+- **4.0:** start the engine, wheelchair ramp, saloon lights, speed cameras, passenger reviews.
+- **4.1:** headlights, hazards, parking brake, speed limiter, speed bumps, potholes, rush hour,
+  late runners, wheel spray, moon and stars, radio messages, lost property, rider comments,
+  Settings, photo mode, lifetime stats, 15 achievements, daily route, driver name and badge.
+- **4.2:** 200 more levels in 20 new districts. **4.3:** 50 more buses with interiors.
+- **5.0 Driving and the bus:** manual gearbox, cruise control, retarder, brake and tyre wear,
+  refuelling, dirt and bus wash, reversing camera, front and rear doors, stop-start, horn,
+  headlight flash, wipers, demister, seat height, destination sign, engine temperature, breaks,
+  shift receipt.
+- **5.1 Passengers:** prams, folding bikes, guide dogs, school groups, cash change, events on the
+  bus (loud music, fare dodgers, questions, a lost child, the mayor, tourists, a sleeping rider),
+  stumbling standing riders, tips, thumbs up or down, BUS FULL sign, voice choice.
+- **5.2 World and traffic:** cyclists, motorbikes, taxis, bin lorries, double-parked vans,
+  accidents with ambulances, fallen trees, bus lanes, yellow box junctions, bus priority lights,
+  level crossings with trains, traffic police, thunderstorms, puddles, ice, sun glare, umbrellas,
+  dog walkers, market stalls, pigeons and birds, leaves and litter, seasonal decorations,
+  changing billboards, rush-hour jams.
+- **5.3 Career:** XP and ranks, daily and weekly challenges, contracts, medals, depot manager
+  messages, maintenance costs, shift timeline, a best-shifts board, liveries, seat colours, horn
+  choice, your own route number and destination, bus comparison and history.
+- **5.4 Screens and settings:** GPS zoom, a route map when paused, colour-blind friendly colours,
+  text size, left-handed controls, tilt steering, game controllers, key remapping, volume mixer,
+  cab radio, subtitles, hints on or off, driving lesson, screen stays on, save and load progress
+  files, reset progress, frame rate counter, cinematic, wheel and side cameras, and installing it
+  as an app that works offline.
+
+Some of these are simpler than in a full simulator: the extra buses are variants of the same
+builders, the radio plays generated tunes, and the route map in the pause screen shows the
+streets built around you rather than the whole city.
+
 ## Saving and updates
-- Stars, unlocked buses, paint and earnings are saved in the browser on this device.
+- Stars, unlocked buses, paint and earnings are saved in the browser on this device. Settings can
+  save them to a file and load that file on another device.
 - Progress inside a route is saved at every stop, every 10 seconds and whenever the page is
   closed or hidden. The menu then shows a **Continue** button.
 - The page checks for a new version every minute. When one is out, an **Update** button
@@ -67,6 +102,12 @@ stop at red lights, pull into named stops, open the doors and sell every rider t
 | Camera | C | Camera button |
 | Look around | Drag, scroll, V to reset | Drag, pinch, double-tap |
 | Pause | P or Esc | Pause button |
+| Engine / parking brake | I / Z | Start engine button |
+| More controls | see How to drive | More |
+| Map zoom / radio | - and = / , | + and − on the map / More → Radio |
+
+Keys can be changed in Settings. A game controller works too: left stick steers, triggers are gas
+and brake, A opens the doors and B sounds the horn.
 
 ## How it is built
 - One HTML page using [three.js](https://threejs.org/) r149 from the jsDelivr CDN. All the

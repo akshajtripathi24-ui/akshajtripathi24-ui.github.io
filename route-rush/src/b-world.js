@@ -131,10 +131,11 @@ function genBlock(L){
   if(L.kind==='route'&&!sideFirst&&!rootFirst&&!W.ended&&W.stopN<LV.stops){
     W.since++;const every=LV.cycle?(Math.random()<.6?1:2):RUN.every||2;
     if(W.since>=every){W.since=0;stop=makeStop(B,L,b,s0)}}
+  const rx=b.rx=railPick(L,b,s0,s1,stop);
   // buildings
   for(const sd of [-1,1]){
     let s=bld0;const end=s1-5.6;
-    while(s<end-6){let w=rnd(11,24);if(s+w>end)w=end-s;if(w<6)break;
+    while(s<end-6){let w=rnd(11,24);if(s+w>end)w=end-s;if(rx!=null&&s<rx+7&&s+w>rx-7){if(rx-7-s>=6)w=rx-7-s;else{s=rx+7;continue}}if(w<6)break;
       const d=rnd(12,20);buildingAt(B,sd*(BFRONT+d/2),-(s+w/2),w,d,sd>0?0:Math.PI);
       s+=w+(Math.random()<.22?rnd(1.6,4):.12)}
   }
@@ -143,15 +144,16 @@ function genBlock(L){
   for(const sd of [-1,1]){
     for(let s=walk0+6+rnd(0,6);s<s1-8;s+=rnd(13,21)){
       if(stop&&sd>0&&s>stop.s-2&&s<stop.s+26)continue;
+      if(rx!=null&&Math.abs(s-rx)<6)continue;
       if(Math.random()<.85*LV.tree)tree(B,sd*9.6,s,bare);
     }
-    for(let s=walk0+(sd>0?6:20);s<s1-4;s+=32)lamp(B,L,b,sd,s);
+    for(let s=walk0+(sd>0?6:20);s<s1-4;s+=32)if(rx==null||Math.abs(s-rx)>5)lamp(B,L,b,sd,s);
     furniture(B,sd,walk0,s1,stop);
   }
-  if(!rootFirst&&!sideFirst){const ls=limitMat(LV.limit),s=s0+9;sol(7.3,s,.1,'sign');B.add(G.cyl8,M.pole,mx(7.3,1.3,-s,.04,2.6,.04));B.add(G.disc,ls,mx(7.3,2.45,-s+.03,.36,.36,1),false);B.add(G.disc,M.dark,mx(7.3,2.45,-s-.01,.36,.36,1,Math.PI),false)}
-  if(PROG.bus==='trolley')wires(B,s0,s1);
+  if(!rootFirst&&!sideFirst){const ls=limitMat(limNum(LV.limit)),s=s0+9;sol(7.3,s,.1,'sign');B.add(G.cyl8,M.pole,mx(7.3,1.3,-s,.04,2.6,.04));B.add(G.disc,ls,mx(7.3,2.45,-s+.03,.36,.36,1),false);B.add(G.disc,M.dark,mx(7.3,2.45,-s-.01,.36,.36,1,Math.PI),false)}
+  if((BUSES.find(x=>x.id===PROG.bus)||{}).roof==='trolley')wires(B,s0,s1);
   // parked cars and roadworks (kept clear of stops and junction mouths)
-  const avoid=(s,l)=>s<s0+(sideFirst?30:28)||s>s1-26||(stop&&s>stop.s-28&&s<stop.s+stop.len+14&&l===3);
+  const avoid=(s,l)=>(rx!=null&&Math.abs(s-rx)<25)||s<s0+(sideFirst?30:28)||s>s1-26||(stop&&s>stop.s-28&&s<stop.s+stop.len+14&&l===3);
   if(!rootFirst){
     const parkS=[];
     for(let s=s0+20;s<s1-26;s+=rnd(24,60))if(Math.random()<LV.parked*.55&&!avoid(s,3)){addParked(L,s);parkS.push(s)}
@@ -161,6 +163,7 @@ function genBlock(L){
   B.flush(L.g,b.objs);
   L.blocks.push(b);L.blockN++;L.cursor=s1+CROSSW/2;
   if(L.kind==='side'||(L.kind==='filler'&&L.turnInter&&L.turnInter!==b.inter))capLeg(L,s1);
+  moreBlock(L,b);
   if(b.inter&&b.inter.side)for(const sd of [-1,1]){const S=b.inter.side[sd];if(S&&S.blockN===0)genBlock(S)}
   return b;
 }
@@ -292,7 +295,7 @@ function updateLights(t){
 
 /* ---- bus stops ---- */
 function makeStop(B,L,b,s0){
-  const idx=W.stopN++,terminus=!LV.cycle&&idx===LV.stops-1,name=terminus?'Depot terminus':W.names[idx%W.names.length];
+  const idx=W.stopN++,terminus=!LV.cycle&&idx===LV.stops-1,name=terminus?'Depot terminus':LV.cycle&&idx>0&&idx%8===0?'Depot (refuel)':W.names[idx%W.names.length];
   const st={idx,L,s:s0+12,rpos:(L.routeOff||0)+s0+12,len:21,name,terminus,waiting:[],state:'ahead',due:0,arr:null,req:false,doneMsg:false};
   if(terminus)W.ended=true;
   B.add(G.plane,M.bay,mx(LANES[3],.025,-(st.s+st.len/2),3.1,1,st.len),false);
@@ -310,18 +313,19 @@ function makeStop(B,L,b,s0){
   mk(G.cyl8,M.pole,.05,3,.05,0,1.5,0,sg,1);
   const sp=new T.Mesh(new T.PlaneGeometry(1.25,.78),std({map:signTex(name),roughness:.6,side:T.DoubleSide}));sp.geometry.userData.own=1;sp.material.userData.own=1;sp.position.set(0,2.6,0);sg.add(sp);
   if(!terminus){
-    const n=1+(Math.random()*(3.4+LV.traffic*2.2)|0);let benchN=0;
+    const n=1+(Math.random()*(3.4+LV.traffic*2.2)*(isRush(ENV.hour)?1.6:1)|0);let benchN=0;
     for(let i=0;i<n;i++){
       const last=LV.cycle?idx+5:LV.stops-1;
       const dest=Math.min(last,idx+1+(Math.random()**1.4*(last-idx)|0));
-      const type=wpick(LV.mix),Lk=makeLook(type);
-      const sit=benchN<2&&type!=='child'&&Math.random()<.45;
+      const rr=Math.random(),type=rr<.05?'wheelchair':rr<.09?'pram':rr<.12?'bike':rr<.14?'guide':wpick(LV.mix),Lk=makeLook(type);
+      const sit=benchN<2&&!['child','wheelchair','pram','bike','guide'].includes(type)&&Math.random()<.45;
       const m=personMesh(Lk,sit?'sit':'stand');
       if(sit){m.position.set(10.62,.16,zc-.7+benchN*1.2);m.rotation.y=Math.PI/2;benchN++}
       else{m.position.set(rnd(8.1,9.3),.16,-(st.s+3+i*1.05+rnd(0,.4)));m.rotation.y=Math.PI/2+rnd(-.5,.5)}
       add(L,b,m);st.waiting.push({dest,type,look:Lk,fig:m});
     }
   }
+  schoolGroup(L,b,st,zc);
   W.stops.push(st);b.stops.push(st);
   return st;
 }
