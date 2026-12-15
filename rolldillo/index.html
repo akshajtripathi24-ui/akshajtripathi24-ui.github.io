@@ -15,8 +15,8 @@
 <style>
 :root{color-scheme:dark;--bg:#2a140d;--ink:#f7e6c8;--mute:#d6b998;--acc:#ff7a3d;--gold:#f5b83d;--card:#f7e6c8;--cink:#2a140d}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+html,body{height:100%;margin:0;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 header{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
 h1{font:400 32px/1.05 Rye,Georgia,serif;margin:0;color:var(--gold)}
 #meta{flex:1;display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;color:var(--mute);font-size:15px}
@@ -29,10 +29,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #stage{flex:1;position:relative;min-height:240px;overflow:hidden;touch-action:none;border-top:3px solid #5e2f1c;user-select:none;-webkit-user-select:none}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#tip{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(42,20,13,.8);color:var(--ink);padding:7px 16px;border-radius:999px;font-size:15px;pointer-events:none;max-width:calc(100% - 32px);text-align:center;line-height:1.35}
+canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+#tip{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(42,20,13,.8);color:var(--ink);padding:7px 16px;border-radius:16px;font-size:15px;pointer-events:none;max-width:calc(100% - 32px);text-align:center;line-height:1.35}
 #tip[hidden]{display:none}
-.ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(42,20,13,.5);overflow:auto}
+.ov{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding:16px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(42,20,13,.5);overflow:auto}
 .ov[hidden]{display:none}
 .card{background:var(--card);color:var(--cink);border-radius:20px;padding:22px clamp(16px,4vw,30px);width:min(100%,480px);text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.28);margin:auto}
 .card h2{font:400 32px/1.05 Rye,Georgia,serif;margin:0 0 8px}
@@ -51,6 +51,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
 @media(max-width:520px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:28px}}
 @media(max-width:600px){nav{margin-left:auto}#meta{order:3;flex-basis:100%;font-size:14px;gap:2px 14px}}
+@media(max-height:500px){header{padding-top:max(6px,env(safe-area-inset-top,0px));padding-bottom:6px}h1{font-size:26px}#meta{order:0;flex-basis:0;line-height:1.3}}
+@media(max-width:340px){header{gap:6px 8px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}h1{font-size:21px}nav{gap:6px}.ib{width:40px;height:40px}}
+#safe{position:absolute;visibility:hidden;pointer-events:none;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
 .lv{border:2px solid #c9a77c;background:#fff6e6;border-radius:14px;padding:10px 6px 8px;display:grid;gap:3px;justify-items:center;align-content:start;min-height:98px;color:var(--cink)}
 .lv:hover{border-color:var(--acc)}
 .lv.now{border-color:var(--acc);background:#ffe8d2}
@@ -72,6 +75,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   </nav>
 </header>
 <main id="stage">
+  <div id="safe" aria-hidden="true"></div>
   <canvas id="cv" aria-label="Game: drag the armadillo in the sling back and let go to launch it at the beetle forts"></canvas>
   <div id="tip">Loading the canyon…</div>
   <div class="ov" id="menu" hidden><div class="card">
@@ -149,19 +153,19 @@ let world=null,ents=[],proj=null,doomed=[],shocks=[],parts=[],pops=[];
 let L=0,state='ready',cur=null,queue=[],score=0,armT=0,flyT=0,waitT=0,slowT=0,endT=0,rem=0,given=0,finalScore=0,stars=0,shown=false,paused=false;
 let pull={x:0,y:0},relax={x:0,y:0,t:9},trail=[],oldTrail=[],drag=false,pan=null,intro=0,shake=0,shx=0,shy=0,tm=0,acc=0,last=0;
 let totals={s2:0,s3:0};
-let cw=1,ch=1,dpr=1,sc=20,vw=W;const cam={x:W/2};
+let cw=1,ch=1,dpr=1,sc=20,vw=W,insL=0,insR=0,pid=null;const cam={x:W/2,y:0};
 let dark=false,prog={stars:[],best:[]},muted=false;
 
 const mq=matchMedia('(prefers-color-scheme: dark)');
 function theme(){const t=document.documentElement.dataset.theme;dark=t?t==='dark':mq.matches;}
-mq.addEventListener&&mq.addEventListener('change',theme);
+if(mq.addEventListener)mq.addEventListener('change',theme);else if(mq.addListener)mq.addListener(theme);
 const themeObs=new MutationObserver(theme);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});theme();
 
 // ---------- sound (made on the fly, no files)
 let ac=null,nbuf=null,lastClack=0;
-function au(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(()=>{});}catch(e){ac=null;}}
-function tone(f1,f2,dur,type='sine',vol=.12,dl=0){if(muted||!ac)return;const t=ac.currentTime+dl,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);}
-function noise(dur,vol,f,type='lowpass'){if(muted||!ac)return;if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate*.6|0,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const t=ac.currentTime,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nbuf;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(ac.destination);s.start(t);s.stop(t+dur);}
+function au(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'&&ac.resume){const r=ac.resume();r&&r.catch&&r.catch(()=>{});}}catch(e){ac=null;}}
+function tone(f1,f2,dur,type='sine',vol=.12,dl=0){if(muted||!ac)return;try{const t=ac.currentTime+dl,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02);}catch(e){}}
+function noise(dur,vol,f,type='lowpass'){if(muted||!ac)return;try{if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate*.6|0,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const t=ac.currentTime,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nbuf;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start(t);s.stop(t+dur);}catch(e){}}
 function brk(m){if(m==='glass'){noise(.3,.22,2600,'highpass');tone(2400,1500,.2,'triangle',.07);}else if(m==='stone'){noise(.35,.35,380);tone(110,50,.25,'sine',.15);}else{noise(.22,.3,900);tone(190,90,.15,'triangle',.1);}}
 function clack(ua,ub,j){const n=performance.now();if(n-lastClack<70)return;lastClack=n;const m=(ua&&ua.m)||(ub&&ub.m),v=Math.min(.22,j*.018);if(m==='glass')tone(1900,1300,.07,'triangle',v*.6);else if(m==='stone')noise(.12,v,320);else if(m)noise(.08,v,700);else noise(.06,v*.6,500);}
 
@@ -178,8 +182,8 @@ function load(i){
   for(const q of def.bugs){const B=BUG[q.k],b=world.createBody({type:'dynamic',position:P.Vec2(q.x,q.y),angularDamping:2});b.createFixture(P.Circle(B.r),{density:1,friction:.7,restitution:.15});const u={t:'bug',b,k:q.k,r:B.r,hp:B.hp,max:B.hp,ph:rnd()*4};b.setUserData(u);ents.push(u);}
   const n=lv.s.length,bug=def.bugs.length*5000,r=v=>Math.round(v/1000)*1000;
   totals={s2:r(bug+blk*.2+10000*Math.floor((n-1)/2)),s3:r(bug+blk*.4+10000*Math.ceil((n-1)/2))};
-  queue=lv.s.slice();cur=queue.shift();state='ready';score=0;armT=1.2;trail=[];oldTrail=[];drag=false;pan=null;acc=0;shown=false;relax.t=9;pull={x:0,y:0};
-  intro=vw<W?1.6:0;cam.x=vw<W?hiX():W/2;
+  queue=lv.s.slice();cur=queue.shift();state='ready';score=0;armT=1.2;trail=[];oldTrail=[];drag=false;pan=null;pid=null;acc=0;shown=false;relax.t=9;pull={x:0,y:0};
+  intro=canPan()?1.6:0;cam.x=canPan()?hiX():mid();cam.y=0;
   $('res').hidden=true;$('menu').hidden=true;paused=false;
   hud();tip();
 }
@@ -190,7 +194,7 @@ function solve(c,imp){
   const n=imp.normalImpulses,j=(n[0]||0)+(n[1]||0);
   if(j<.5)return;
   const pm=((ua&&ua.t==='proj')||(ub&&ub.t==='proj'))?1.3:1;
-  if(armT<=0){hurt(ua,j*pm);hurt(ub,j*pm);}
+  if(armT<=0||pm>1){hurt(ua,j*pm);hurt(ub,j*pm);}
   if(j>2.5)clack(ua,ub,j);
 }
 function hurt(u,j){if(!u||u.hp==null||u.dead)return;const th=u.t==='bug'?.9:2.2;if(j<=th)return;u.hp-=j-th;if(u.hp<=0){u.dead=true;doomed.push(u);}}
@@ -235,9 +239,10 @@ function spend(){const p=proj.b.getPosition();puff(p.x,p.y,5,'rgba(240,216,178,.
 function win(){rem=queue.length+(cur?1:0);given=0;state='won';endT=0;finalScore=score+rem*10000;stars=finalScore>=totals.s3?3:finalScore>=totals.s2?2:1;drag=false;tip();[523,659,784,1047].forEach((f,i)=>tone(f,f*1.01,.22,'triangle',.1,i*.11));}
 function lose(){state='lost';endT=0;tip();[392,330,262].forEach((f,i)=>tone(f,f*.98,.3,'triangle',.09,i*.16));}
 function step(dt){
+  if(paused)return;
   tm+=dt;if(armT>0)armT-=dt;if(intro>0)intro-=dt;
   if(world&&!paused){acc+=dt;let n=0;while(acc>=DT&&n<4){world.step(DT,10,6);for(const u of shocks.splice(0))shock(u);for(const u of doomed.splice(0))kill(u);acc-=DT;n++;}if(n===4)acc=0;}
-  for(const e of ents.slice())if(e.t==='block'||e.t==='bug'){const p=e.b.getPosition();if(p.y<-8||p.x>W+25||p.x<-20)kill(e,e.t==='block');}
+  for(const e of ents.slice()){const p=e.t==='block'||e.t==='bug'?e.b.getPosition():null;if(!p)continue;if(e.t==='bug'?(p.y<-4||p.x>W+2.5||p.x<-2.5):(p.y<-8||p.x>W+25||p.x<-20))kill(e,e.t==='block');}
   if(state==='fly'&&proj){
     const p=proj.b.getPosition(),v=proj.b.getLinearVelocity();flyT+=dt;
     const lt=trail[trail.length-1];if(!proj.hit&&(!lt||Math.hypot(p.x-lt.x,p.y-lt.y)>.6))trail.push({x:p.x,y:p.y});
@@ -260,22 +265,25 @@ function step(dt){
   shake=Math.max(0,shake-dt*2);shx=shy=0;if(shake>0&&!reduce){shx=(Math.random()-.5)*shake*14;shy=(Math.random()-.5)*shake*14;}
   // camera
   const lo=loX(),hi=hiX();let t;
-  if(vw>=W+.5)t=W/2;
+  if(!canPan())t=mid();
   else if(pan)t=cam.x;
   else if(intro>0)t=hi;
   else if(state==='fly'&&proj)t=proj.b.getPosition().x+vw*.15;
   else if(state==='wait'||state==='lost')t=cam.x;
   else t=lo;
-  t=Math.max(lo,Math.min(hi,t));
+  if(canPan())t=Math.max(lo,Math.min(hi,t));
   cam.x=reduce||pan?t:cam.x+(t-cam.x)*Math.min(1,dt*3.5);
+  const ty=state==='fly'&&proj?Math.max(0,proj.b.getPosition().y+1.8-(Y0+ch/sc)):0;
+  cam.y=reduce?ty:cam.y+(ty-cam.y)*Math.min(1,dt*3);
 }
-const loX=()=>Math.min(W/2,vw/2-.5),hiX=()=>Math.max(W/2,W-vw/2+1);
+// camera limits keep the sling, the waiting armadillos and the fort clear of a notch or rounded corner
+const loX=()=>vw/2-insL/sc-.5,hiX=()=>Math.max(loX(),W+1-vw/2+insR/sc),canPan=()=>hiX()-loX()>.05,mid=()=>W/2-(insL-insR)/(2*sc);
 const qx=i=>3.65-i*1.1;
 
 // ---------- drawing
-function wt(f){const ox=cw/2-cam.x*f*sc+shx,oy=ch+Y0*sc+shy;cx.setTransform(dpr*sc,0,0,-dpr*sc,dpr*ox,dpr*oy);}
-const toS=(x,y)=>[(x-cam.x)*sc+cw/2+shx,ch+Y0*sc-y*sc+shy];
-const toW=(px,py)=>({x:(px-cw/2)/sc+cam.x,y:(ch+Y0*sc-py)/sc});
+function wt(f){const ox=cw/2-cam.x*f*sc+shx,oy=ch+(Y0+cam.y)*sc+shy;cx.setTransform(dpr*sc,0,0,-dpr*sc,dpr*ox,dpr*oy);}
+const toS=(x,y)=>[(x-cam.x)*sc+cw/2+shx,ch+(Y0+cam.y)*sc-y*sc+shy];
+const toW=(px,py)=>({x:(px-cw/2)/sc+cam.x,y:(ch+(Y0+cam.y)*sc-py)/sc});
 function disc(x,y,r,c){cx.fillStyle=c;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();}
 function glow(x,y,r,c){const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2);}
 function line(a,b,c,d){cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke();}
@@ -289,7 +297,7 @@ function mesa(m,fill,lit,dk){
 }
 function scenery(C){
   cx.setTransform(dpr,0,0,dpr,0,0);
-  const gy=ch+Y0*sc+shy,g=cx.createLinearGradient(0,0,0,gy);g.addColorStop(0,C.top);g.addColorStop(1,C.bot);cx.fillStyle=g;cx.fillRect(0,0,cw,ch);
+  const gy=ch+(Y0+cam.y)*sc+shy,g=cx.createLinearGradient(0,0,0,gy);g.addColorStop(0,C.top);g.addColorStop(1,C.bot);cx.fillStyle=g;cx.fillRect(0,0,cw,ch);
   const ox=-cam.x*sc*.04;
   if(dark){
     cx.fillStyle='#fff';for(const [u,v,z] of SKY){cx.globalAlpha=.35+.65*Math.abs(Math.sin(tm*.7+z*20));const s=1+z*1.5;cx.fillRect(u*cw,v*gy*.8,s,s);}cx.globalAlpha=1;
@@ -412,17 +420,17 @@ function tip(){
   if(state==='ready'||state==='drag'){
     if(cur==='skip')t='Skip is up: tap anywhere mid-flight to hop again';
     else if(cur==='thud')t='Thud is up: tap mid-flight to slam down with a shockwave';
-    else if(L===0&&queue.length===LV[0].s.length-1)t=vw<W?'Drag Pip back from the sling and let go. Drag the sky to look ahead.':'Drag Pip back from the sling, aim, and let go';
+    else if(L===0&&queue.length===LV[0].s.length-1)t=canPan()?'Drag Pip back from the sling and let go. Drag the sky to look ahead.':'Drag Pip back from the sling, aim, and let go';
   }else if(state==='fly'&&proj&&!proj.used&&proj.kind!=='pip')t=proj.kind==='skip'?'Tap to hop':'Tap to slam';
   tipEl.textContent=t;tipEl.hidden=!t;
 }
 function result(won){
-  shown=true;
+  shown=true;const prev=prog.best[L]||0;
   if(won){prog.stars[L]=Math.max(prog.stars[L]||0,stars);prog.best[L]=Math.max(prog.best[L]||0,score);save();}
   $('rT').textContent=won?(L===LV.length-1?'Every canyon cleared!':'Canyon cleared!'):'The beetles held on';
   $('rS').innerHTML=won?[1,2,3].map(i=>star(i<=stars)).join(''):'';
   $('rSc').textContent=score.toLocaleString();
-  const b=prog.best[L]||0;$('rB').textContent=won?(score>=b&&b>0?'New best for this canyon':`Best ${b.toLocaleString()}`):`${alive()} beetle${alive()===1?'':'s'} still standing. Try a different angle.`;
+  $('rB').textContent=won?(score>prev?(prev?'New best for this canyon':'First clear of this canyon'):`Best ${prev.toLocaleString()}`):`${alive()} beetle${alive()===1?'':'s'} still standing. Try a different angle.`;
   $('rAgain').textContent=won?'Replay':'Try again';$('rAgain').className=won?'btn':'btn go';
   $('rNext').hidden=!won||L===LV.length-1;
   $('res').hidden=false;(won&&L<LV.length-1?$('rNext'):$('rAgain')).focus({preventScroll:true});
@@ -448,30 +456,38 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button')&&
 // ---------- input
 function local(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
 function aim(w){let dx=w.x-SL.x,dy=w.y-SL.y;const d=Math.hypot(dx,dy);if(d>PULL){dx*=PULL/d;dy*=PULL/d;}const r=KIND[cur].r;if(SL.y+dy<r+.05)dy=r+.05-SL.y;pull={x:dx,y:dy};}
+const near=w=>Math.hypot(w.x-SL.x,w.y-SL.y)<Math.max(1.8,46/sc);
+function grab(e){pid=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(x){}}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{
-  au();if(paused)return;const [px,py]=local(e),w=toW(px,py);
+  au();if(paused)return;if(e.pointerType==='mouse'&&e.button!==0)return;
+  const [px,py]=local(e),w=toW(px,py);
   if(state==='fly'){ability();return;}
-  if(state==='ready'&&Math.hypot(w.x-SL.x,w.y-SL.y)<Math.max(1.8,46/sc)){drag=true;state='drag';intro=0;cv.setPointerCapture(e.pointerId);aim(w);tone(170,240,.12,'triangle',.05);return;}
-  if(vw<W&&state!=='drag'){pan={x:px,c:cam.x};intro=0;cv.setPointerCapture(e.pointerId);}
+  if(pid!==null)return; // a second finger never takes over the pull
+  if(state==='ready'&&near(w)){drag=true;state='drag';intro=0;grab(e);aim(w);tone(170,240,.12,'triangle',.05);return;}
+  if(canPan()&&state!=='drag'){pan={x:px,c:cam.x};intro=0;grab(e);}
 });
 cv.addEventListener('pointermove',e=>{
+  if(pid!==null&&e.pointerId!==pid)return;
   const [px,py]=local(e),w=toW(px,py);
   if(drag)aim(w);
   else if(pan)cam.x=Math.max(loX(),Math.min(hiX(),pan.c-(px-pan.x)/sc));
-  cv.style.cursor=drag?'grabbing':state==='ready'&&Math.hypot(w.x-SL.x,w.y-SL.y)<Math.max(1.8,46/sc)?'grab':state==='fly'?'pointer':'default';
+  if(e.pointerType==='mouse')cv.style.cursor=drag?'grabbing':state==='ready'&&near(w)?'grab':state==='fly'?'pointer':'default';
 });
-function up(){if(drag){drag=false;if(state==='drag'){if(Math.hypot(pull.x,pull.y)>.35)launch();else{state='ready';pull={x:0,y:0};}}}pan=null;}
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function end(fire){if(drag){drag=false;if(state==='drag'){if(fire&&Math.hypot(pull.x,pull.y)>.35)launch();else{state='ready';pull={x:0,y:0};}}}pan=null;pid=null;}
+cv.addEventListener('pointerup',e=>{au();if(e.pointerId===pid)end(true);});
+cv.addEventListener('pointercancel',e=>{if(e.pointerId===pid)end(false);});
 
 // ---------- size and loop
 function layout(){
   const r=stage.getBoundingClientRect();cw=Math.max(1,r.width);ch=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);
   cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
-  const fit=Math.min(cw/W,ch/H);sc=fit>=19?fit:Math.min(23,ch/H);vw=cw/sc;
-  cam.x=Math.max(loX(),Math.min(hiX(),cam.x));
+  const sf=getComputedStyle($('safe'));insL=parseFloat(sf.paddingLeft)||0;insR=parseFloat(sf.paddingRight)||0;
+  const fit=Math.min(cw/W,ch/H);sc=Math.max(fit,Math.min(22,ch/11.5));vw=cw/sc;
+  cam.x=canPan()?Math.max(loX(),Math.min(hiX(),cam.x)):mid();
   if(world)tip();
 }
-const ro=new ResizeObserver(layout);ro.observe(stage);
+if(window.ResizeObserver){const ro=new ResizeObserver(layout);ro.observe(stage);}else addEventListener('resize',layout);
 function loop(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;step(dt);draw();requestAnimationFrame(loop);}
 function start(d){
   d=d||{};

@@ -37,6 +37,31 @@ name, characters, levels, drawings and sounds.
 - **Tap** (or press **Space**) mid-flight to use Skip's or Thud's move.
 - **R** restarts the canyon. **Esc** opens the level menu.
 
+## Fixed after a bug hunt across phones, tablets and computers
+Tested on 19 screen sizes (iPhone SE to iPhone 15 Pro Max, Pixel and Galaxy phones, Galaxy Fold,
+iPads, laptops, wide and short desktop windows), in portrait and landscape:
+- Lifting a second finger while pulling back no longer fires the shot.
+- When the phone cancels a touch (a notification or a swipe from the screen edge), the armadillo
+  goes back into the sling instead of being launched.
+- Right-clicking no longer fires the shot.
+- The level menu now pauses the round. Before, the next armadillo loaded and the round could end
+  behind the menu.
+- On iPhones older than iOS 14.5, the first sound effect crashed the game and froze it. Sound
+  can't crash the game any more.
+- On phones, sound now starts on your first tap. Before, it stayed silent until you pressed a
+  header button. Sound also recovers after a phone call or switching apps on iPhone.
+- In landscape on phones, the game no longer shrinks to fit everything in. It shows less sky and
+  the camera rises to follow high shots, so the armadillos are as big as in portrait. The header
+  is a single slim row there.
+- On iPhones with a notch, the sling and the waiting armadillos stay clear of it in landscape.
+- On the folded Galaxy Fold (280 pixels wide), the header buttons fit on the title's row.
+- On iPhone, a long press no longer pops up the iOS menu, double-tapping a button no longer zooms
+  the page, and dragging no longer bounces the whole page.
+- A beetle knocked off the edge of the canyon counts as knocked out. Before, it could stay alive
+  just out of sight.
+- The game now also starts on older iPhones that lack some newer layout and resize features.
+- The result panel says "First clear" or "New best" only when that's true.
+
 ## How it is built
 - `index.html` is the whole game: HTML, CSS and JavaScript drawing on a canvas, with no image or
   sound files.
