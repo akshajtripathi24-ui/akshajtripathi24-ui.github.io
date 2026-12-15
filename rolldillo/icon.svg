@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ee7c4f"/><stop offset="1" stop-color="#ffd9a0"/></linearGradient>
+<radialGradient id="shell" cx=".62" cy=".3" r=".75"><stop offset="0" stop-color="#f1c78a"/><stop offset="1" stop-color="#d49a55"/></radialGradient>
+<clipPath id="ball"><circle cx="222" cy="300" r="128"/></clipPath>
+<clipPath id="tile"><rect width="512" height="512" rx="110"/></clipPath>
+</defs>
+<g clip-path="url(#tile)">
+<rect width="512" height="512" fill="url(#sky)"/>
+<circle cx="396" cy="210" r="70" fill="#fff3cf"/>
+<path d="M-10 420 L-10 300 L40 300 L56 250 L190 250 L206 300 L330 300 L346 270 L470 270 L490 330 L522 330 L522 420 Z" fill="#cf6c44"/>
+<rect y="420" width="512" height="92" fill="#e2a463"/>
+<rect y="420" width="512" height="10" fill="#f3c27c"/>
+<path d="M126 360 Q60 382 52 340 Q84 356 116 336 Z" fill="#9c6731"/>
+<circle cx="222" cy="300" r="128" fill="url(#shell)"/>
+<g clip-path="url(#ball)" fill="none" stroke="#9c6731" stroke-width="15">
+<circle cx="75" cy="300" r="134"/><circle cx="75" cy="300" r="182"/><circle cx="75" cy="300" r="230"/>
+</g>
+<circle cx="222" cy="300" r="124" fill="none" stroke="#9c6731" stroke-width="8"/>
+<ellipse cx="314" cy="313" rx="59" ry="40" transform="rotate(12 314 313)" fill="#f6dcb2"/>
+<circle cx="365" cy="328" r="11" fill="#3a2418"/>
+<circle cx="335" cy="331" r="9" fill="#e8786e" opacity=".5"/>
+<ellipse cx="280" cy="264" rx="15" ry="29" transform="rotate(-31 280 264)" fill="#9c6731"/>
+<circle cx="319" cy="297" r="17" fill="#fff"/><circle cx="326" cy="297" r="9" fill="#22140c"/>
+</g>
+</svg>
