@@ -239,7 +239,7 @@
       "highlights": "It combines my trash can, security system and weather station. DeepFace face recognition (encrypted, and only with everyone's permission), an Arduino Uno as the Pi's helper, and a test mode that runs everything with pretend parts.",
       "github": "https://github.com/akshajtripathi24-ui/pi-smart-home",
       "page": "https://akshajtripathi24-ui.github.io/pi-smart-home/",
-      "nextStep": "Took the build apart to test each part on its own: first the webcam and the Pi–Arduino link, then the ribbon cable and the power rails, then one part at a time with wiring-check.py. Working so far: webcam, Pi–Arduino link, power rails, green, red and white LEDs, the RGB LED (it turned out to be common anode), the buzzer, the PIR and the ultrasonic sensor. Next: the servos, the relay, then the Arduino's parts.",
+      "nextStep": "Took the build apart to test each part on its own: first the webcam and the Pi–Arduino link, then the ribbon cable and the power rails, then one part at a time with wiring-check.py. Working so far: webcam, Pi–Arduino link, power rails, green, red and white LEDs, the RGB LED (it turned out to be common anode), the buzzer, the PIR, the ultrasonic sensor, both servos and the relay with the white floodlight strip. Next: the Arduino's parts (LCD, temperature, light, joystick and air sensors).",
       "grewOutOf": [
         "Automatic Trash Can",
         "Arduino Keypad Security System",
