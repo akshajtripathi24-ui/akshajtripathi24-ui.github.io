@@ -15,6 +15,7 @@ for a, b in segs:
     if abs(a - ta) < 1e-6: pos += 4.0
     for t in ([a + 0.3, b - 2.3] if b - a > 3 else []):
         x = A[int(t * 100):int(t * 100) + 200]; e = int((pos + t - a) * 100)
+        if x.mean() < 300: continue                          # a quiet spot: nothing to line up
         sc = {k: float(np.dot(x, F[e + k:e + k + 200])) for k in range(-50, 51) if e + k >= 0 and e + k + 200 <= len(F)}
         k = max(sc, key=sc.get) / 100; worst = max(worst, abs(k)); n += 1
     pos += b - a

@@ -23,7 +23,9 @@ Needs: ffmpeg, Python 3 with `faster-whisper` (for `transcribe.py`), Node with P
     "protect": [[380.0, 397.0]],
     "relaxed": [[376.0, 438.5]]}
    ```
-   - `title_at`: where the title card goes (between the hook and "Hey everyone"). Put it in a quiet gap: check the loudness every 20 ms.
+   - `title_at`: where the title card goes. Put it in a real pause (over half a second) after the hook and the greeting, inside the
+     part of the pause that's kept (the first 0.3 s). Never put it between two words that run together: in Ep. 9, a cut between
+     "today" and "Hey" clipped "today".
    - `cuts`: mistakes to remove. Start and end each one inside a silence.
    - `protect`: quiet bits that stay as they are.
    - `relaxed`: viewer pauses, which are shortened to 1.2 s instead of 0.55 s.
@@ -34,7 +36,9 @@ Needs: ffmpeg, Python 3 with `faster-whisper` (for `transcribe.py`), Node with P
 9. `./assemble.sh <episode folder> <cards folder> "<output>.mp4"`: joins everything, cleans the sound (noise reduction,
    compression, -14 LUFS), adds the chimes and burns in the captions.
 10. **Check it before sending:** `python check_sync.py "<output>.mp4"` must say OK, with the sound within 0.03 s everywhere.
-    Then transcribe the first and last minute of the output, and make sure the first and last words are there.
+    Then transcribe the output with medium.en, and run `find_repeats.py` on it to find restarts the first pass missed.
+    Test each cut on the audio first (cut, transcribe 10+ seconds around it), add it to `cuts`, and render again.
+    Make sure the first and last words are there.
 
 ## Things learned the hard way
 - **Cut the sound from the full recording, by sample** (`join_audio.py`). First, ffmpeg's concat dropped bits of sound where pieces met.
@@ -44,3 +48,7 @@ Needs: ffmpeg, Python 3 with `faster-whisper` (for `transcribe.py`), Node with P
 - **Cut on whole frames.** Pieces cut to the exact second came out up to half a frame longer each, and 47 of them added up to 0.76 s.
 - **Render the pieces one at a time.** Trimming 47 pieces in one ffmpeg command ran out of memory.
 - **A word right at the title-card break** can be timed a few hundredths early, so its caption has to be moved after the card.
+- **large-v3 smooths over restarts.** Its transcript of Ep. 9 read "All through the series, we have said", but the video said
+  "All through the series… all through the series, we have, we have said". Check the edited video with medium.en.
+- **Whisper's word times can be off by half a second.** Find cut points from the silences, and test every cut by transcribing the result.
+- **Short clips confuse Whisper.** To check a word, transcribe at least 10 seconds around it.

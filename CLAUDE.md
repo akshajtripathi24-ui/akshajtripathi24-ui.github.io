@@ -38,10 +38,13 @@ When Akshaj puts a new video in Google Drive (like "Robotics Decoded Ep. 10"), e
 1. **Cut mistakes and pauses:** restarts, forgotten lines and repeated phrases, and shrink pauses over 0.9 s to about half a second.
    Keep pauses that are on purpose (like a hands-on demo).
 2. **Fix the sound:** gentle noise reduction and compression, levelled to -14 LUFS (YouTube's level), peaks under -1.5 dB.
-3. **Title card and end screen:** a 4 s title card right after the opening hook (Akshaj Tech logo, "ROBOTICS DECODED", the episode
-   number and title, the same blue look as Ep. 9, with a soft chime), and a 12 s "Thanks for watching!" end screen with room for
-   YouTube's end-screen links.
+3. **Title card and end screen:** a 4 s title card (Akshaj Tech logo, "ROBOTICS DECODED", the episode number and title, the same
+   blue look as Ep. 9, with a soft chime), and a 12 s "Thanks for watching!" end screen with room for YouTube's end-screen links.
+   Put the title card in a **real pause**, after the hook and the "Hey everyone, welcome back…" greeting, never between two words
+   that run together (in Ep. 9 that clipped "today").
 4. **Captions:** burned in, plus an `.srt` file to upload to YouTube. Whisper mishears names and terms ("Dr. Tech" for Akshaj Tech),
    so correct the transcript by hand, and tell Akshaj which words were guesses.
-5. **Deliver:** an MP4 (H.264, AAC), the `.srt`, and a list of what was cut. Never change the original in Drive.
+5. **Check, then deliver:** `check_sync.py` must say OK, and the first and last words must be there (transcribe the output's
+   first and last minute). Then send the MP4 (H.264, AAC), the `.srt`, and a list of what was cut. The Drive connector can't
+   upload files this big, so send them in the chat. Never change the original in Drive.
 The scripts are in `tools/video/` (see its README).
