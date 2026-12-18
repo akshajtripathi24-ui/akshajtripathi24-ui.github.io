@@ -32,3 +32,16 @@ Whenever a project **starts**, **changes status**, hits a **milestone**, or a **
   sandbox: download the new `index.html` and `projects.json` from the live site, run `tools/make-app-page.js <index.html> public/index.html`,
   copy `projects.json` to `public/` (the offline copy), then checkpoint and publish.
 - Base44 serves its own `/apple-touch-icon.png`, so the app's home-screen icon is `/akshaj-tech-icon-180.png`.
+
+## YouTube videos: edit every new video the same way
+When Akshaj puts a new video in Google Drive (like "Robotics Decoded Ep. 10"), edit it like Ep. 9, without being asked for each step:
+1. **Cut mistakes and pauses:** restarts, forgotten lines and repeated phrases, and shrink pauses over 0.9 s to about half a second.
+   Keep pauses that are on purpose (like a hands-on demo).
+2. **Fix the sound:** gentle noise reduction and compression, levelled to -14 LUFS (YouTube's level), peaks under -1.5 dB.
+3. **Title card and end screen:** a 4 s title card right after the opening hook (Akshaj Tech logo, "ROBOTICS DECODED", the episode
+   number and title, the same blue look as Ep. 9, with a soft chime), and a 12 s "Thanks for watching!" end screen with room for
+   YouTube's end-screen links.
+4. **Captions:** burned in, plus an `.srt` file to upload to YouTube. Whisper mishears names and terms ("Dr. Tech" for Akshaj Tech),
+   so correct the transcript by hand, and tell Akshaj which words were guesses.
+5. **Deliver:** an MP4 (H.264, AAC), the `.srt`, and a list of what was cut. Never change the original in Drive.
+The scripts are in `tools/video/` (see its README).
