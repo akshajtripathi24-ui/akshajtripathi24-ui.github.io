@@ -239,7 +239,7 @@
       "highlights": "It combines my trash can, security system and weather station. DeepFace face recognition (encrypted, and only with everyone's permission), an Arduino Uno as the Pi's helper, and a test mode that runs everything with pretend parts.",
       "github": "https://github.com/akshajtripathi24-ui/pi-smart-home",
       "page": "https://akshajtripathi24-ui.github.io/pi-smart-home/",
-      "nextStep": "Took the build apart to test each part on its own: first the webcam and the Pi–Arduino link, then the ribbon cable and the power rails, then one part at a time with wiring-check.py. Working so far: webcam, Pi–Arduino link, power rails, green, red and white LEDs, the RGB LED (it turned out to be common anode), the buzzer, the PIR, the ultrasonic sensor, both servos, the relay with the white floodlight strip, and the Arduino's LCD, DHT22, LDR, joystick and MQ-135 air sensor. Every part works on its own now. Next: run the whole wiring check at once, put the ultrasonic sensor back at the trash can on long wires, then start the smart home.",
+      "nextStep": "Took the build apart to test each part on its own: first the webcam and the Pi–Arduino link, then the ribbon cable and the power rails, then one part at a time with wiring-check.py. Working so far: webcam, Pi–Arduino link, power rails, green, red and white LEDs, the RGB LED (it turned out to be common anode), the buzzer, the PIR, the ultrasonic sensor, both servos, the relay with the white floodlight strip, and the Arduino's LCD, DHT22, LDR, joystick and MQ-135 air sensor. Every part works, on its own and in the full wiring check, and the ultrasonic sensor is back at the trash can on long wires. Next: start the smart home and try everything from the website.",
       "grewOutOf": [
         "Automatic Trash Can",
         "Arduino Keypad Security System",
@@ -268,7 +268,7 @@
         },
         {
           "name": "Wire the parts to the T-Cobbler and the Arduino",
-          "status": "Working on it"
+          "status": "Done"
         },
         {
           "name": "Test each real part",
