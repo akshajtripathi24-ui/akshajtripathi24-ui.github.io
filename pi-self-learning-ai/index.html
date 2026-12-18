@@ -158,7 +158,7 @@
   <div class="stats reveal">
     <div class="stat"><b>102,670</b><span>numbers in its first brain</span></div>
     <div class="stat"><b>21</b><span>levels in 3 math courses</span></div>
-    <div class="stat"><b>53</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>55</b><span>problems solved (build log)</span></div>
     <div class="stat"><b>3B</b><span>chat model on the Pi 5</span></div>
   </div>
 
@@ -171,7 +171,7 @@
       <div class="card"><span class="ico">📒</span><h3>A notebook of mistakes</h3><p>Wrong answers go into a notebook and come back in later quizzes. A question leaves the notebook when it gets it right.</p></div>
       <div class="card"><span class="ico">🙋</span><h3>Ask it, and see its attention</h3><p>Type a question and watch which digits it "looked at" while writing each digit of the answer. Nobody taught it to look at the matching digits. It worked that out.</p></div>
       <div class="card"><span class="ico">💬</span><h3>A self-quizzing chatbot</h3><p>A real language model (Qwen 2.5) writes its own word problems, a math engine checks them, then it answers them. Experiments test whether its notebook helps, with real statistics.</p></div>
-      <div class="card"><span class="ico">🗨️</span><h3>Chat with it</h3><p>Saved chats with AI-written titles. It fixes your spelling, answers each question, and a math engine works out arithmetic, decimals, algebra and calculus exactly.</p></div>
+      <div class="card"><span class="ico">🗨️</span><h3>Chat with it</h3><p>Saved chats with AI-written titles. It fixes your spelling, answers each question, and a math engine works out arithmetic, decimals, algebra and calculus exactly. For facts and recent news it looks things up on Wikipedia first, and shows you the page.</p></div>
       <div class="card"><span class="ico">🔐</span><h3>Private accounts</h3><p>Sign in with a code sent to your email (it never asks for your email password), plus optional two-step verification. Passwords are hashed with scrypt and chats are locked with AES-GCM.</p></div>
       <div class="card"><span class="ico">👻</span><h3>Guest mode</h3><p>Use it without an account. Nothing is saved, and your chats are deleted the moment you close the website.</p></div>
       <div class="card"><span class="ico">🔬</span><h3>The collapse experiment</h3><p>What happens when an AI learns only from its own writing? Round after round, it gets stranger and more repetitive, unless real writing stays in the mix.</p></div>
@@ -322,7 +322,8 @@
     <div class="models">
       <div class="model"><b>0.5B</b><span class="sub">Qwen 2.5 · about 400 MB</span><p>The first chat model, on the Pi 4: 4.9 tokens a second once the Docking AI was paused (it was 0.9 before).</p></div>
       <div class="model"><b>1.5B</b><span class="sub">3 times bigger · 1.1 GB</span><p>Too slow to use all day on the Pi 4. On the Pi 5: 10.9 tokens a second.</p></div>
-      <div class="model star"><b>3B</b><span class="sub">6 times bigger · the smartest</span><p>With a 0.5B helper that guesses the next words for it to check ("speculative decoding"): about 19% faster, word for word the same answers.</p></div>
+      <div class="model"><b>3B</b><span class="sub">6 times bigger</span><p>With a 0.5B helper that guesses the next words for it to check ("speculative decoding"): about 19% faster, word for word the same answers.</p></div>
+      <div class="model star"><b>4B</b><span class="sub">Qwen 3.5 · 2.7 GB · the smartest</span><p>On 12 questions about recent things it fixed the 3B's mistakes (it had made up a World Cup winner), with 2 small slips. About half as fast as the 3B with its helper.</p></div>
     </div>
     <div class="callouts">
       <div class="callout"><b>🌡️ It hit 83 °C.</b> The real cause: the case lid. The fan was stirring hot air inside a closed box. Lid off, and it cooled straight away. Now practice also rests at 78 °C and starts again under 70 °C.</div>
@@ -364,6 +365,8 @@
       <details><summary><span class="n">43</span><span class="t">Accounts, without ever asking for an email password</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Typing your email password into a website is exactly what scam websites ask for.</p><p class="fx">A code is sent to your email instead. Passwords: scrypt. Chats: AES-GCM. 28 of 28 steps passed.</p></div></details>
       <details><summary><span class="n">52</span><span class="t">The Pi 5 got to 83 °C</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Even with the Active Cooler, and the chatbot's practice had no heat rest.</p><p class="fx">Practice now rests at 78 °C. The real cause was the case lid: a fan needs somewhere to send the heat.</p></div></details>
       <details><summary><span class="n">53</span><span class="t">A faster 3B, without changing the model</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The 3B gave the best answers, but slowly.</p><p class="fx">A 0.5B helper guesses 3 words and the 3B checks them all at once: 11.4 → 13.6 tokens a second on the test computer, with 8 of 8 answers word for word the same.</p></div></details>
+      <details><summary><span class="n">54</span><span class="t">It didn't know anything recent, and made things up</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Its training stops before today. The 3B said the newest Raspberry Pi is the Pi 4, and made up France as the 2026 World Cup winner.</p><p class="fx">It now looks up facts and recent things on Wikipedia and answers from the page, with a link, and there's a smarter 4B model. Picking the right sentences took work. At first it found the Orange Pi page, missed the World Cup winner, and gave Everest's height from the 1850s. Now it's 5 of 5 on saved pages.</p></div></details>
+      <details><summary><span class="n">55</span><span class="t">"The 2026 World Cup hasn't happened yet"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">In December 2026, when a lookup failed, it still reasoned as if it were the year its training stopped.</p><p class="fx">Every prompt now says today's date, and it says "I don't have the newest information" instead of guessing.</p></div></details>
     </div>
   </section>
 

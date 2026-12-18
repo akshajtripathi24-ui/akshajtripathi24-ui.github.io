@@ -20,7 +20,7 @@
     "failures": [
       { "icon": "🗑️", "text": "My very first project had a bug in line 18: it told the trash can lid to open every time it powered on. I found it and fixed it with one number.", "page": "https://akshajtripathi24-ui.github.io/automatic-trash-can/" },
       { "icon": "🏠", "text": "An ultrasonic sensor that never answered froze my whole smart home: everything had power, but nothing worked. I changed the code so it never waits forever again.", "page": "https://akshajtripathi24-ui.github.io/pi-smart-home/" },
-      { "icon": "🧠", "text": "My Self-Learning AI's build log has 53 problems I ran into and fixed.", "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/" }
+      { "icon": "🧠", "text": "My Self-Learning AI's build log has 55 problems I ran into and fixed.", "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/" }
     ],
     "failuresNote": "Every project page has a build log of what went wrong and how I fixed it: more than 120 problems so far.",
     "quotes": [
@@ -208,10 +208,10 @@
         "Security"
       ],
       "what": "An AI that teaches itself. A tiny GPT starts knowing nothing and learns math by writing its own quizzes, a chatbot practices and keeps a notebook of its mistakes, and you can chat with it.",
-      "highlights": "Now on the Raspberry Pi 5 (16 GB): a 3B AI model with a smaller helper model that makes it write faster, encrypted accounts with email sign-in codes, a guest mode that forgets everything, heat safety, and a model-collapse experiment.",
+      "highlights": "Now on the Raspberry Pi 5 (16 GB): it looks up facts and recent news on Wikipedia and knows today's date, a smarter 4B AI model (or the 3B with a helper model that makes it write faster), encrypted accounts with email sign-in codes, a guest mode that forgets everything, heat safety, and a model-collapse experiment.",
       "github": "https://github.com/akshajtripathi24-ui/pi-self-learning-ai",
       "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/",
-      "nextStep": "",
+      "nextStep": "Made it know the latest: it looks things up on Wikipedia, knows today's date, and can run the smarter Qwen 3.5 4B model (build log #54 and #55). Next: install the 4B on the Pi 5.",
       "grewOutOf": [],
       "milestones": []
     },
