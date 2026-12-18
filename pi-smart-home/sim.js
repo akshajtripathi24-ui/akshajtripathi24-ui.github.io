@@ -6,7 +6,7 @@
   const CODE = ["up", "up", "down", "down", "left", "right"];
   const ARROW = { up: "^", down: "v", left: "<", right: ">" };
   const PAGES = ["home", "weather", "air", "trash", "game"];
-  const EXIT_DELAY = 6000, ENTRY_DELAY = 8000, LOCKOUTS = [10, 30, 60], GREET_EVERY = 60000, BODY_FOR = 12 * 3600000;
+  const EXIT_DELAY = 6000, ENTRY_DELAY = 8000, LOCKOUTS = [10, 30, 60], GREET_EVERY = 60000, OUTFITS = 10;
 
   // ---------- the LCD ----------
   function makeLcd(el) {
@@ -65,7 +65,7 @@
   const S = {
     mode: "disarmed", until: 0, door: "unlocked", lid: false, lidCloseAt: 0, trash: 6, best: 42, page: 0,
     menu: "menu", typed: [], typedAt: 0, wrong: 0, lockedUntil: 0, flash: null, dark: false, sees: "stranger",
-    walk: null, face: null, faceAt: 0, game: null, events: [], greetedAt: -1e9, bodyAt: -1e9,
+    walk: null, face: null, faceAt: 0, game: null, events: [], greetedAt: -1e9, wearing: 1, outfits: [],
   };
   const now = () => performance.now();
   const clock = () => new Date().toTimeString().slice(0, 5);
@@ -159,15 +159,22 @@
       S.mode = "checking"; S.until = t + ENTRY_DELAY; S.face = null; S.faceAt = t + 2200;
       log("Motion! The camera is looking for a safe face.");
     }
-    if (S.mode === "checking" && !S.face && t >= S.faceAt) {
-      // a body counts only if the face was seen in the last 12 hours (on the real Pi: 12 h; it learns the clothes then)
-      S.face = S.sees === "safe" ? "safe face" : S.sees === "stranger" ? "stranger" : S.sees === "back" ? (t - S.bodyAt < BODY_FOR ? "safe body" : "a body it doesn't know") : "no face";
+    // it looks again while it has no face to go by, so turning round to face the camera still works (not after a stranger's face)
+    if ((S.mode === "checking" || S.mode === "alarm") && (!S.face || S.face === "no face" || S.face === "a body it doesn't know") && t >= S.faceAt) {
+      // a body counts only in an outfit it has seen Akshaj's face in (on the real Pi: his last 10 outfits, each for 30 days)
+      const was = S.face;
+      S.face = S.sees === "safe" ? "safe face" : S.sees === "stranger" ? "stranger" : S.sees === "back" ? (S.outfits.includes(S.wearing) ? "safe body" : "a body it doesn't know") : "no face";
+      S.faceAt = t + 2200;
       if (S.face === "safe face" || S.face === "safe body") {
+        const stopped = S.mode === "alarm";
         S.mode = "armed"; S.walk = null;
-        if (S.face === "safe face") { S.bodyAt = t; log("Safe face: Akshaj. No alarm: still armed, door still locked. It also learned today's clothes."); }
-        else log("Safe body: Akshaj from behind (today's clothes match in 2 photos). No alarm: still armed.");
+        if (S.face === "safe face") {
+          const isNew = !S.outfits.includes(S.wearing);
+          if (isNew) S.outfits = [S.wearing, ...S.outfits].slice(0, OUTFITS);
+          log(`Safe face: Akshaj. ${stopped ? "The alarm stopped" : "No alarm"}: still armed, door still locked.${isNew ? " It also learned this outfit." : ""}`);
+        } else log(`Safe body: Akshaj from behind (an outfit it has seen him in, in 2 photos). ${stopped ? "The alarm stopped" : "No alarm"}: still armed.`);
         if (t - S.greetedAt > GREET_EVERY) { S.greetedAt = t; S.flash = ["welcome", t + 4000]; beep(900, 0.12); }
-      } else log(`Camera: ${S.face === "stranger" ? "a stranger" : S.face === "no face" ? "no face" : "someone from behind, but it hasn't seen Akshaj's face today"}. Type the code!`);
+      } else if (S.face !== was) log(`Camera: ${S.face === "stranger" ? "a stranger" : S.face === "no face" ? "no face" : "someone from behind, in clothes it hasn't seen Akshaj's face in"}. ${S.face === "stranger" ? "Type the code!" : "Type the code, or face the camera."}`);
     }
     if (S.mode === "checking" && t >= S.until) {
       S.mode = "alarm"; log("ALARM! Siren, floodlight, and 📱 a phone alert.");
@@ -238,6 +245,7 @@
     if (a === "arm") arm("the website");
     if (a === "disarm") disarm("the website", false);
     if (a === "unlock") { S.door = "unlocked"; log("Door unlocked from the website."); }
+    if (a === "clothes") { S.wearing++; log(`👕 Akshaj changed into new clothes (outfit ${S.wearing}). From behind, it won't know him until it sees his face in them.`); }
     if (a === "dark") { S.dark = !S.dark; log(S.dark ? "It got dark: the night light turned on." : "Daytime: the night light turned off."); }
     if (a === "hand") {
       if (S.mode === "disarmed" || S.mode === "leaving") { if (!S.lid) S.trash++; S.lid = true; S.lidCloseAt = now() + 5000; log("✋ A hand! The trash lid opened."); beep(1000, 0.05); }
