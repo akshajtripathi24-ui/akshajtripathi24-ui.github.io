@@ -22,7 +22,7 @@
       { "icon": "🏠", "text": "An ultrasonic sensor that never answered froze my whole smart home: everything had power, but nothing worked. I changed the code so it never waits forever again.", "page": "https://akshajtripathi24-ui.github.io/pi-smart-home/" },
       { "icon": "🧠", "text": "My Self-Learning AI's build log has 55 problems I ran into and fixed.", "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/" }
     ],
-    "failuresNote": "Every project page has a build log of what went wrong and how I fixed it: more than 120 problems so far.",
+    "failuresNote": "Every project page has a build log of what went wrong and how I fixed it: more than 160 problems so far.",
     "quotes": [
       { "text": "Impossible stands for I'm possible.", "from": "IMPOSSIBLE", "to": "I'M POSSIBLE", "why": "The word says it itself: add an apostrophe and a space, and \"impossible\" becomes \"I'm possible\". Something only looks impossible until you start working on it." },
       { "icon": "🛤️", "text": "If there is a will, there is always a way.", "why": "If you're willing to do something, there will always be a way to do well and even excel at it." },
