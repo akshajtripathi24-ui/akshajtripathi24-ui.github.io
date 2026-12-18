@@ -6,7 +6,7 @@
   const CODE = ["up", "up", "down", "down", "left", "right"];
   const ARROW = { up: "^", down: "v", left: "<", right: ">" };
   const PAGES = ["home", "weather", "air", "trash", "game"];
-  const EXIT_DELAY = 6000, ENTRY_DELAY = 8000, LOCKOUTS = [10, 30, 60];
+  const EXIT_DELAY = 6000, ENTRY_DELAY = 8000, LOCKOUTS = [10, 30, 60], QUIET = 120000;
 
   // ---------- the LCD ----------
   function makeLcd(el) {
@@ -65,7 +65,7 @@
   const S = {
     mode: "disarmed", until: 0, door: "unlocked", lid: false, lidCloseAt: 0, trash: 6, best: 42, page: 0,
     menu: "menu", typed: [], typedAt: 0, wrong: 0, lockedUntil: 0, flash: null, dark: false, sees: "stranger",
-    walk: null, face: null, faceAt: 0, game: null, events: [],
+    walk: null, face: null, faceAt: 0, game: null, events: [], quietUntil: 0,
   };
   const now = () => performance.now();
   const clock = () => new Date().toTimeString().slice(0, 5);
@@ -77,12 +77,12 @@
 
   function arm(by) {
     if (S.mode !== "disarmed") return;
-    S.mode = "leaving"; S.until = now() + EXIT_DELAY; S.door = "locked"; S.lid = false;
+    S.mode = "leaving"; S.until = now() + EXIT_DELAY; S.door = "locked"; S.lid = false; S.quietUntil = 0;
     log(`Armed by ${by}. ${EXIT_DELAY / 1000} s to leave. Door locked.`); beep(1200, 0.1);
   }
   function disarm(by, unlock) {
     if (S.mode === "disarmed") return;
-    S.mode = "disarmed"; S.face = null; S.walk = null;
+    S.mode = "disarmed"; S.face = null; S.walk = null; S.quietUntil = 0;
     if (unlock) S.door = "unlocked";
     log(`Disarmed by ${by}.` + (unlock ? " Door unlocked." : "")); beep(900, 0.12);
   }
@@ -155,15 +155,15 @@
     }
     if (S.lid && t > S.lidCloseAt) { S.lid = false; }
     if (S.mode === "leaving" && t >= S.until) { S.mode = "armed"; log("Armed. The PIR is watching."); beep(1500, 0.08); }
-    if (S.mode === "armed" && S.walk && t - S.walk.start > 600) {
+    if (S.mode === "armed" && S.walk && t - S.walk.start > 600 && t >= S.quietUntil) {
       S.mode = "checking"; S.until = t + ENTRY_DELAY; S.face = null; S.faceAt = t + 2200;
       log("Motion! The camera is looking for a safe face.");
     }
     if (S.mode === "checking" && !S.face && t >= S.faceAt) {
       S.face = S.sees === "safe" ? "safe face" : S.sees === "stranger" ? "stranger" : "no face";
       if (S.face === "safe face") {
-        S.mode = "disarmed"; S.walk = null; S.flash = ["welcome", t + 4000];
-        log("Safe face: Akshaj. Alarm off, but the door stays locked."); beep(900, 0.12);
+        S.mode = "armed"; S.walk = null; S.flash = ["welcome", t + 4000]; S.quietUntil = t + QUIET;
+        log("Safe face: Akshaj. No alarm: the house stays armed and the door stays locked. Motion is ignored for 2 minutes."); beep(900, 0.12);
       } else log(`Camera: ${S.face === "stranger" ? "a stranger" : "no face"}. Type the code!`);
     }
     if (S.mode === "checking" && t >= S.until) {
@@ -187,7 +187,8 @@
     else {
       const p = PAGES[S.page];
       const light = S.dark ? 9 : 79;
-      lines = p === "home" ? [(S.mode[0].toUpperCase() + S.mode.slice(1)).padEnd(10) + clock(), "Door " + S.door]
+      lines = p === "home" ? [(S.mode[0].toUpperCase() + S.mode.slice(1)).padEnd(10) + clock(),
+        S.mode === "armed" && t < S.quietUntil ? "Hi Akshaj" : "Door " + S.door]
         : p === "weather" ? ["Temp 21.5C 71F", "Humidity 45%"]
         : p === "air" ? ["Air: good", `Light ${light}% ${S.dark ? "dark" : "day"}`]
         : p === "trash" ? ["Trash can", `Opened ${S.trash} today`]
@@ -243,6 +244,8 @@
       S.walk = { start: now() };
       if (S.mode === "disarmed") log("🚶 Someone walked up (the alarm is off, so nothing happens).");
       else if (S.mode === "leaving") log("🚶 Still leaving: motion doesn't count yet.");
+      else if (S.mode === "armed" && now() < S.quietUntil)
+        log(`🚶 Motion, but Akshaj was just seen: ignored for ${Math.ceil((S.quietUntil - now()) / 1000)} more s.`);
     }
   });
   $("soundBtn").addEventListener("click", (e) => {
