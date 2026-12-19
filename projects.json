@@ -29,6 +29,44 @@
       { "icon": "💪", "text": "Never give up.", "why": "Every failure gets you one step closer to something that works. I almost didn't try robotics at all, and now look where I am." }
     ]
   },
+  "kits": [
+    {
+      "icon": "🍓",
+      "name": "CanaKit Raspberry Pi 5 Starter Kit PRO, Turbine Black (128GB)",
+      "url": "https://www.amazon.com/dp/B0CRSNCJ6Y",
+      "for": [
+        "Pi Smart Home",
+        "Pi Self-Learning AI (FILE 02)"
+      ],
+      "has": "A Raspberry Pi 5 (8 GB), a 128GB microSD card with Raspberry Pi OS, a case with a fan and a heatsink (they do the Active Cooler's job), a 45 W power supply and two micro-HDMI cables.",
+      "note": "8 GB is plenty; mine has 16 GB."
+    },
+    {
+      "icon": "🥧",
+      "name": "CanaKit Raspberry Pi 4 Starter Kit (4 GB)",
+      "url": "https://www.canakit.com/raspberry-pi-4-starter-kit.html",
+      "for": [
+        "Pi Space Station Tracker",
+        "Pi Docking AI",
+        "Pi Stock Tracker",
+        "Pi AutoFix"
+      ],
+      "has": "A Raspberry Pi 4 (4 GB), a 32GB microSD card, a case with a fan, heatsinks, a 3.5 A power supply and a micro-HDMI cable.",
+      "note": "Everything my Pi 4 projects need."
+    },
+    {
+      "icon": "🧰",
+      "name": "ELEGOO UNO R3 Most Complete Starter Kit",
+      "url": "https://www.amazon.com/dp/B01CZTLHGE",
+      "for": [
+        "Automatic Trash Can",
+        "Arduino Keypad Security System",
+        "Pi Smart Home"
+      ],
+      "has": "An Uno-compatible board, breadboards, jumper wires, LEDs, resistors, buttons, an ultrasonic sensor, a servo, a PIR sensor, a joystick, a keypad, buzzers, a relay, photoresistors and a breadboard power module.",
+      "note": "Not in it: a 16×2 LCD with an I2C backpack (Security System and Smart Home), and a few Smart Home parts like the DHT22, MQ-135, 12 V relay and LED strip. Each project page lists exactly what else to get."
+    }
+  ],
   "projects": [
     {
       "group": "finished",
