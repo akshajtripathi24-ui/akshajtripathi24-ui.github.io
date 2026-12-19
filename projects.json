@@ -32,14 +32,14 @@
   "kits": [
     {
       "icon": "🍓",
-      "name": "CanaKit Raspberry Pi 5 Starter Kit PRO, Turbine Black (128GB)",
-      "url": "https://www.amazon.com/dp/B0CRSNCJ6Y",
+      "name": "RasTech Raspberry Pi 5 16GB Kit (64GB edition)",
+      "url": "https://www.amazon.com/dp/B0DSP2FVY8",
       "for": [
         "Pi Smart Home",
         "Pi Self-Learning AI (FILE 02)"
       ],
-      "has": "A Raspberry Pi 5 (8 GB), a 128GB microSD card with Raspberry Pi OS, a case with a fan and a heatsink (they do the Active Cooler's job), a 45 W power supply and two micro-HDMI cables.",
-      "note": "8 GB is plenty; mine has 16 GB."
+      "has": "A Raspberry Pi 5 with 16 GB, a 64GB microSD card, the Active Cooler, a Pi 5 case, a 27 W power supply and two micro-HDMI cables.",
+      "note": "16 GB, like mine. The card is smaller than my 128GB one, but 64GB is plenty."
     },
     {
       "icon": "🥧",
