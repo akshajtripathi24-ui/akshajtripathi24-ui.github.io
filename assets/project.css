@@ -113,6 +113,9 @@ dialog.zoom p { margin: 0; padding: 10px 14px; font: 500 13px var(--mono); color
 .parts input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--good); }
 .parts .nm { font-weight: 600; }
 .parts .ds { display: block; font-size: 13px; color: var(--muted); }
+.parts .buy { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.parts .buy a { font: 600 12px var(--mono); color: var(--accent); text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; background: #0a1a2e; }
+.parts .buy a:hover, .parts .buy a:focus-visible { border-color: var(--accent); }
 .parts .pin { font: 700 11px var(--mono); color: var(--accent); background: #0d2238; border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
 .parts input:checked ~ span .nm { text-decoration: line-through; color: var(--muted); }
 .parts label:has(input:checked) { border-color: rgba(74, 222, 128, .45); background: rgba(74, 222, 128, .06); }
