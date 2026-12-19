@@ -188,7 +188,7 @@ pre.snip { margin: 10px 0; padding: 14px 16px; border-radius: 10px; border: 1px 
 <main class="wrap">
   <header class="hero">
     <div>
-      <div class="kicker"><span class="dot"></span>Open source · Stage 1 done · Raspberry Pi 4 + a laptop</div>
+      <div class="kicker"><span class="dot"></span>Open source · Doesn't work well yet · Raspberry Pi 4 + a laptop</div>
       <h1>Pi <span class="grad">AutoFix</span></h1>
       <p class="lead">An AI coding helper that tests its own code and keeps fixing it until every test passes. A free AI on my laptop writes the code <b>and</b> the tests. My Raspberry Pi runs them in a locked-down sandbox and sends every error back, again and again, until it all works. Then it plants small bugs to check the tests are any good. 100% free and private: no accounts, no API keys.</p>
       <div class="badges"><span class="badge">Raspberry Pi 4</span><span class="badge">Python</span><span class="badge">Ollama</span><span class="badge">qwen2.5-coder</span><span class="badge">unittest</span><span class="badge">Mutation testing</span><span class="badge">Sandbox</span></div>
@@ -196,6 +196,7 @@ pre.snip { margin: 10px 0; padding: 14px 16px; border-radius: 10px; border: 1px 
         <a class="btn primary" href="#try">▶ Watch it fix code</a>
         <a class="btn" href="https://github.com/akshajtripathi24-ui/pi-autofix" target="_blank" rel="noopener">View on GitHub ↗</a>
       </div>
+      <div class="callout" style="margin-top:16px"><b>⚠️ Honest note:</b> AutoFix doesn't work well yet, and I haven't worked on it much. Everything here is what I built so far. The code is public, so you can try it, but expect it to get things wrong.</div>
     </div>
     <div style="position:relative">
       <div class="frame"><img src="images/attempts.png" data-zoom alt="A Pi AutoFix job: attempt 1 failed 2 of 4 tests, with the test output showing 2216 != 1994 and 6 != 4; attempt 2 passed all 4 tests" width="992" height="834"></div>
@@ -498,6 +499,7 @@ break</code></pre></div></details>
   <section id="start" class="reveal">
     <div class="head"><p class="label">Get started</p><h2>Up and running in five steps</h2>
       <p>Steps 1 and 2 are on the laptop (Windows shown; Mac works too). Steps 3 to 5 are on the Pi over SSH.</p></div>
+    <div class="callout" style="margin:0 0 16px"><b>⚠️ Honest note:</b> AutoFix doesn't work well yet, and I haven't worked on it much. Everything here is what I built so far. The code is public, so you can try it, but expect it to get things wrong.</div>
     <div class="steps">
       <div class="step"><h3>Install Ollama and the AI model</h3><p>Download Ollama from <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a> and install it. If it asks you to sign in, choose to use it locally. Then in Command Prompt:</p>
         <div class="code"><pre>ollama pull qwen2.5-coder:3b</pre></div></div>

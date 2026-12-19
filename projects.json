@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "githubProfile": "https://github.com/akshajtripathi24-ui",
   "app": "https://akshajtech.base44.app",
   "channel": {
@@ -104,7 +104,7 @@
       "order": 4,
       "icon": "🛠️",
       "name": "Pi AutoFix",
-      "status": "Done",
+      "status": "Doesn't work well yet",
       "boards": [
         "Raspberry Pi 4"
       ],
@@ -115,10 +115,10 @@
         "Websites & dashboards"
       ],
       "what": "An AI coding helper that tests its own code and keeps fixing it until every test passes.",
-      "highlights": "It writes the code and its tests, turns your own examples into locked tests, runs everything in a locked-down sandbox on the Pi, and plants small bugs to check the tests are good enough to catch them.",
+      "highlights": "⚠️ Honest note: It doesn't work well yet, and I haven't worked on it much. What I built so far: it writes the code and its tests, turns your own examples into locked tests, runs everything in a locked-down sandbox on the Pi, and plants small bugs to check the tests are good enough to catch them.",
       "github": "https://github.com/akshajtripathi24-ui/pi-autofix",
       "page": "https://akshajtripathi24-ui.github.io/pi-autofix/",
-      "nextStep": "",
+      "nextStep": "Not working on it right now. It doesn't work well yet, and I haven't worked on it much.",
       "grewOutOf": [],
       "milestones": []
     },
