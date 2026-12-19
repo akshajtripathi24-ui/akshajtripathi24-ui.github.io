@@ -95,7 +95,7 @@
     <a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="40" rx="10" fill="#06101f" stroke="#22d3ee" stroke-width="4"/><circle cx="24" cy="34" r="5" fill="#22d3ee"/><circle cx="40" cy="34" r="5" fill="#22d3ee"/><path d="M32 4v10" stroke="#22d3ee" stroke-width="4"/></svg><span>AKSHAJ TECH</span></a>
     <div class="navlinks">
       <a href="#features">Features</a><a href="#try">Try it</a><a href="#spot">Spot it</a><a href="#how">How it works</a>
-      <a href="#versions">Versions</a><a href="#log">Build log</a><a href="#start">Get started</a>
+      <a href="#versions">Versions</a><a href="#log">Build log</a><a href="#parts">Parts</a><a href="#start">Get started</a>
     </div>
     <a class="btn small gh" href="https://github.com/akshajtripathi24-ui/pi-space-station-tracker" target="_blank" rel="noopener">GitHub ↗</a>
   </div>
@@ -306,6 +306,25 @@
       <details><summary><span class="n">21</span><span class="t">"Venus: Super bright, like Venus"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The brightness words were written for spacecraft.</p><p class="fx">For Venus itself: "Super bright, the brightest planet".</p></div></details>
       <details><summary><span class="n">22</span><span class="t">Mercury "5:16 PM to 5:16 PM"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Mercury was above the trees for only a few minutes after dark.</p><p class="fx">"Around 5:16 PM, only for a short time".</p></div></details>
       <details><summary><span class="n">29</span><span class="t">Starlink: "HTTP Error 404"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The TLE format has room for 5-digit catalog numbers, and the world has run out: new Starlinks have 6 digits.</p><p class="fx">Starlink uses CelesTrak's newer OMM format. Lesson: 50-year-old data formats can run out of room, like Y2K.</p></div></details>
+    </div>
+  </section>
+
+  <section id="parts" class="reveal">
+    <div class="head"><p class="label">Parts</p><h2>What you need</h2>
+      <p>No sensors or wires: just the Pi 4 and its extras. Tick the parts off as you collect them: this page remembers your list.</p></div>
+    <div class="panel">
+      <div class="parts-top"><b id="ss-parts-count">0 of 8 parts ready</b><div class="meter"><i id="ss-parts-bar"></i></div></div>
+      <ul class="parts" data-checklist="ss-parts">
+        <li><label><input type="checkbox"><span><span class="nm">Raspberry Pi 4 (4 GB)</span><span class="ds">Runs the tracker and its website all day.</span><span class="buy"><a href="https://www.raspberrypi.com/products/raspberry-pi-4-model-b/" target="_blank" rel="noopener">Raspberry Pi 4 ↗</a></span></span><span class="pin">needed</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">32GB microSD card</span><span class="ds">Raspberry Pi OS, the code and your spotter log</span><span class="buy"><a href="https://www.raspberrypi.com/products/sd-cards/" target="_blank" rel="noopener">Raspberry Pi SD cards ↗</a></span></span><span class="pin">needed</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Official 15 W power supply</span><span class="ds">The USB-C one made for the Pi 4. It runs all day and night</span><span class="buy"><a href="https://www.raspberrypi.com/products/type-c-power-supply/" target="_blank" rel="noopener">15 W power supply ↗</a></span></span><span class="pin">needed</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Case with a fan</span><span class="ds">Keeps the Pi cool, since it runs all day and night</span><span class="buy"><a href="https://www.amazon.com/s?k=Raspberry+Pi+4+case+with+fan" target="_blank" rel="noopener">Pi 4 case with fan ↗</a></span></span><span class="pin">recommended</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Heatsinks</span><span class="ds">Small stick-on heatsinks for the chips, so the fan has less to do</span><span class="buy"><a href="https://www.amazon.com/s?k=Raspberry+Pi+4+heatsink+set" target="_blank" rel="noopener">Pi 4 heatsinks ↗</a></span></span><span class="pin">recommended</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Micro-HDMI cable</span><span class="ds">To plug the Pi 4 into a screen (first start only, if you skip Wi-Fi and SSH in Raspberry Pi Imager)</span><span class="buy"><a href="https://www.raspberrypi.com/products/micro-hdmi-to-standard-hdmi-a-cable/" target="_blank" rel="noopener">Micro-HDMI cable ↗</a></span></span><span class="pin">first start</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">A phone</span><span class="ds">For pass alerts, with the free ntfy app</span><span class="buy"><a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy app ↗</a></span></span><span class="pin">for alerts</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Home Wi-Fi</span><span class="ds">For the satellite data, the cloud forecast and the website</span></span><span class="pin">needed</span></label></li>
+      </ul>
+      <p class="muted" style="font-size:13px;margin-top:12px">Links: the official page for Raspberry Pi, Arduino and Adafruit parts. The small modules are made by lots of brands, so those links are a store search: any brand with the same part number works.</p>
     </div>
   </section>
 
