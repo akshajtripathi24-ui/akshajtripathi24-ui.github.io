@@ -20,7 +20,7 @@
     "failures": [
       { "icon": "🗑️", "text": "My very first project had a bug in line 18: it told the trash can lid to open every time it powered on. I found it and fixed it with one number.", "page": "https://akshajtripathi24-ui.github.io/automatic-trash-can/" },
       { "icon": "🏠", "text": "An ultrasonic sensor that never answered froze my whole smart home: everything had power, but nothing worked. I changed the code so it never waits forever again.", "page": "https://akshajtripathi24-ui.github.io/pi-smart-home/" },
-      { "icon": "🧠", "text": "My Self-Learning AI's build log has 55 problems I ran into and fixed.", "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/" }
+      { "icon": "🧠", "text": "My Self-Learning AI's build log has 56 problems I ran into and fixed.", "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/" }
     ],
     "failuresNote": "Every project page has a build log of what went wrong and how I fixed it: more than 160 problems so far.",
     "quotes": [
@@ -249,7 +249,7 @@
       "highlights": "Now on the Raspberry Pi 5 (16 GB): it looks up facts and recent news on Wikipedia and knows today's date, a smarter 4B AI model (or the 3B with a helper model that makes it write faster), encrypted accounts with email sign-in codes, a guest mode that forgets everything, heat safety, and a model-collapse experiment.",
       "github": "https://github.com/akshajtripathi24-ui/pi-self-learning-ai",
       "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/",
-      "nextStep": "Made it know the latest: it looks things up on Wikipedia, knows today's date, and can run the smarter Qwen 3.5 4B model (build log #54 and #55). Next: install the 4B on the Pi 5.",
+      "nextStep": "Made it know the latest: it looks things up on Wikipedia, knows today's date, and can run the smarter Qwen 3.5 4B model (build log #54 and #55). On the Pi it still said it didn't know about the iPhone 17 and 18: \"iPhone\" starts with a small letter, so it wasn't seen as a name and never looked up. Now it looks up names like that, gets a page for each of two things (\"the iPhone 17 and 18\"), and answers from them with a link to each (build log #56). Next: install the 4B on the Pi 5.",
       "grewOutOf": [],
       "milestones": []
     },
