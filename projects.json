@@ -181,7 +181,16 @@
       "page": "https://akshajtripathi24-ui.github.io/pi-space-station-tracker/",
       "nextStep": "",
       "grewOutOf": [],
-      "milestones": []
+      "milestones": [
+        {
+          "name": "Build and test it",
+          "status": "Done"
+        },
+        {
+          "name": "Film the video",
+          "status": ""
+        }
+      ]
     },
     {
       "group": "finished",
@@ -205,7 +214,16 @@
       "page": "https://akshajtripathi24-ui.github.io/pi-docking-ai/",
       "nextStep": "",
       "grewOutOf": [],
-      "milestones": []
+      "milestones": [
+        {
+          "name": "Build and test it",
+          "status": "Done"
+        },
+        {
+          "name": "Film the video",
+          "status": ""
+        }
+      ]
     },
     {
       "group": "finished",
