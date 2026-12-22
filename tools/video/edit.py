@@ -11,7 +11,7 @@ MANUAL = [tuple(c) for c in CFG.get("cuts", [])]
 PROTECT = [tuple(p) for p in CFG.get("protect", [])]
 RELAXED = [tuple(p) for p in CFG.get("relaxed", [])]
 words = [w for s in json.load(open("words_large.json")) for w in s["words"]]
-END = max(w["e"] for w in words) + 0.6
+END = CFG.get("end", max(w["e"] for w in words) + 0.6)   # where the video ends (set it when the last words run to the end of the recording)
 sil = [tuple(map(float, l.split())) for l in open("silences.tsv")]
 cuts = [(a, b) for a, b, _ in MANUAL]
 for s, e in sil:
