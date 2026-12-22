@@ -36,6 +36,8 @@ Needs: ffmpeg, Python 3 with `faster-whisper` (for `transcribe.py`), Node with P
    **Every video gets both cards**, not just Robotics Decoded. For a build video:
    `SERIES="Akshaj Tech Builds" OUTRO_SUB="Subscribe for more builds" CARD_W=1920 ./make_cards.sh cards "" "<title>" "<subtitle>"`
    (`CARD_W=1920` makes 1080p cards, to match a 1080p video.)
+   For a **YouTube Short**: `VERTICAL=1 SERIES="Akshaj Tech Shorts" TITLE_LEN=2 OUTRO_LEN=3 ./make_cards.sh cards "" "<title>" "<subtitle>"`
+   (1080×1920 cards; Shorts get shorter cards, since viewers swipe away fast and Shorts can't show end-screen links).
 9. `./assemble.sh <episode folder> <cards folder> "<output>.mp4"`: joins everything, cleans the sound (noise reduction,
    compression, -14 LUFS), adds the chimes and burns in the captions.
 10. **Check it before sending:** `python check_sync.py "<output>.mp4"` must say OK, with the sound within 0.03 s everywhere.
