@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "githubProfile": "https://github.com/akshajtripathi24-ui",
   "app": "https://akshajtech.base44.app",
   "channel": {
@@ -318,6 +318,62 @@
         },
         {
           "name": "Film the video",
+          "status": ""
+        }
+      ]
+    },
+    {
+      "group": "upcoming",
+      "order": 2,
+      "icon": "🤖",
+      "name": "Pi LitterBot",
+      "status": "Planning",
+      "boards": [
+        "Raspberry Pi 5"
+      ],
+      "skills": [
+        "Python",
+        "AI",
+        "Sensors",
+        "Motors & servos",
+        "3D printing"
+      ],
+      "what": "An indoor robot that drives around a room, spots litter with its camera, picks it up with a claw and drops it in its own bin. The big sibling of my automatic trash can.",
+      "highlights": "Designed from scratch in OpenSCAD: 16 parts to 3D print (about 210 g of PLA), a three-servo claw arm, wheel encoders, an emergency stop, bumpers and cliff sensors. About $150 of parts, with the Pi 5 and webcam borrowed from my smart home. It uses an idea from every Robotics Decoded episode, and it will be the Season 1 finale. Nothing is printed or tested yet.",
+      "github": "",
+      "page": "https://akshajtripathi24-ui.github.io/pi-litterbot/",
+      "nextStep": "Buy the parts, then print the fit test.",
+      "grewOutOf": [
+        "Automatic Trash Can",
+        "Pi Smart Home"
+      ],
+      "milestones": [
+        {
+          "name": "Pick every part",
+          "status": "Done"
+        },
+        {
+          "name": "Design the 3D-printed chassis",
+          "status": "Done"
+        },
+        {
+          "name": "Buy the parts",
+          "status": ""
+        },
+        {
+          "name": "Print the fit test, then every part",
+          "status": ""
+        },
+        {
+          "name": "Build and wire it",
+          "status": ""
+        },
+        {
+          "name": "Write and test the code",
+          "status": ""
+        },
+        {
+          "name": "Film the Season 1 finale",
           "status": ""
         }
       ]

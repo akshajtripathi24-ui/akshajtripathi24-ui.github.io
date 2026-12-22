@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pi LitterBot · Akshaj Tech</title>
+<meta name="description" content="An indoor robot that finds litter, picks it up with a claw and drops it in its own bin. A Raspberry Pi 5, a 3D-printed chassis and about $150 of parts.">
+<meta property="og:title" content="Pi LitterBot · Akshaj Tech">
+<meta property="og:description" content="A litter-picking robot designed from scratch: 3D-printed chassis, a three-servo claw arm, and an idea from every Robotics Decoded episode.">
+<meta property="og:image" content="https://akshajtripathi24-ui.github.io/pi-litterbot/img/view_iso.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E🤖%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/project.css">
+<style>
+.renders { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.renders figure { margin: 0; }
+.tablewrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); }
+table.pins { width: 100%; border-collapse: collapse; font: 500 13px var(--mono); }
+table.pins th, table.pins td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.pins th { color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; background: #040b17; }
+table.pins td b { color: var(--accent); }
+.files { display: flex; flex-wrap: wrap; gap: 8px; }
+.files a { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line2); font: 600 12px var(--mono); }
+@media (max-width: 800px) { .renders { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Page">
+  <div class="wrap">
+    <a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="40" rx="10" fill="#06101f" stroke="#22d3ee" stroke-width="4"/><circle cx="24" cy="34" r="5" fill="#22d3ee"/><circle cx="40" cy="34" r="5" fill="#22d3ee"/><path d="M32 4v10" stroke="#22d3ee" stroke-width="4"/></svg><span>AKSHAJ TECH</span></a>
+    <div class="navlinks">
+      <a href="#features">Features</a><a href="#design">Design</a><a href="#parts">Parts</a><a href="#wiring">Wiring</a><a href="#log">Build log</a>
+    </div>
+    <a class="btn small gh" href="https://docs.google.com/spreadsheets/d/1_WUbHeE6TsP1S_aSCVuKfqO52w2cA5GVpOF-mwSgq0I/edit" target="_blank" rel="noopener">Parts sheet ↗</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <div class="kicker"><span class="dot"></span>Designed · Not built yet · Raspberry Pi 5</div>
+      <h1>Pi <span class="grad">LitterBot</span></h1>
+      <p class="lead">A robot that drives around a room, spots litter with its camera, picks it up with a claw and drops it in its own bin. It's the big sibling of my first ever project, the automatic trash can, and it uses an idea from every episode of Robotics Decoded.</p>
+      <div class="badges"><span class="badge">Raspberry Pi 5</span><span class="badge">3D printed</span><span class="badge">OpenSCAD</span><span class="badge">Python</span></div>
+      <div class="btns">
+        <a class="btn primary" href="#design">See the design</a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1_WUbHeE6TsP1S_aSCVuKfqO52w2cA5GVpOF-mwSgq0I/edit" target="_blank" rel="noopener">Parts and wiring sheet ↗</a>
+      </div>
+    </div>
+    <div class="frame"><img src="img/view_iso.png" data-zoom alt="A 3D render of LitterBot: two decks on pillars, two wheels, a claw arm at the front right and a bin at the front left" width="1600" height="1100"></div>
+  </header>
+
+  <div class="callouts">
+    <div class="callout"><b>Not built yet.</b> Everything on this page is a design on the computer. No part has been printed, and nothing has been tested on a real robot. The first print is a small fit test, to check the holes and pockets before the big parts.</div>
+  </div>
+
+  <div class="stats reveal">
+    <div class="stat"><b>16</b><span>parts to 3D print</span></div>
+    <div class="stat"><b>$150</b><span>of parts to buy</span></div>
+    <div class="stat"><b>~210 g</b><span>of PLA</span></div>
+    <div class="stat"><b>5</b><span>problems solved (build log)</span></div>
+  </div>
+
+  <section id="features" class="reveal">
+    <div class="head"><p class="label">Features</p><h2>What it will do</h2>
+      <p>The parts are chosen so each job can be built and tested on its own.</p></div>
+    <div class="cards">
+      <div class="card"><span class="ico">👀</span><h3>See the litter</h3><p>A USB webcam on top looks at the floor in front. An AI will draw a box around paper balls, bottle caps and wrappers.</p></div>
+      <div class="card"><span class="ico">🦾</span><h3>Claw arm</h3><p>Three MG90S metal-gear servos: one turns the arm, one lifts it, one closes the claw. It reaches the floor about 9 cm in front of the robot.</p></div>
+      <div class="card"><span class="ico">🗑️</span><h3>Its own bin</h3><p>The arm lifts what it picked up, turns, and drops it into a bin on the front left of the robot.</p></div>
+      <div class="card"><span class="ico">🛞</span><h3>Drives itself</h3><p>Two TT gear motors with printed encoder discs, so it knows how far each wheel turned. A steel ball caster at the back.</p></div>
+      <div class="card"><span class="ico">🛑</span><h3>Safety first</h3><p>A big red emergency stop that cuts the motor power, bumper switches on the front corners, and cliff sensors so it never drives off a step.</p></div>
+      <div class="card"><span class="ico">🙂</span><h3>A face</h3><p>An OLED screen for eyes, and an ultrasonic sensor that sees walls and furniture.</p></div>
+    </div>
+  </section>
+
+  <section id="design" class="reveal">
+    <div class="head"><p class="label">Design</p><h2>The 3D-printed chassis</h2>
+      <p>All 16 parts are in one OpenSCAD file, where every size is a number with a name, so changing the print clearance or a sensor's position means changing one number. Every part fits a 180 × 180 mm bed and prints without supports.</p></div>
+    <div class="renders">
+      <figure><img src="img/view_side.png" data-zoom alt="Side view: wheels and the caster ball both touch the floor, the arm reaches down in front" loading="lazy" width="1400" height="900"><figcaption>Side view. The wheels and the caster ball both touch the floor.</figcaption></figure>
+      <figure><img src="img/claw_side.png" data-zoom alt="Close-up of the claw: a moving finger closes down onto a fixed finger" loading="lazy" width="1200" height="800"><figcaption>The claw. The yellow finger turns on a servo and closes onto the fixed pink one.</figcaption></figure>
+      <figure><img src="img/view_top.png" data-zoom alt="Top view: the Pi on the right, the breadboard on the left, the e-stop at the back, the bin and the arm at the front" loading="lazy" width="1400" height="1000"><figcaption>From the top: the Pi, the breadboard, the e-stop, the bin and the arm.</figcaption></figure>
+      <figure><img src="img/all_parts.png" data-zoom alt="All the printed parts laid out flat" loading="lazy" width="1800" height="1100"><figcaption>Every printed part.</figcaption></figure>
+    </div>
+    <div class="panel" style="margin-top:22px">
+      <p class="label">Download the files</p>
+      <div class="files">
+        <a href="cad/litterbot.scad">litterbot.scad (the design)</a>
+        <a href="stl/fit_test.stl">fit_test.stl (print first)</a>
+        <a href="stl/base.stl">base.stl</a><a href="stl/top_deck.stl">top_deck.stl</a><a href="stl/pillar.stl">pillar.stl ×4</a>
+        <a href="stl/face_panel.stl">face_panel.stl</a><a href="stl/bin.stl">bin.stl</a>
+        <a href="stl/caster_post.stl">caster_post.stl</a><a href="stl/caster_ring.stl">caster_ring.stl</a>
+        <a href="stl/encoder_disc.stl">encoder_disc.stl ×2</a><a href="stl/encoder_bracket_left.stl">encoder_bracket_left.stl</a><a href="stl/encoder_bracket_right.stl">encoder_bracket_right.stl</a>
+        <a href="stl/corner_bracket_left.stl">corner_bracket_left.stl</a><a href="stl/corner_bracket_right.stl">corner_bracket_right.stl</a>
+        <a href="stl/turntable.stl">turntable.stl</a><a href="stl/arm.stl">arm.stl</a><a href="stl/finger.stl">finger.stl</a>
+      </div>
+      <p class="note">Print settings, how to lay each part on the bed, and the build steps are in the <a href="https://docs.google.com/spreadsheets/d/1_WUbHeE6TsP1S_aSCVuKfqO52w2cA5GVpOF-mwSgq0I/edit" target="_blank" rel="noopener">parts sheet</a>.</p>
+    </div>
+  </section>
+
+  <section id="parts" class="reveal">
+    <div class="head"><p class="label">Parts</p><h2>What to buy</h2>
+      <p>Tick them off as they arrive: this page remembers your list. The Pi 5 and the webcam are borrowed from my smart home.</p></div>
+    <div class="panel">
+      <div class="parts-top"><b id="lb-parts-count">0 of 17 parts ready</b><div class="meter"><i id="lb-parts-bar"></i></div></div>
+      <ul class="parts" data-checklist="lb-parts">
+        <li><label><input type="checkbox"><span><span class="nm">TT gear motors + wheels (4 sets)</span><span class="ds">Drive the two wheels. Dual shaft: the encoder disc goes on the other end</span><span class="buy"><a href="https://www.amazon.com/dp/B099Z85573" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 2</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">TB6612FNG motor driver (3)</span><span class="ds">Sets each motor's speed and direction</span><span class="buy"><a href="https://www.amazon.com/dp/B08J3S6G2N" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 1</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Slotted speed sensors (10)</span><span class="ds">Count the slots in the printed encoder discs</span><span class="buy"><a href="https://www.amazon.com/dp/B0CHDRF497" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 2</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">MG90S metal-gear servos (4)</span><span class="ds">Turn, lift and close the claw</span><span class="buy"><a href="https://www.amazon.com/dp/B0CP98TZJ2" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 3</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">HC-SR04 ultrasonic (2)</span><span class="ds">Sees walls ahead</span><span class="buy"><a href="https://www.amazon.com/dp/B0B1MJJLJP" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 1</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">TCRT5000 IR sensors (10)</span><span class="ds">Cliff sensors that look at the floor</span><span class="buy"><a href="https://www.amazon.com/dp/B08YRCR6ML" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 2</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">KW12-3 roller switches (10)</span><span class="ds">Bumpers on the front corners</span><span class="buy"><a href="https://www.amazon.com/dp/B07X142VGC" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 2</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">22 mm emergency stop</span><span class="ds">Cuts the motor and servo power</span><span class="buy"><a href="https://www.amazon.com/dp/B07C4YCYRZ" target="_blank" rel="noopener">Amazon ↗</a></span></span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">0.96" OLED screen</span><span class="ds">The robot's eyes</span><span class="buy"><a href="https://www.amazon.com/dp/B06XRBTBTB" target="_blank" rel="noopener">Amazon ↗</a></span></span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">3/4" steel balls (6)</span><span class="ds">For the printed caster</span><span class="buy"><a href="https://www.amazon.com/dp/B008L3V098" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 1</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">M2–M4 screw kit</span><span class="ds">M2.5 for the Pi, M2 for switches, M3 for the rest</span><span class="buy"><a href="https://www.amazon.com/dp/B0G8F366MV" target="_blank" rel="noopener">Amazon ↗</a></span></span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">M3 × 30 mm screws</span><span class="ds">For the motors (the kit stops at 20 mm)</span><span class="buy"><a href="https://www.amazon.com/dp/B0FS1Q352H" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 4</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">4 × AA battery holder</span><span class="ds">Motor and servo power, separate from the Pi</span><span class="buy"><a href="https://www.amazon.com/dp/B07T7MTRZX" target="_blank" rel="noopener">Amazon ↗</a></span></span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">1000 µF capacitors</span><span class="ds">Smooths the servo power</span><span class="buy"><a href="https://www.amazon.com/dp/B089R4QWR3" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 1</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">400-point breadboard</span><span class="ds">The wiring hub on the top deck</span><span class="buy"><a href="https://www.amazon.com/dp/B01EV640I6" target="_blank" rel="noopener">Amazon ↗</a></span></span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Jumper wires</span><span class="ds">About 40 of them</span><span class="buy"><a href="https://www.amazon.com/dp/B01EV70C78" target="_blank" rel="noopener">Amazon ↗</a></span></span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">10000 mAh power bank</span><span class="ds">Powers the Pi. Any USB-C bank with 5 V / 3 A, smaller than 105 × 70 mm</span><span class="buy"><a href="https://www.amazon.com/dp/B09176JCKZ" target="_blank" rel="noopener">Amazon ↗</a></span></span></label></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="wiring" class="reveal">
+    <div class="head"><p class="label">Wiring</p><h2>Which pin goes where</h2>
+      <p>GPIO numbers are the Pi's BCM numbers. Every wire, with notes, is on the Wiring tab of the parts sheet.</p></div>
+    <div class="tablewrap">
+      <table class="pins">
+        <thead><tr><th>Part</th><th>Pi GPIO</th><th>Pi pin</th></tr></thead>
+        <tbody>
+          <tr><td>Motor driver STBY / PWMA / AIN1 / AIN2</td><td><b>25 / 19 / 23 / 24</b></td><td>22 / 35 / 16 / 18</td></tr>
+          <tr><td>Motor driver PWMB / BIN1 / BIN2</td><td><b>21 / 5 / 6</b></td><td>40 / 29 / 31</td></tr>
+          <tr><td>Encoders left / right</td><td><b>16 / 20</b></td><td>36 / 38</td></tr>
+          <tr><td>Servos: yaw / lift / claw</td><td><b>12 / 13 / 18</b></td><td>32 / 33 / 12</td></tr>
+          <tr><td>HC-SR04 TRIG / ECHO (through 1 kΩ + 2 kΩ)</td><td><b>17 / 27</b></td><td>11 / 13</td></tr>
+          <tr><td>Cliff sensors left / right</td><td><b>22 / 10</b></td><td>15 / 19</td></tr>
+          <tr><td>Bumpers left / right</td><td><b>4 / 9</b></td><td>7 / 21</td></tr>
+          <tr><td>E-stop "pressed" contact</td><td><b>7</b></td><td>26</td></tr>
+          <tr><td>OLED SDA / SCL</td><td><b>2 / 3</b></td><td>3 / 5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callouts">
+      <div class="callout"><b>⚠️ The 6 V battery rail only powers the motors and servos.</b> It never touches the Pi's 5 V or 3.3 V pins. Only the grounds join.</div>
+      <div class="callout info"><b>ℹ️ Why two batteries?</b> Motors and servos pull big bursts of current. On their own AA pack, those bursts can't make the Pi restart, and the e-stop can cut them without turning the Pi off.</div>
+    </div>
+  </section>
+
+  <section id="log" class="reveal">
+    <div class="head"><p class="label">Build log</p><h2>What went wrong, and how I fixed it</h2>
+      <p>So far these are design problems, found in the 3D model before printing anything.</p></div>
+    <div class="log">
+      <details><summary><span class="n">01</span><span class="t">The wheels cover the motor's outer side</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A TT motor's wheel sits right against its outer face, so there was no room for a clamp on that side. The screw kit's longest M3 screw is 20 mm, too short to go through the motor.</p><p class="fx">Each motor bolts to a tab on its inner side with two M3 × 30 mm screws (a separate pack). The tab has a long slot, so the motor's two holes line up wherever they are.</p></div></details>
+      <details><summary><span class="n">02</span><span class="t">The first power bank was too long</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The first power bank I picked was 150 mm long, and the space under the top deck is about 100 mm.</p><p class="fx">A smaller 10000 mAh bank, held with a strap. Any bank up to 105 × 70 mm fits.</p></div></details>
+      <details><summary><span class="n">03</span><span class="t">No robot-sized ball caster</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Every ball caster I found on Amazon was for furniture.</p><p class="fx">A printed caster that holds a 3/4 inch steel ball. Its height is worked out from the wheel size, so the robot sits level.</p></div></details>
+      <details><summary><span class="n">04</span><span class="t">A screwdriver couldn't reach the turntable's screw</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The stand for the lift servo was right over the screw that holds the turntable on the yaw servo.</p><p class="fx">The stand moved 4 mm off centre. The turntable gets screwed on first, then the lift servo goes in.</p></div></details>
+      <details><summary><span class="n">05</span><span class="t">The claw's fingers would have passed each other</span><span class="chev">▶</span></summary><div class="body"><p class="pb">In the close-up, the two fingers were side by side, like scissors, so they would slide past each other instead of gripping.</p><p class="fx">The fixed finger is wider, so the moving finger closes onto it, and both have lips at the tips.</p></div></details>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="head"><p class="label">More projects</p><h2>Where it came from</h2></div>
+    <div class="more">
+      <a href="../automatic-trash-can/"><span>🗑️</span>Automatic Trash Can</a>
+      <a href="../pi-smart-home/"><span>🏠</span>Pi Smart Home</a>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="head"><p class="label">More projects</p><h2>Every project page</h2></div>
+    <div class="more" data-more><a href="../"><span>🤖</span>All my projects</a></div>
+  </section>
+</main>
+
+<footer><div><b>AKSHAJ TECH</b></div><div>Pi LitterBot · MIT License · <span id="year">2026</span></div></footer>
+<script src="../assets/project.js"></script>
+</body>
+</html>
