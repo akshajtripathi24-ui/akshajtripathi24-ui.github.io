@@ -33,6 +33,9 @@ Needs: ffmpeg, Python 3 with `faster-whisper` (for `transcribe.py`), Node with P
    timeline.
 7. `python cut_parts.py cfr.mkv`: cuts the kept pieces into `parts/`.
 8. `./make_cards.sh cards <episode> "<title>" ["<subtitle>"]`: makes the title card and the end screen.
+   **Every video gets both cards**, not just Robotics Decoded. For a build video:
+   `SERIES="Akshaj Tech Builds" OUTRO_SUB="Subscribe for more builds" CARD_W=1920 ./make_cards.sh cards "" "<title>" "<subtitle>"`
+   (`CARD_W=1920` makes 1080p cards, to match a 1080p video.)
 9. `./assemble.sh <episode folder> <cards folder> "<output>.mp4"`: joins everything, cleans the sound (noise reduction,
    compression, -14 LUFS), adds the chimes and burns in the captions.
 10. **Check it before sending:** `python check_sync.py "<output>.mp4"` must say OK, with the sound within 0.03 s everywhere.

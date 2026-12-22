@@ -34,6 +34,8 @@ Whenever a project **starts**, **changes status**, hits a **milestone**, or a **
 - Base44 serves its own `/apple-touch-icon.png`, so the app's home-screen icon is `/akshaj-tech-icon-180.png`.
 
 ## YouTube videos: edit every new video the same way
+**Every single video gets the title card and the end card** (Akshaj said so, Dec 2026): Robotics Decoded episodes, build videos
+(series line "Akshaj Tech Builds" instead of "Robotics Decoded EP. n"), and any other upload. Never skip them.
 When Akshaj puts a new video in Google Drive (like "Robotics Decoded Ep. 10"), edit it like Ep. 9, without being asked for each step:
 1. **Cut mistakes and pauses:** restarts, forgotten lines and repeated phrases, and shrink pauses over 0.9 s to about half a second.
    Keep pauses that are on purpose (like a hands-on demo).
