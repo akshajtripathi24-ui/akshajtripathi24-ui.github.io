@@ -57,10 +57,10 @@ table.pins td b { color: var(--accent); }
   </div>
 
   <div class="stats reveal">
-    <div class="stat"><b>16</b><span>parts to 3D print</span></div>
-    <div class="stat"><b>$150</b><span>of parts to buy</span></div>
+    <div class="stat"><b>17</b><span>parts to 3D print</span></div>
+    <div class="stat"><b>0</b><span>things to solder</span></div>
     <div class="stat"><b>~210 g</b><span>of PLA</span></div>
-    <div class="stat"><b>5</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>6</b><span>problems solved (build log)</span></div>
   </div>
 
   <section id="features" class="reveal">
@@ -71,14 +71,14 @@ table.pins td b { color: var(--accent); }
       <div class="card"><span class="ico">🦾</span><h3>Claw arm</h3><p>Three MG90S metal-gear servos: one turns the arm, one lifts it, one closes the claw. It reaches the floor about 9 cm in front of the robot.</p></div>
       <div class="card"><span class="ico">🗑️</span><h3>Its own bin</h3><p>The arm lifts what it picked up, turns, and drops it into a bin on the front left of the robot.</p></div>
       <div class="card"><span class="ico">🛞</span><h3>Drives itself</h3><p>Two TT gear motors with printed encoder discs, so it knows how far each wheel turned. A steel ball caster at the back.</p></div>
-      <div class="card"><span class="ico">🛑</span><h3>Safety first</h3><p>A big red emergency stop that cuts the motor power, bumper switches on the front corners, and cliff sensors so it never drives off a step.</p></div>
+      <div class="card"><span class="ico">🛑</span><h3>Safety first</h3><p>A big red emergency stop that cuts the motor power, pre-wired bumper switches on the front corners, and cliff sensors so it never drives off a step.</p></div>
       <div class="card"><span class="ico">🙂</span><h3>A face</h3><p>An OLED screen for eyes, and an ultrasonic sensor that sees walls and furniture.</p></div>
     </div>
   </section>
 
   <section id="design" class="reveal">
     <div class="head"><p class="label">Design</p><h2>The 3D-printed chassis</h2>
-      <p>All 16 parts are in one OpenSCAD file, where every size is a number with a name, so changing the print clearance or a sensor's position means changing one number. Every part fits a 180 × 180 mm bed and prints without supports.</p></div>
+      <p>All 17 parts are in one OpenSCAD file, where every size is a number with a name, so changing the print clearance or a sensor's position means changing one number. Every part fits a 180 × 180 mm bed and prints without supports.</p></div>
     <div class="renders">
       <figure><img src="img/view_side.png" data-zoom alt="Side view: wheels and the caster ball both touch the floor, the arm reaches down in front" loading="lazy" width="1400" height="900"><figcaption>Side view. The wheels and the caster ball both touch the floor.</figcaption></figure>
       <figure><img src="img/claw_side.png" data-zoom alt="Close-up of the claw: a moving finger closes down onto a fixed finger" loading="lazy" width="1200" height="800"><figcaption>The claw. The yellow finger turns on a servo and closes onto the fixed pink one.</figcaption></figure>
@@ -94,7 +94,7 @@ table.pins td b { color: var(--accent); }
         <a href="stl/face_panel.stl">face_panel.stl</a><a href="stl/bin.stl">bin.stl</a>
         <a href="stl/caster_post.stl">caster_post.stl</a><a href="stl/caster_ring.stl">caster_ring.stl</a>
         <a href="stl/encoder_disc.stl">encoder_disc.stl ×2</a><a href="stl/encoder_bracket_left.stl">encoder_bracket_left.stl</a><a href="stl/encoder_bracket_right.stl">encoder_bracket_right.stl</a>
-        <a href="stl/corner_bracket_left.stl">corner_bracket_left.stl</a><a href="stl/corner_bracket_right.stl">corner_bracket_right.stl</a>
+        <a href="stl/cliff_bracket_left.stl">cliff_bracket_left.stl</a><a href="stl/cliff_bracket_right.stl">cliff_bracket_right.stl</a><a href="stl/yaw_riser.stl">yaw_riser.stl</a>
         <a href="stl/turntable.stl">turntable.stl</a><a href="stl/arm.stl">arm.stl</a><a href="stl/finger.stl">finger.stl</a>
       </div>
       <p class="note">Print settings, how to lay each part on the bed, and the build steps are in the <a href="https://docs.google.com/spreadsheets/d/1_WUbHeE6TsP1S_aSCVuKfqO52w2cA5GVpOF-mwSgq0I/edit" target="_blank" rel="noopener">parts sheet</a>.</p>
@@ -103,21 +103,21 @@ table.pins td b { color: var(--accent); }
 
   <section id="parts" class="reveal">
     <div class="head"><p class="label">Parts</p><h2>What to buy</h2>
-      <p>Tick them off as they arrive: this page remembers your list. The Pi 5 and the webcam are borrowed from my smart home.</p></div>
+      <p>Tick them off as they arrive: this page remembers your list. Nothing needs soldering: every part plugs in or screws in. The Pi 5 and the webcam are borrowed from my smart home. It comes to about $157.</p></div>
     <div class="panel">
       <div class="parts-top"><b id="lb-parts-count">0 of 17 parts ready</b><div class="meter"><i id="lb-parts-bar"></i></div></div>
       <ul class="parts" data-checklist="lb-parts">
         <li><label><input type="checkbox"><span><span class="nm">TT gear motors + wheels (4 sets)</span><span class="ds">Drive the two wheels. Dual shaft: the encoder disc goes on the other end</span><span class="buy"><a href="https://www.amazon.com/dp/B099Z85573" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 2</span></label></li>
-        <li><label><input type="checkbox"><span><span class="nm">TB6612FNG motor driver (3)</span><span class="ds">Sets each motor's speed and direction</span><span class="buy"><a href="https://www.amazon.com/dp/B08J3S6G2N" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 1</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">TB6612FNG motor driver, pins soldered on (2)</span><span class="ds">Sets each motor's speed and direction. Pushes straight into the breadboard</span><span class="buy"><a href="https://www.amazon.com/dp/B0HFMH9T4L" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 1</span></label></li>
         <li><label><input type="checkbox"><span><span class="nm">Slotted speed sensors (10)</span><span class="ds">Count the slots in the printed encoder discs</span><span class="buy"><a href="https://www.amazon.com/dp/B0CHDRF497" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 2</span></label></li>
         <li><label><input type="checkbox"><span><span class="nm">MG90S metal-gear servos (4)</span><span class="ds">Turn, lift and close the claw</span><span class="buy"><a href="https://www.amazon.com/dp/B0CP98TZJ2" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 3</span></label></li>
         <li><label><input type="checkbox"><span><span class="nm">HC-SR04 ultrasonic (2)</span><span class="ds">Sees walls ahead</span><span class="buy"><a href="https://www.amazon.com/dp/B0B1MJJLJP" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 1</span></label></li>
         <li><label><input type="checkbox"><span><span class="nm">TCRT5000 IR sensors (10)</span><span class="ds">Cliff sensors that look at the floor</span><span class="buy"><a href="https://www.amazon.com/dp/B08YRCR6ML" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 2</span></label></li>
-        <li><label><input type="checkbox"><span><span class="nm">KW12-3 roller switches (10)</span><span class="ds">Bumpers on the front corners</span><span class="buy"><a href="https://www.amazon.com/dp/B07X142VGC" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 2</span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">Limit switch modules with cables (6)</span><span class="ds">Bumpers on the front corners. Pre-wired, with a light</span><span class="buy"><a href="https://www.amazon.com/dp/B07PCN6T6F" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 2</span></label></li>
         <li><label><input type="checkbox"><span><span class="nm">22 mm emergency stop</span><span class="ds">Cuts the motor and servo power</span><span class="buy"><a href="https://www.amazon.com/dp/B07C4YCYRZ" target="_blank" rel="noopener">Amazon ↗</a></span></span></label></li>
         <li><label><input type="checkbox"><span><span class="nm">0.96" OLED screen</span><span class="ds">The robot's eyes</span><span class="buy"><a href="https://www.amazon.com/dp/B06XRBTBTB" target="_blank" rel="noopener">Amazon ↗</a></span></span></label></li>
         <li><label><input type="checkbox"><span><span class="nm">3/4" steel balls (6)</span><span class="ds">For the printed caster</span><span class="buy"><a href="https://www.amazon.com/dp/B008L3V098" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 1</span></label></li>
-        <li><label><input type="checkbox"><span><span class="nm">M2–M4 screw kit</span><span class="ds">M2.5 for the Pi, M2 for switches, M3 for the rest</span><span class="buy"><a href="https://www.amazon.com/dp/B0G8F366MV" target="_blank" rel="noopener">Amazon ↗</a></span></span></label></li>
+        <li><label><input type="checkbox"><span><span class="nm">M2–M4 screw kit</span><span class="ds">M2.5 for the Pi, M2 for the OLED, M3 for the rest</span><span class="buy"><a href="https://www.amazon.com/dp/B0G8F366MV" target="_blank" rel="noopener">Amazon ↗</a></span></span></label></li>
         <li><label><input type="checkbox"><span><span class="nm">M3 × 30 mm screws</span><span class="ds">For the motors (the kit stops at 20 mm)</span><span class="buy"><a href="https://www.amazon.com/dp/B0FS1Q352H" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 4</span></label></li>
         <li><label><input type="checkbox"><span><span class="nm">4 × AA battery holder</span><span class="ds">Motor and servo power, separate from the Pi</span><span class="buy"><a href="https://www.amazon.com/dp/B07T7MTRZX" target="_blank" rel="noopener">Amazon ↗</a></span></span></label></li>
         <li><label><input type="checkbox"><span><span class="nm">1000 µF capacitors</span><span class="ds">Smooths the servo power</span><span class="buy"><a href="https://www.amazon.com/dp/B089R4QWR3" target="_blank" rel="noopener">Amazon ↗</a></span></span><span class="pin">use 1</span></label></li>
@@ -162,6 +162,7 @@ table.pins td b { color: var(--accent); }
       <details><summary><span class="n">03</span><span class="t">No robot-sized ball caster</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Every ball caster I found on Amazon was for furniture.</p><p class="fx">A printed caster that holds a 3/4 inch steel ball. Its height is worked out from the wheel size, so the robot sits level.</p></div></details>
       <details><summary><span class="n">04</span><span class="t">A screwdriver couldn't reach the turntable's screw</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The stand for the lift servo was right over the screw that holds the turntable on the yaw servo.</p><p class="fx">The stand moved 4 mm off centre. The turntable gets screwed on first, then the lift servo goes in.</p></div></details>
       <details><summary><span class="n">05</span><span class="t">The claw's fingers would have passed each other</span><span class="chev">▶</span></summary><div class="body"><p class="pb">In the close-up, the two fingers were side by side, like scissors, so they would slide past each other instead of gripping.</p><p class="fx">The fixed finger is wider, so the moving finger closes onto it, and both have lips at the tips.</p></div></details>
+      <details><summary><span class="n">06</span><span class="t">Two parts would have needed soldering</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The rule is no soldering. The first motor driver's listing didn't say its pins were soldered on (boards like it often come with loose pins), and the KW12 bumper switches have bare metal tabs.</p><p class="fx">A TB6612 listed as "pre-soldered pin header version", and 3D-printer limit switch modules that come with their cables. The modules are small boards, so they screw under the front corners through a slot in the deck. That needed room, so the yaw servo moved up onto a printed riser and the bin got a bit smaller. It added $7.38.</p></div></details>
     </div>
   </section>
 

@@ -36,9 +36,13 @@ pillar_h = 55;
 top_t = 5;
 top_x0 = -114; top_x1 = 20; top_W = 114;
 pillars = [[-30, 48], [-30, -48], [-70, 48], [-70, -48]];
-yaw_c = [70, -30];                      // yaw servo body centre (shaft is 5.5 mm further forward)
+yaw_c = [60, -30];                      // yaw servo body centre; the servo lies along Y on a printed riser, shaft 5.5 mm toward +Y
+riser_h = 15;                           // riser height: the servo's tabs rest on it, its body stands on the deck
 caster_x = -70;
-bin_x0 = 30; bin_x1 = 82; bin_y0 = -4; bin_y1 = 52; bin_h = 36;
+bin_x0 = 30; bin_x1 = 72; bin_y0 = 0; bin_y1 = 42; bin_h = 36;
+bin_holes = [[60, 20], [68, 20]];       // where the bin screws to the deck (robot coordinates)
+end_x = 79;                             // limit switch modules: centre line, under the front corners
+cliff_y = 40;                           // cliff sensor brackets
 estop = [-95, 0];
 pi_x0 = -82; pi_y0 = -56;               // Raspberry Pi 5 corner (board 85 x 56)
 pi_holes = [[3.5, 3.5], [61.5, 3.5], [3.5, 52.5], [61.5, 52.5]];
@@ -84,18 +88,20 @@ module base() {
     // pillar screws (heads on the underside, nuts not needed: screws go into the pillar's nut)
     for (p = pillars) translate([p[0], p[1], -1]) cylinder(d = m3, h = 10);
     // yaw servo pocket
-    translate([yaw_c[0], yaw_c[1], 0]) servo_cut(deck_t);
+    for (y = [-51, -9]) translate([yaw_c[0], y, -1]) cylinder(d = m3, h = 10);   // yaw riser screws
     // bin screws
-    for (x = [bin_x0 + 10, bin_x1 - 10]) translate([x, (bin_y0 + bin_y1) / 2, -1]) cylinder(d = m3, h = 10);
+    for (h = bin_holes) translate([h[0], h[1], -1]) cylinder(d = m3, h = 10);
     // caster screws (nuts on top)
     for (a = [90, 210, 330]) translate([caster_x + 12 * cos(a), 12 * sin(a), -1]) cylinder(d = m3, h = 10);
     // encoder brackets
     for (s = [-1, 1], x = [41.5, 48.5]) translate([x, s * 16, -1]) cylinder(d = m3, h = 10);
-    // front corner brackets (cliff sensor + bumper switch)
-    for (s = [-1, 1], x = [70, 79]) translate([x, s * 46, -1]) cylinder(d = m3, h = 10);
+    // cliff sensor brackets
+    for (s = [-1, 1], x = [61, 67]) translate([x, s * cliff_y, -1]) cylinder(d = m3, h = 10);
+    // limit switch modules: their own two screws go through these slots (any hole spacing from 8 to 26 mm)
+    for (s = [-1, 1]) translate([end_x, s * 35, -1]) rotate([0, 0, 90]) slot(26, m3, 10);
     // wire holes
     for (s = [-1, 1]) translate([-20, s * 30, -1]) slot(10, 8, 10);       // motor and encoder wires
-    for (s = [-1, 1]) translate([62, s * 44, -1]) slot(8, 7, 10);         // front sensors
+    for (s = [-1, 1]) translate([75, s * 12, -1]) slot(6, 7, 10);         // front sensors
     translate([27, -15, -1]) rotate([0, 0, 90]) slot(14, 8, 10);         // main bundle up to the top deck
     translate([-80, 0, -1]) slot(12, 8, 10);                               // e-stop wires
     // hook-and-loop strap slots for the power bank (straps go round the deck)
@@ -223,17 +229,33 @@ module encoder_bracket() {   // left side; mirror([0,1,0]) for the right
 }
 
 // =====================================================================
-// 6. FRONT CORNER BRACKET: cliff sensor (TCRT5000) + bumper switch (KW12-3)
+// 6. CLIFF SENSOR BRACKET (TCRT5000), under the deck just behind each front corner.
+//    The bumpers are pre-wired limit switch modules that screw straight under the corners (no printed part).
 // =====================================================================
-module corner_bracket() {   // left side; mirror for the right
+module cliff_bracket() {   // left side; mirror for the right
   difference() {
     union() {
-      translate([66, 38, -3]) cube([20, 17, 3 + e]);           // flange under the deck
-      translate([82.5, 38, -26]) cube([3.5, 9, 26]);           // sensor plate (front face)
+      translate([58, cliff_y - 6, -3]) cube([12, 12, 3 + e]);          // flange under the deck
+      translate([66.5, cliff_y - 4, -26]) cube([3.5, 8, 26]);          // sensor plate (faces forward)
     }
-    for (x = [70, 79]) translate([x, 46, -10]) cylinder(d = m3, h = 20);
-    translate([80, 42.5, -14]) rotate([0, 90, 0]) rotate([0, 0, 90]) slot(18, m3, 10);  // vertical slot: slide the sensor up/down
-    for (y = [50 - 4.75, 50 + 4.75]) translate([82.5, y, -10]) cylinder(d = m2, h = 20); // KW12-3 switch screws
+    for (x = [61, 67]) translate([x, cliff_y, -10]) cylinder(d = m3, h = 20);
+    translate([64, cliff_y, -16]) rotate([0, 90, 0]) rotate([0, 0, 90]) slot(16, m3, 10);  // vertical slot: slide the sensor up/down
+  }
+}
+
+// =====================================================================
+// 6b. YAW RISER: holds the yaw servo on top of the deck (frees the space underneath for the bumpers)
+// =====================================================================
+module yaw_riser() {   // local: centred on the servo body, z = 0 on the deck
+  difference() {
+    union() {
+      translate([-9.4, -18, 0]) cube([18.8, 36, riser_h]);
+      translate([-9.4, -25, 0]) cube([18.8, 50, 3]);                    // feet
+    }
+    translate([-(sv_W + 0.6) / 2, -(sv_L + 0.6) / 2, -e]) cube([sv_W + 0.6, sv_L + 0.6, riser_h + 2 * e]);
+    for (s = [-1, 1]) translate([0, s * sv_hole / 2, riser_h - 8]) cylinder(d = 1.8, h = 10);   // servo tab screws
+    for (y = [-21, 21]) translate([0, y, -1]) cylinder(d = m3, h = 10);                    // to the deck
+    translate([-4, (sv_L + 0.6) / 2 - 1, -e]) cube([8, 6, 7]);                             // the servo's cable comes out here
   }
 }
 
@@ -244,14 +266,14 @@ module bin() {
   difference() {
     rbox([bin_x1 - bin_x0, bin_y1 - bin_y0, bin_h], 4);
     translate([2, 2, 2]) rbox([bin_x1 - bin_x0 - 4, bin_y1 - bin_y0 - 4, bin_h], 3);
-    for (x = [10, bin_x1 - bin_x0 - 10]) translate([x, (bin_y1 - bin_y0) / 2, -1]) { cylinder(d = m3, h = 10); translate([0, 0, 2.5]) cylinder(d = 6, h = 5); }
+    for (h = bin_holes) translate([h[0] - bin_x0, h[1] - bin_y0, -1]) { cylinder(d = m3, h = 10); translate([0, 0, 2.5]) cylinder(d = 6, h = 5); }
   }
 }
 
 // =====================================================================
 // 8. ARM: turntable (on the yaw servo) + lift servo stand, arm, claw finger
 // =====================================================================
-yaw_horn_z = 65.8;   // top of the yaw servo's horn above the floor (servo tabs resting on the deck)
+yaw_horn_z = under + deck_t + 31;   // top of the yaw servo's horn: servo body standing on the deck inside the riser
 lift_z = 21.2;       // lift shaft height above the turntable top
 module turntable() {   // local z = 0 is the turntable underside (on the horn)
   difference() {
@@ -325,7 +347,9 @@ module ghost_motor(side) {
 module assembly() {
   translate([0, 0, under]) {
     color("#3d7bff") base();
-    color("#ff8a3d") { encoder_bracket(); mirror([0, 1, 0]) encoder_bracket(); corner_bracket(); mirror([0, 1, 0]) corner_bracket(); }
+    color("#ff8a3d") { encoder_bracket(); mirror([0, 1, 0]) encoder_bracket(); cliff_bracket(); mirror([0, 1, 0]) cliff_bracket(); }
+    color("#ff8a3d") translate([yaw_c[0], yaw_c[1], deck_t]) yaw_riser();
+    for (s = [-1, 1]) color("darkgreen") translate([end_x - 8, s > 0 ? 15 : -55, -5]) cube([16, 40, 1.6]);   // limit switch modules (bought)
     color("#ff8a3d") translate([caster_x, 0, 0]) { caster_post(); caster_ring(); }
     color("silver") translate([caster_x, 0, ball_c]) sphere(d = ball_d);
     color("#ffd21f") translate([bin_x0, bin_y0, deck_t]) bin();
@@ -343,9 +367,9 @@ module assembly() {
   ghost_motor(1); ghost_motor(-1);
   for (s = [-1, 1]) color("#ff8a3d") translate([axle_x, s * (motor_in_y - 6.5 - 2), axle_z]) rotate([s > 0 ? -90 : 90, 0, 0]) encoder_disc();
   // arm at rest, reaching forward and down
-  translate([yaw_c[0] + sv_L / 2 - sv_shaft_from_end, yaw_c[1], yaw_horn_z]) {
+  translate([yaw_c[0], yaw_c[1] + sv_L / 2 - sv_shaft_from_end, yaw_horn_z]) {
     color("#ff8a3d") turntable();
-    translate([0, 7 + 12, 4 + lift_z]) rotate([0, 35, 0]) { color("#ff5c8a") arm(); color("#ffd21f") translate([arm_len, 17, 0]) rotate([-90, 0, 0]) rotate([0, 0, -8]) finger(); }
+    translate([0, 7 + 12, 4 + lift_z]) rotate([0, 50, 0]) { color("#ff5c8a") arm(); color("#ffd21f") translate([arm_len, 17, 0]) rotate([-90, 0, 0]) rotate([0, 0, -8]) finger(); }
   }
 }
 
@@ -359,8 +383,9 @@ if (part == "caster_ring") translate([0, 0, -ball_c + 4.5]) caster_ring();
 if (part == "encoder_disc") encoder_disc();
 if (part == "encoder_bracket_left") translate([0, 0, -38]) rotate([0, -90, 0]) encoder_bracket();
 if (part == "encoder_bracket_right") translate([0, 0, -38]) rotate([0, -90, 0]) mirror([0, 1, 0]) encoder_bracket();
-if (part == "corner_bracket_left") translate([0, 0, e]) rotate([180, 0, 0]) corner_bracket();
-if (part == "corner_bracket_right") translate([0, 0, e]) rotate([180, 0, 0]) mirror([0, 1, 0]) corner_bracket();
+if (part == "cliff_bracket_left") translate([0, 0, e]) rotate([180, 0, 0]) cliff_bracket();
+if (part == "yaw_riser") yaw_riser();
+if (part == "cliff_bracket_right") translate([0, 0, e]) rotate([180, 0, 0]) mirror([0, 1, 0]) cliff_bracket();
 if (part == "bin") bin();
 if (part == "turntable") turntable();
 if (part == "arm") translate([0, 0, 10]) arm();   // printed on its side: no supports needed
