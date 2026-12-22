@@ -30,7 +30,7 @@ Whenever a project **starts**, **changes status**, hits a **milestone**, or a **
 - It's always the same page as the website, so there's nothing to rebuild: push the site and the app updates by itself.
 - `sw.js` is network-first (never stale) and keeps a copy for offline. If you change what it saves, bump `CACHE` ("akshaj-tech-v2"…).
 - Base44 is no longer used (Dec 2026: Akshaj wanted something completely free with no limits). The old Base44 app
-  (https://akshajtech.base44.app, id `6b1875ae592688ebcfd95968`) only sends people to the website.
+  (https://akshajtech.base44.app, id `6b1875ae592688ebcfd95968`) only sends people to the website. Its old page builder (make-app-page.js) is deleted.
 
 ## YouTube videos: edit every new video the same way
 **Every single video gets the title card and the end card** (Akshaj said so, Dec 2026): Robotics Decoded episodes, build videos
