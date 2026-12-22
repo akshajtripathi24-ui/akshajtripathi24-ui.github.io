@@ -55,3 +55,9 @@ Needs: ffmpeg, Python 3 with `faster-whisper` (for `transcribe.py`), Node with P
   "All through the series… all through the series, we have, we have said". Check the edited video with medium.en.
 - **Whisper's word times can be off by half a second.** Find cut points from the silences, and test every cut by transcribing the result.
 - **Short clips confuse Whisper.** To check a word, transcribe at least 10 seconds around it.
+- **Webcam recordings (.webm) can have gaps in their sound.** In the Space Station Tracker video, part 8's sound lost
+  about 0.84 s over 3.7 minutes, so the voice slowly fell behind the lips and the end cut off "…keep engineering".
+  Convert every .webm first, filling the gaps so sound and picture stay matched:
+  `ffmpeg -i in.webm -vf fps=30 -af aresample=async=1:first_pts=0 -c:v libx264 -crf 16 -c:a pcm_s16le -ar 48000 -ac 1 out.mkv`,
+  and transcribe the converted file, not the .webm.
+- **When the last words run to the end of a recording,** set `"end"` in `edit_config.json` so the video doesn't stop early.
