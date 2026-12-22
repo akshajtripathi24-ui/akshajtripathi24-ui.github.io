@@ -147,7 +147,7 @@
     <div class="stat"><b>4</b><span>spacecraft to track</span></div>
     <div class="stat"><b>~1 s</b><span>pass times vs a pro library</span></div>
     <div class="stat"><b>15</b><span>spotter badges to earn</span></div>
-    <div class="stat"><b>29</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>30</b><span>problems solved (build log)</span></div>
   </div>
 
   <section id="features" class="reveal">
@@ -287,7 +287,7 @@
   </section>
 
   <section id="log" class="reveal">
-    <div class="head"><p class="label">Build log</p><h2>29 problems, and how they got fixed</h2>
+    <div class="head"><p class="label">Build log</p><h2>30 problems, and how they got fixed</h2>
       <p>Here are 16 favorites. Click one to open it. All 29 are in the <a href="https://github.com/akshajtripathi24-ui/pi-space-station-tracker/blob/main/docs/08-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
     <div class="log">
       <details><summary><span class="n">01</span><span class="t">The space-data websites were blocked</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The computer used to write the code couldn't reach CelesTrak, so there was no live data to test with.</p><p class="fx">A saved ISS orbit from 2014, with the clock set back, compared with Skyfield: positions within 0.001°, pass times within about 1 second.</p></div></details>
@@ -306,6 +306,7 @@
       <details><summary><span class="n">21</span><span class="t">"Venus: Super bright, like Venus"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The brightness words were written for spacecraft.</p><p class="fx">For Venus itself: "Super bright, the brightest planet".</p></div></details>
       <details><summary><span class="n">22</span><span class="t">Mercury "5:16 PM to 5:16 PM"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Mercury was above the trees for only a few minutes after dark.</p><p class="fx">"Around 5:16 PM, only for a short time".</p></div></details>
       <details><summary><span class="n">29</span><span class="t">Starlink: "HTTP Error 404"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The TLE format has room for 5-digit catalog numbers, and the world has run out: new Starlinks have 6 digits.</p><p class="fx">Starlink uses CelesTrak's newer OMM format. Lesson: 50-year-old data formats can run out of room, like Y2K.</p></div></details>
+      <details><summary><span class="n">30</span><span class="t">"Who's on board" was out of date</span><span class="chev">▶</span></summary><div class="body"><p class="pb">While filming the video in December 2026, the crew box still listed Butch Wilmore and Suni Williams, who came home in March 2025. The free crew list it used stopped being updated in 2024, but still answered, so nothing looked broken.</p><p class="fx">The Pi now uses a crew list that's updated whenever a crew launches or lands, with the old one as a backup, and keeps the last good list if both fail. Lesson: check when data was last changed, not just whether it arrives.</p></div></details>
     </div>
   </section>
 
@@ -352,7 +353,7 @@
   <section class="reveal">
     <div class="cta">
       <h2>Build your own</h2>
-      <p>All the code and every guide are on GitHub, MIT licensed. Data comes from CelesTrak, Open-Meteo, Open Notify, Natural Earth, OpenStreetMap and NASA. A student project, not affiliated with NASA.</p>
+      <p>All the code and every guide are on GitHub, MIT licensed. Data comes from CelesTrak, Open-Meteo, corquaid's ISS APIs (crew list), Natural Earth, OpenStreetMap and NASA. A student project, not affiliated with NASA.</p>
       <div class="btns"><a class="btn primary" href="https://github.com/akshajtripathi24-ui/pi-space-station-tracker" target="_blank" rel="noopener">akshajtripathi24-ui/pi-space-station-tracker ↗</a><a class="btn" href="../">See all my projects</a></div>
     </div>
   </section>
