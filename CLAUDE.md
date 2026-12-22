@@ -24,14 +24,13 @@ Whenever a project **starts**, **changes status**, hits a **milestone**, or a **
 - Be honest: build logs only list real problems, and demos say what is simulated or recorded.
 - Before pushing, test with Playwright at desktop and phone width: no console errors and no sideways scrolling.
 
-## The Akshaj Tech app (Base44)
-- A web app version of the main page that people can add to their home screen: https://akshajtech.base44.app
-  (Base44 app "Akshaj Tech", id `6b1875ae592688ebcfd95968`). Change it with the Base44 code tools, not the builder AI (that uses credits).
-- It loads `projects.json` live from this site, so project updates show up in the app by themselves.
-- Its page (`public/index.html` in the app) is a copy of `index.html` plus app extras. When `index.html` changes, rebuild it in the app's
-  sandbox: download the new `index.html` and `projects.json` from the live site, run `tools/make-app-page.js <index.html> public/index.html`,
-  copy `projects.json` to `public/` (the offline copy), then checkpoint and publish.
-- Base44 serves its own `/apple-touch-icon.png`, so the app's home-screen icon is `/akshaj-tech-icon-180.png`.
+## The Akshaj Tech app (free, on GitHub Pages)
+- The website itself is the app (a PWA): `manifest.webmanifest` + `sw.js` (offline helper) + the "📲 Get the app" button in `index.html`.
+  People install it from https://akshajtripathi24-ui.github.io/ (Chrome/Edge: Install; iPhone: Safari → Share → Add to Home Screen).
+- It's always the same page as the website, so there's nothing to rebuild: push the site and the app updates by itself.
+- `sw.js` is network-first (never stale) and keeps a copy for offline. If you change what it saves, bump `CACHE` ("akshaj-tech-v2"…).
+- Base44 is no longer used (Dec 2026: Akshaj wanted something completely free with no limits). The old Base44 app
+  (https://akshajtech.base44.app, id `6b1875ae592688ebcfd95968`) only sends people to the website.
 
 ## YouTube videos: edit every new video the same way
 **Every single video gets the title card and the end card** (Akshaj said so, Dec 2026): Robotics Decoded episodes, build videos

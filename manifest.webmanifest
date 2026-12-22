@@ -1,0 +1,18 @@
+{
+  "name": "Akshaj Tech",
+  "short_name": "Akshaj Tech",
+  "description": "Arduino, ESP32 and Raspberry Pi projects by Akshaj Tech: finished projects and what's coming next.",
+  "id": "/",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#02050c",
+  "theme_color": "#02050c",
+  "categories": ["education", "technology"],
+  "icons": [
+    { "src": "/assets/akshaj-tech-logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/akshaj-tech-logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/akshaj-tech-logo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

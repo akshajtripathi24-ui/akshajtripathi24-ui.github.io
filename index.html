@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/akshaj-tech-logo-180.png">
+<meta name="theme-color" content="#02050c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Akshaj Tech">
 <title>Akshaj Tech · Projects</title>
 <meta name="description" content="Arduino, ESP32 and Raspberry Pi projects by Akshaj Tech: finished projects and what's coming next.">
 <meta property="og:title" content="Akshaj Tech · Projects">
@@ -36,6 +43,15 @@ button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 .hidden { display: none !important; }
+/* ---------- "Get the app" help box ---------- */
+.apphelp { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 5, 12, .78); }
+.apphelp-box { position: relative; max-width: 420px; width: 100%; padding: 22px 22px 16px; border-radius: 14px; border: 1px solid var(--line2);
+  background: var(--card2); box-shadow: 0 0 30px rgba(34, 211, 238, .2); }
+.apphelp-t { margin: 0 0 10px; font: 700 18px/1.3 var(--sans); color: var(--text); padding-right: 30px; }
+.apphelp-n { color: var(--muted); font-size: 14px; }
+.apphelp-x { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 22px; cursor: pointer; }
+.apphelp-x:hover { color: var(--text); background: var(--card); }
+button.btn { font: inherit; cursor: pointer; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- boot intro ---------- */
@@ -373,6 +389,7 @@ footer b { color: var(--accent); font-family: var(--disp); letter-spacing: .1em;
 <dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
 
 <script>
+const APP = { installed: matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, ask: null };
 "use strict";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -491,11 +508,9 @@ function renderStatic() {
   $("counters").innerHTML = [[fin.length, "Finished<br>projects"], [up.length, "Upcoming<br>projects"], [Object.keys(skillCount).length, "Skills<br>used"]]
     .map(([n, l]) => `<div class="counter"><b>${String(n).padStart(2, "0")}</b><span>${l}</span></div>`).join("") +
     (withPage.length ? `<a class="counter" href="#pages"><b>${String(withPage.length).padStart(2, "0")}</b><span>Project<br>pages</span></a>` : "");
-  // The "Get the app" button links to the Akshaj Tech web app, and hides itself inside the app.
-  let appHost = "";
-  try { appHost = new URL(DATA.app).hostname; } catch (e) {}
+  // The "Get the app" button installs this site as an app (it hides itself inside the app).
   $("links").innerHTML = (withPage.length ? `<a class="btn primary" href="#pages">🌐 Project pages ↓</a>` : "") +
-    (appHost && location.hostname !== appHost ? `<a class="btn" href="${esc(DATA.app)}" target="_blank" rel="noopener">📲 Get the app ↗</a>` : "") +
+    (APP.installed ? "" : `<button class="btn" id="getApp" type="button">📲 Get the app</button>`) +
     `<a class="btn" href="${esc(DATA.githubProfile)}" target="_blank" rel="noopener">All my code on GitHub ↗</a>`;
   $("pages").classList.toggle("hidden", !withPage.length);
   $("pageTiles").innerHTML = withPage.map((p) => `<a class="ptile" href="${esc(p.page)}">
@@ -629,6 +644,37 @@ fetch("projects.json", { cache: "no-cache" })
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then((d) => { DATA = d; renderStatic(); render(); })
   .catch(() => { $("finished").innerHTML = `<div class="empty">Couldn't load the projects. Try refreshing the page.</div>`; });
+</script>
+<div id="appHelp" class="apphelp hidden" role="dialog" aria-modal="true" aria-labelledby="appHelpT">
+  <div class="apphelp-box">
+    <button class="apphelp-x" id="appHelpX" type="button" aria-label="Close">×</button>
+    <p class="apphelp-t" id="appHelpT">📲 Get the Akshaj Tech app</p>
+    <p id="appHelpText"></p>
+    <p class="apphelp-n">It's free, has no ads, and updates by itself.</p>
+  </div>
+</div>
+<script>
+// ---------- the app: install button, help box, and the offline helper ----------
+(() => {
+  const help = document.getElementById("appHelp"), text = document.getElementById("appHelpText");
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(navigator.userAgent);
+  const open = (html) => { text.innerHTML = html; help.classList.remove("hidden"); document.getElementById("appHelpX").focus(); };
+  const close = () => help.classList.add("hidden");
+  document.getElementById("appHelpX").addEventListener("click", close);
+  help.addEventListener("click", (e) => { if (e.target === help) close(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); APP.ask = e; });
+  addEventListener("appinstalled", () => { const b = document.getElementById("getApp"); if (b) b.remove(); close(); });
+  document.addEventListener("click", async (e) => {
+    if (!e.target.closest || !e.target.closest("#getApp")) return;
+    if (APP.ask) { APP.ask.prompt(); try { await APP.ask.userChoice; } catch (err) {} APP.ask = null; return; }
+    if (ios) open("On iPhone or iPad, open this page in <b>Safari</b>, tap the <b>Share</b> button (the square with an arrow), then <b>Add to Home Screen</b>.");
+    else if (android) open("In <b>Chrome</b>, tap the <b>⋮</b> menu at the top right, then <b>Add to Home screen</b> (or <b>Install app</b>).");
+    else open("In <b>Chrome</b> or <b>Edge</b>, click the <b>install</b> icon at the right end of the address bar, or open the <b>⋮</b> menu and choose <b>Install Akshaj Tech</b>. On a phone, use the browser's <b>Add to Home Screen</b>.");
+  });
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+})();
 </script>
 </body>
 </html>
