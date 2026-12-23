@@ -75,3 +75,14 @@ Mapped Dec 2026 by a read-only look at the folder. Match this whenever you deliv
   and the view page stays open until Akshaj clicks "Delete forever" in Drive's Trash, so tell him to do that.
 - There is no separate full backup: the folder is the only organized copy, and the Downloads copies are on the same drive.
   The Google Drive folder "Akshaj Robotics & IoT – YouTube Backup" only holds the Ep. 1 script.
+
+## Shorts Akshaj records on his phone (WhatsApp videos, Dec 2026)
+- Filming order he follows: Birthday → Students → Coding → Robots → Prompts → Can't Do. After each recording he sends,
+  close that Short's `Youtube Shorts Info.docx` in Word on his PC and open the next one (Word COM: `$d.Close([ref]0)`, then `Start-Process`).
+  The "Short N" labels inside the docs are the old package order, not the filming order.
+- WhatsApp audio is very quiet (about -40 LUFS): find pauses from the RMS level (noise floor + 18 dB), not `silencedetect -40dB`,
+  and never trim where Whisper has a word. `check_sync.py` now scales both tracks, so quiet recordings are checked too.
+- Edit each one with `shorts/top5/compose.py` (cards from `short.html` modes, `make_cards.sh` with VERTICAL=1), then a thumbnail
+  from a frame of the recording (rembg `u2net_human_seg`; erase the black chair behind him by hand).
+- He wants every finished video uploaded to YouTube (private until he says) and saved in its folder on his PC.
+  The YouTube API quota (shared through Composio) has been exhausted since Dec 22, so give him the paste-ready fields instead.
