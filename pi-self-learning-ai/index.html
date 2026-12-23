@@ -131,7 +131,7 @@
     <a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="40" rx="10" fill="#06101f" stroke="#22d3ee" stroke-width="4"/><circle cx="24" cy="34" r="5" fill="#22d3ee"/><circle cx="40" cy="34" r="5" fill="#22d3ee"/><path d="M32 4v10" stroke="#22d3ee" stroke-width="4"/></svg><span>AKSHAJ TECH</span></a>
     <div class="navlinks">
       <a href="#features">Features</a><a href="#try">Try it</a><a href="#collapse">Collapse lab</a><a href="#how">How it works</a>
-      <a href="#experiments">Experiments</a><a href="#pi5">Pi 5</a><a href="#screens">Screens</a><a href="#log">Build log</a><a href="#parts">Parts</a><a href="#start">Get started</a>
+      <a href="#experiments">Experiments</a><a href="#pi5">Pi 5</a><a href="#v2">2.0</a><a href="#screens">Screens</a><a href="#log">Build log</a><a href="#parts">Parts</a><a href="#start">Get started</a>
     </div>
     <a class="btn small gh" href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai" target="_blank" rel="noopener">GitHub ↗</a>
   </div>
@@ -158,7 +158,7 @@
   <div class="stats reveal">
     <div class="stat"><b>102,670</b><span>numbers in its first brain</span></div>
     <div class="stat"><b>21</b><span>levels in 3 math courses</span></div>
-    <div class="stat"><b>64</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>66</b><span>problems solved (build log)</span></div>
     <div class="stat"><b>3B</b><span>chat model on the Pi 5</span></div>
   </div>
 
@@ -332,6 +332,16 @@
     </div>
   </section>
 
+  <section id="v2" class="reveal">
+    <div class="head"><p class="label">In progress</p><h2>Self-Learning AI 2.0</h2>
+      <p>A big update, built in stages from a <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/10-feature-plan.md" target="_blank" rel="noopener">644-feature plan</a>. Many of the features copy what Claude can do, rebuilt to run on the Pi. Here's what's done so far.</p></div>
+    <div class="callouts">
+      <div class="callout"><b>💬 A new design.</b> The chat opens first, like a real AI app: a sidebar on laptops, a slide-out menu on phones, a message box that stays at the bottom, and light and dark themes. It no longer loads Google Fonts, so opening it sends nothing to Google.</div>
+      <div class="callout info"><b>📏 A 998-question accuracy test.</b> Every answer can be checked exactly by Python. The first real bug it found: the AI said 640 + 94 = 738, and the answer check let it through, because it allowed 0.6% for rounding. Whole numbers now have to be exact.</div>
+      <div class="callout good"><b>🔁 Self-training.</b> It quizzes itself on Wikipedia, answers without the article, and only learns facts that pass two checks. Its mistakes come back after 1, 3, 7 and 30 days, like flashcards. Honest note: the model's brain doesn't change on a Pi. What grows is a memory of checked facts that the chat uses.</div>
+    </div>
+  </section>
+
   <section id="screens" class="reveal">
     <div class="head"><p class="label">The website</p><h2>A robot control panel</h2>
       <p>The real website, at <code>http://pi5.local:8100</code>. Click any picture to see it bigger.</p></div>
@@ -346,8 +356,8 @@
   </section>
 
   <section id="log" class="reveal">
-    <div class="head"><p class="label">Build log</p><h2>53 problems, and how they got fixed</h2>
-      <p>Here are 16 favorites. Click one to open it. The other 37 are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
+    <div class="head"><p class="label">Build log</p><h2>66 problems, and how they got fixed</h2>
+      <p>Here are 28 favorites. Click one to open it. The other 38 are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
     <div class="log">
       <details><summary><span class="n">01</span><span class="t">The gradient check failed everywhere</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A "nudge test" of the hand-written learning code disagreed on every single number, even the simplest layer.</p><p class="fx">The loss used log(probability + 0.000000001), and that tiny extra took over. Switched to log-softmax: now they agree to within 0.0000002.</p></div></details>
       <details><summary><span class="n">02</span><span class="t">"Subtracting, 2 borrows: 0%"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">It kept trying to practice a weak spot that can't exist: with 2-digit numbers you can only borrow once.</p><p class="fx">Each level now tries 4,000 random questions to find which kinds are possible, and only tracks those.</p></div></details>
@@ -376,6 +386,7 @@
       <details><summary><span class="n">62</span><span class="t">Exact answers from Python, and checking every answer</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The 4B got 27 of 32 test questions right, and every miss was something AIs are known to be bad at: "encyclopedia" has 13 letters (it's 12), 391 is prime (it's 17 × 23), July 20, 1969 was a Wednesday (a Sunday), 10 days until Christmas (4).</p><p class="fx">Python now answers 16 kinds of these exactly (letters, which number is bigger, primes, units, dates, the time, ages, Roman numerals, binary, rounding, clock times, averages), and the AI only explains them. Every answer is checked: it has to match the exact answer, or only use numbers from the looked-up facts, or it's written again, then replaced by Python's answer. Wikipedia's top 5 results are ranked by how well they match the question (films marked down unless you asked about one). The 4B went from 27 to 32 of 32.</p></div></details>
       <details><summary><span class="n">63</span><span class="t">Making it faster</span><span class="chev">▶</span></summary><div class="body"><p class="pb">I wanted at least 5 to 10 words a second. On my test computer the 4B wrote 6.6 a second, after a 6-second wait.</p><p class="fx">"Q4_0" model files, which llama.cpp rearranges for the Pi's processor, made the same 4B 32% faster (8.7 a second). The new 2B choice writes 17.3 a second with the first word after 2 seconds, and it was just as accurate in the tests (42 of 42; the 4B got 41). The instructions are 100 tokens shorter and fact answers are 1 or 2 sentences. A helper model made it slower, and re-using the last prompt doesn't work with this kind of model, so those are left out. It hasn't been timed on the Pi 5 yet.</p></div></details>
       <details><summary><span class="n">64</span><span class="t">Shorter, cleaner answers</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Reading the answers (not just checking they were right) showed made-up details in the extra sentences (Armstrong "commander on August 5, 1969", his birthday), filler ("…or we could dive into some Python projects!"), hedges on exact answers ("since my training ended, I can't verify" for Roman numerals) and math written as code ("$47 \times 38$").</p><p class="fx">Facts now get 1 or 2 sentences, exact answers aren't explained with made-up reasons, the instructions don't mention offering other help, and math is plain text ("47 × 38"). In the 42 questions: no filler, and the made-up details were gone. The small AI can still mix up a detail it reads, so every looked-up answer links its sources.</p></div></details>
+      <details><summary><span class="n">66</span><span class="t">"When was Jupiter discovered?" 1610</span><span class="chev">▶</span></summary><div class="body"><p class="pb">While self-training, it wrote that question with the answer 1610, and the checker passed it, because 1610 is in the article. But 1610 is when Jupiter's <em>moons</em> were discovered.</p><p class="fx">A second check: the AI is shown the sentence and asked if it really answers this exact question. In a test of 10 tricky cases, it caught 9.</p></div></details>
     </div>
   </section>
 
