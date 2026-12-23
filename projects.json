@@ -20,7 +20,7 @@
     "failures": [
       { "icon": "🗑️", "text": "My very first project had a bug in line 18: it told the trash can lid to open every time it powered on. I found it and fixed it with one number.", "page": "https://akshajtripathi24-ui.github.io/automatic-trash-can/" },
       { "icon": "🏠", "text": "An ultrasonic sensor that never answered froze my whole smart home: everything had power, but nothing worked. I changed the code so it never waits forever again.", "page": "https://akshajtripathi24-ui.github.io/pi-smart-home/" },
-      { "icon": "🧠", "text": "My Self-Learning AI's build log has 79 problems I ran into and fixed.", "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/" }
+      { "icon": "🧠", "text": "My Self-Learning AI's build log has 88 problems I ran into and fixed.", "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/" }
     ],
     "failuresNote": "Every project page has a build log of what went wrong and how I fixed it: more than 160 problems so far.",
     "quotes": [
@@ -267,7 +267,7 @@
       "highlights": "Now on the Raspberry Pi 5 (16 GB): it looks up facts and recent news on Wikipedia and knows today's date, a smarter 4B AI model (or the 3B with a helper model that makes it write faster), encrypted accounts with email sign-in codes, a guest mode that forgets everything, heat safety, and a model-collapse experiment.",
       "github": "https://github.com/akshajtripathi24-ui/pi-self-learning-ai",
       "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/",
-      "nextStep": "Building Self-Learning AI 2.0 from a 700-feature plan (many copy Claude's features). Done so far: a chat-first design, a 998-question accuracy test, self-training on Wikipedia, checked tables and Python tools, making pictures on the Pi, reading PDFs and documents (with a guard against files that give the AI orders), making Word, PDF, Excel and PowerPoint files and 3D-printable models, Projects, memory, artifacts and 10 chat modes (build log #65 to #79). Next: the after score, voice, and thinking mode.",
+      "nextStep": "Building Self-Learning AI 2.0 from a 700-feature plan (many copy Claude's features). Done so far: a chat-first design, a 998-question accuracy test, self-training, pictures, reading and making files, 3D models, Projects, memory, artifacts, voice, an API like Claude's, circuit boards ready for a PCB factory, and data analysis with charts (build log #65 to #88). Next: the after score, research mode, and more file types.",
       "grewOutOf": [],
       "milestones": []
     },
