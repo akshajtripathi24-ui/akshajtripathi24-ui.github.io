@@ -158,7 +158,7 @@
   <div class="stats reveal">
     <div class="stat"><b>102,670</b><span>numbers in its first brain</span></div>
     <div class="stat"><b>21</b><span>levels in 3 math courses</span></div>
-    <div class="stat"><b>66</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>79</b><span>problems solved (build log)</span></div>
     <div class="stat"><b>3B</b><span>chat model on the Pi 5</span></div>
   </div>
 
@@ -334,11 +334,14 @@
 
   <section id="v2" class="reveal">
     <div class="head"><p class="label">In progress</p><h2>Self-Learning AI 2.0</h2>
-      <p>A big update, built in stages from a <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/10-feature-plan.md" target="_blank" rel="noopener">644-feature plan</a>. Many of the features copy what Claude can do, rebuilt to run on the Pi. Here's what's done so far.</p></div>
+      <p>A big update, built in stages from a <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/10-feature-plan.md" target="_blank" rel="noopener">700-feature plan</a>. Many of the features copy what Claude can do, rebuilt to run on the Pi. Here's what's done so far.</p></div>
     <div class="callouts">
       <div class="callout"><b>💬 A new design.</b> The chat opens first, like a real AI app: a sidebar on laptops, a slide-out menu on phones, a message box that stays at the bottom, and light and dark themes. It no longer loads Google Fonts, so opening it sends nothing to Google.</div>
-      <div class="callout info"><b>📏 A 998-question accuracy test.</b> Every answer can be checked exactly by Python. The first real bug it found: the AI said 640 + 94 = 738, and the answer check let it through, because it allowed 0.6% for rounding. Whole numbers now have to be exact.</div>
+      <div class="callout info"><b>📏 A 998-question accuracy test.</b> Every answer can be checked exactly by Python. The first real bug it found: the AI said 640 + 94 = 738, and the answer check let it through, because it allowed 0.6% for rounding. Whole numbers now have to be exact. It also found the spelling fixer answering questions instead of fixing them ("Mississippi spelled backwards is ssiptissim").</div>
       <div class="callout good"><b>🔁 Self-training.</b> It quizzes itself on Wikipedia, answers without the article, and only learns facts that pass two checks. Its mistakes come back after 1, 3, 7 and 30 days, like flashcards. Honest note: the model's brain doesn't change on a Pi. What grows is a memory of checked facts that the chat uses.</div>
+      <div class="callout"><b>🎨 Pictures and 📎 files.</b> "Draw a robot on Mars" makes a picture on the Pi with SD-Turbo (Powered by Stability AI), checked by a word filter before and a picture checker after. Attach PDFs, Word, Excel or code and ask about them: answers say which pages they read, and a file can't give the AI orders (a test PDF that said "ignore all previous instructions" fooled the AI until Python started hiding those sentences).</div>
+      <div class="callout info"><b>📄 It makes real files.</b> Word, PDF, Excel (with working total formulas), PowerPoint and CSV, each opened again to check it works. And 3D models you can print: Python builds boxes, tubes and plates with exact sizes, measures the STL and checks it has no holes, because the 2B AI couldn't write working OpenSCAD.</div>
+      <div class="callout good"><b>🟣 Claude-style features.</b> Projects with instructions and files, memory you can see and edit, incognito chats, artifacts (web pages and games it writes run in a locked side panel), 10 modes like Study mode, styles, edit and continue, slash commands, starred chats, and a label on every answer: ✅ checked, 🟡 from memory or ⚠️ double-check.</div>
     </div>
   </section>
 
@@ -356,8 +359,8 @@
   </section>
 
   <section id="log" class="reveal">
-    <div class="head"><p class="label">Build log</p><h2>66 problems, and how they got fixed</h2>
-      <p>Here are 28 favorites. Click one to open it. The other 38 are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
+    <div class="head"><p class="label">Build log</p><h2>79 problems, and how they got fixed</h2>
+      <p>Here are 28 favorites. Click one to open it. The other 51 are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
     <div class="log">
       <details><summary><span class="n">01</span><span class="t">The gradient check failed everywhere</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A "nudge test" of the hand-written learning code disagreed on every single number, even the simplest layer.</p><p class="fx">The loss used log(probability + 0.000000001), and that tiny extra took over. Switched to log-softmax: now they agree to within 0.0000002.</p></div></details>
       <details><summary><span class="n">02</span><span class="t">"Subtracting, 2 borrows: 0%"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">It kept trying to practice a weak spot that can't exist: with 2-digit numbers you can only borrow once.</p><p class="fx">Each level now tries 4,000 random questions to find which kinds are possible, and only tracks those.</p></div></details>
