@@ -669,7 +669,7 @@ fetch("projects.json", { cache: "no-cache" })
   document.addEventListener("click", async (e) => {
     if (!e.target.closest || !e.target.closest("#getApp")) return;
     if (APP.ask) { APP.ask.prompt(); try { await APP.ask.userChoice; } catch (err) {} APP.ask = null; return; }
-    if (ios) open("On iPhone or iPad, open this page in <b>Safari</b>, tap the <b>Share</b> button (the square with an arrow), then <b>Add to Home Screen</b>.");
+    if (ios) open("On iPhone, open this page in <b>Safari</b>:<br>1. Tap the <b>3 lines</b> at the bottom<br>2. Tap <b>Share</b><br>3. Tap <b>View More</b><br>4. Scroll down and tap <b>Add to Home Screen</b>");
     else if (android) open("In <b>Chrome</b>, tap the <b>⋮</b> menu at the top right, then <b>Add to Home screen</b> (or <b>Install app</b>).");
     else open("In <b>Chrome</b> or <b>Edge</b>, click the <b>install</b> icon at the right end of the address bar, or open the <b>⋮</b> menu and choose <b>Install Akshaj Tech</b>. On a phone, use the browser's <b>Add to Home Screen</b>.");
   });

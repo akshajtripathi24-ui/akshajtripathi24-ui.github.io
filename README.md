@@ -14,7 +14,7 @@ Every project I've built, from my very first automatic trash can on an Arduino t
 
 It works on phones and computers, with a keyboard too, and skips the animations for people who turn motion off.
 
-**📲 It's also an app.** Tap **Get the app** to put it on your home screen (iPhone: Safari → Share → Add to Home Screen). It's free, opens full screen, works offline with the last copy, and updates by itself.
+**📲 It's also an app.** Tap **Get the app** to put it on your home screen (iPhone: in Safari, tap the 3 lines → Share → View More → Add to Home Screen). It's free, opens full screen, works offline with the last copy, and updates by itself.
 
 ## How it works
 - `index.html` is the whole page: plain HTML, CSS and JavaScript, with no libraries.
