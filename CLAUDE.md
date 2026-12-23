@@ -68,7 +68,10 @@ Mapped Dec 2026 by a read-only look at the folder. Match this whenever you deliv
 - Raw `.webm` recordings and `.srt` captions live in Downloads, and Clipchamp projects in `OneDrive\Videos\Clipchamp`, not here.
 - Never overwrite or delete an existing file without asking. Don't leave videos loose in the main folder.
 - **Ignore** `Project Folder - Photos` and any `DSC_####` photos (.JPG/.NEF): never sort, rename, move, copy or delete them.
-- This cloud session can't reach that folder (Remote Control doesn't share it with cloud sessions yet), so send files in the chat,
-  already named and grouped the way they go in the folder. Akshaj drops them in.
+- Since Dec 23 this cloud session can attach to that folder through Remote Control (computer "Akshaj"; approve each command there).
+  It can only write *text* files there. For pictures, Word files or videos: send a zip in the chat for Akshaj to extract into `E:\Akshaj`,
+  or (only if he says yes each time) the temporary Drive link: upload, share "anyone with the link", `curl.exe` into the folder,
+  check SHA-256, then set `downloadRestriction.restrictedReader` and trash the copies. **Trashing alone does NOT turn the link off**,
+  and the view page stays open until Akshaj clicks "Delete forever" in Drive's Trash, so tell him to do that.
 - There is no separate full backup: the folder is the only organized copy, and the Downloads copies are on the same drive.
   The Google Drive folder "Akshaj Robotics & IoT – YouTube Backup" only holds the Ep. 1 script.
