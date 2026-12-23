@@ -51,3 +51,24 @@ When Akshaj puts a new video in Google Drive (like "Robotics Decoded Ep. 10"), e
    first and last minute). Then send the MP4 (H.264, AAC), the `.srt`, and a list of what was cut. The Drive connector can't
    upload files this big, so send them in the chat. Never change the original in Drive.
 The scripts are in `tools/video/` (see its README).
+
+## How Akshaj backs up videos (his computer: `E:\Akshaj\Akshaj Robotics Channel`)
+Mapped Dec 2026 by a read-only look at the folder. Match this whenever you deliver a finished video, Short, thumbnail or info doc.
+- **One folder per video, named by topic. No dates in names.**
+  - Robotics Decoded: `ROBOTICS DECODED - Series\Episode N - Title\` (no leading zero, plain hyphen: "Episode 9 - How Does AI Actually Learn").
+    Episodes 11–19 already have their Info doc and thumbnail there and only need `Video.mp4`.
+  - Question of the Week: `Question Of The Weeks Youtube Shorts Info\Week N Info - Youtube Shorts\`
+  - AI Shorts: `AI Youtube Shorts Series\Title - Youtube Shorts\`
+  - Builds and other videos: their own top-level folder, named by topic. A project with a video and a Short gets one project
+    folder with `Youtube Video Info` and `Youtube Shorts Info` subfolders.
+  - Unfinished work: the folder name ends in ` - Upcoming Video - In Progress`.
+- **Exact file names** (never "edited"/"final" names):
+  - Long video: `Video.mp4`, `Video Info.docx` (title, description, script, tags, pinned comment), `Video Thumbnail.png`
+  - Short: `Youtube Short.mp4`, `Youtube Shorts Info.docx`, `Youtube Shorts Thumbnail.png` (Question of the Week may add a square post image)
+- Raw `.webm` recordings and `.srt` captions live in Downloads, and Clipchamp projects in `OneDrive\Videos\Clipchamp`, not here.
+- Never overwrite or delete an existing file without asking. Don't leave videos loose in the main folder.
+- **Ignore** `Project Folder - Photos` and any `DSC_####` photos (.JPG/.NEF): never sort, rename, move, copy or delete them.
+- This cloud session can't reach that folder (Remote Control doesn't share it with cloud sessions yet), so send files in the chat,
+  already named and grouped the way they go in the folder. Akshaj drops them in.
+- There is no separate full backup: the folder is the only organized copy, and the Downloads copies are on the same drive.
+  The Google Drive folder "Akshaj Robotics & IoT – YouTube Backup" only holds the Ep. 1 script.
