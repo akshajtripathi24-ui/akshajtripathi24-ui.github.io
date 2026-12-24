@@ -158,7 +158,7 @@
   <div class="stats reveal">
     <div class="stat"><b>102,670</b><span>numbers in its first brain</span></div>
     <div class="stat"><b>21</b><span>levels in 3 math courses</span></div>
-    <div class="stat"><b>107</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>113</b><span>problems solved (build log)</span></div>
     <div class="stat"><b>3B</b><span>chat model on the Pi 5</span></div>
   </div>
 
@@ -348,6 +348,7 @@
       <div class="callout info"><b>📊 Not just robotics.</b> Attach a spreadsheet (grades, sports stats, a science experiment) and ask "which month sold the most?" or "chart points by player". Python (pandas) works out the exact answer and draws the chart, and you can see the code it ran. The first bug: "$1,200" wasn't read as a number, so it answered about the wrong column.</div>
       <div class="callout good"><b>🎙️ Voice and 🔌 an API.</b> Press 🎤 and talk: Whisper writes it down on the Pi in about 2.5 seconds, and Piper reads answers aloud in a natural voice, so nothing you say leaves the house. Your own programs can ask Pi AI questions through an API shaped like Claude's, with keys you make in Settings (only a fingerprint of each key is saved).</div>
       <div class="callout info"><b>👀 Seeing, 🤔 thinking, 🧩 skills, 🔌 connectors and 🤖 agent mode.</b> Send a photo of a math problem: the AI reads it, and Python solves it exactly. A Think button (Off, Auto or On) lets it work through hard puzzles first. Skills are saved instructions it follows when they fit, like "Worksheet maker". Connectors let it read my other projects, like "when does the space station fly over next?" from the ISS tracker, and it asks before it reads anything. In agent mode it plans a job ("make 4 slides about honey bees"), waits for ▶ Run it, then researches, writes and makes the file step by step. Honest note: agent mode is only as good as a small model's plan, so Python checks the plan and you OK it first.</div>
+      <div class="callout good"><b>⏰ Everyday helpers.</b> "Every morning at 7, quiz me on 5 spelling words" runs by itself and shows up as a new chat. Study plans where Python works out the dates, rewrites for age 8 or 12 with the reading level measured by Python, "what changed?" between two drafts, your own /commands, a ✨ button that makes a question clearer, timers and a to-do list. Programs can use Pi AI with JSON answers and their own tools, the way they use Claude. Honest note: scheduled tasks only run while you're signed in on the Pi, because your chats are locked with your sign-in.</div>
     </div>
   </section>
 
@@ -365,8 +366,8 @@
   </section>
 
   <section id="log" class="reveal">
-    <div class="head"><p class="label">Build log</p><h2>107 problems, and how they got fixed</h2>
-      <p>Here are 29 favorites. Click one to open it. The other 78 are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
+    <div class="head"><p class="label">Build log</p><h2>113 problems, and how they got fixed</h2>
+      <p>Here are 29 favorites. Click one to open it. The other 84 are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
     <div class="log">
       <details><summary><span class="n">01</span><span class="t">The gradient check failed everywhere</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A "nudge test" of the hand-written learning code disagreed on every single number, even the simplest layer.</p><p class="fx">The loss used log(probability + 0.000000001), and that tiny extra took over. Switched to log-softmax: now they agree to within 0.0000002.</p></div></details>
       <details><summary><span class="n">02</span><span class="t">"Subtracting, 2 borrows: 0%"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">It kept trying to practice a weak spot that can't exist: with 2-digit numbers you can only borrow once.</p><p class="fx">Each level now tries 4,000 random questions to find which kinds are possible, and only tracks those.</p></div></details>
