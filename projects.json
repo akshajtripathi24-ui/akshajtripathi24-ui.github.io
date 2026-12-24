@@ -20,7 +20,7 @@
     "failures": [
       { "icon": "🗑️", "text": "My very first project had a bug in line 18: it told the trash can lid to open every time it powered on. I found it and fixed it with one number.", "page": "https://akshajtripathi24-ui.github.io/automatic-trash-can/" },
       { "icon": "🏠", "text": "An ultrasonic sensor that never answered froze my whole smart home: everything had power, but nothing worked. I changed the code so it never waits forever again.", "page": "https://akshajtripathi24-ui.github.io/pi-smart-home/" },
-      { "icon": "🧠", "text": "My Self-Learning AI's build log has 125 problems I ran into and fixed.", "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/" }
+      { "icon": "🧠", "text": "My Self-Learning AI's build log has 126 problems I ran into and fixed.", "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/" }
     ],
     "failuresNote": "Every project page has a build log of what went wrong and how I fixed it: more than 160 problems so far.",
     "quotes": [
@@ -267,7 +267,7 @@
       "highlights": "Now on the Raspberry Pi 5 (16 GB): it looks up facts and recent news on Wikipedia and knows today's date, a smarter 4B AI model (or the 3B with a helper model that makes it write faster), encrypted accounts with email sign-in codes, a guest mode that forgets everything, heat safety, and a model-collapse experiment.",
       "github": "https://github.com/akshajtripathi24-ui/pi-self-learning-ai",
       "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/",
-      "nextStep": "Building Self-Learning AI 2.0 from a 700-feature plan: 536 of 700 done so far. Score on a 998-question test: 952 before, 978 now (the gain is from Python tools; the model alone: 136 before, 133 now). Latest: big batches of about 30 features each: exact tools (Sudoku, physics, graphs, pin-outs), privacy tools, makers like quizzes and flashcards that Python checks, a safe sandbox that runs its own code, a claim checker for its answers, and file editing and translating (build log #98 to #125). Next: more Claude-style chat features, then the final bug hunt on every device.",
+      "nextStep": "Building Self-Learning AI 2.0 from a 700-feature plan: 561 of 700 done so far. Score on a 998-question test: 952 before, 978 now (the gain is from Python tools; the model alone: 136 before, 133 now). Latest: big batches of about 30 features each: exact tools (Sudoku, physics, graphs, pin-outs), privacy tools, makers like quizzes and flashcards that Python checks, a safe sandbox that runs its own code, a claim checker for its answers, file editing and translating, and a big picture upgrade with sketches and thumbnails (build log #98 to #126). Next: more Claude-style chat features, then the final bug hunt on every device.",
       "grewOutOf": [],
       "milestones": []
     },
