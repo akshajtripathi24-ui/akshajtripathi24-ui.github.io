@@ -158,7 +158,7 @@
   <div class="stats reveal">
     <div class="stat"><b>102,670</b><span>numbers in its first brain</span></div>
     <div class="stat"><b>21</b><span>levels in 3 math courses</span></div>
-    <div class="stat"><b>97</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>107</b><span>problems solved (build log)</span></div>
     <div class="stat"><b>3B</b><span>chat model on the Pi 5</span></div>
   </div>
 
@@ -347,6 +347,7 @@
       <div class="callout"><b>⚡🧠 Two brains, one port.</b> Quick questions go to the fast 2B model, and writing, explaining and code go to the smarter 4B, picked automatically for each question, with both running behind one port (llama.cpp's router mode). On my Pi the AI went from 1.9 to 4.8 words a second after a one-command checkup found the problem: an old, slow model file.</div>
       <div class="callout info"><b>📊 Not just robotics.</b> Attach a spreadsheet (grades, sports stats, a science experiment) and ask "which month sold the most?" or "chart points by player". Python (pandas) works out the exact answer and draws the chart, and you can see the code it ran. The first bug: "$1,200" wasn't read as a number, so it answered about the wrong column.</div>
       <div class="callout good"><b>🎙️ Voice and 🔌 an API.</b> Press 🎤 and talk: Whisper writes it down on the Pi in about 2.5 seconds, and Piper reads answers aloud in a natural voice, so nothing you say leaves the house. Your own programs can ask Pi AI questions through an API shaped like Claude's, with keys you make in Settings (only a fingerprint of each key is saved).</div>
+      <div class="callout info"><b>👀 Seeing, 🤔 thinking, 🧩 skills, 🔌 connectors and 🤖 agent mode.</b> Send a photo of a math problem: the AI reads it, and Python solves it exactly. A Think button (Off, Auto or On) lets it work through hard puzzles first. Skills are saved instructions it follows when they fit, like "Worksheet maker". Connectors let it read my other projects, like "when does the space station fly over next?" from the ISS tracker, and it asks before it reads anything. In agent mode it plans a job ("make 4 slides about honey bees"), waits for ▶ Run it, then researches, writes and makes the file step by step. Honest note: agent mode is only as good as a small model's plan, so Python checks the plan and you OK it first.</div>
     </div>
   </section>
 
@@ -364,8 +365,8 @@
   </section>
 
   <section id="log" class="reveal">
-    <div class="head"><p class="label">Build log</p><h2>97 problems, and how they got fixed</h2>
-      <p>Here are 28 favorites. Click one to open it. The other 69 are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
+    <div class="head"><p class="label">Build log</p><h2>107 problems, and how they got fixed</h2>
+      <p>Here are 29 favorites. Click one to open it. The other 78 are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
     <div class="log">
       <details><summary><span class="n">01</span><span class="t">The gradient check failed everywhere</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A "nudge test" of the hand-written learning code disagreed on every single number, even the simplest layer.</p><p class="fx">The loss used log(probability + 0.000000001), and that tiny extra took over. Switched to log-softmax: now they agree to within 0.0000002.</p></div></details>
       <details><summary><span class="n">02</span><span class="t">"Subtracting, 2 borrows: 0%"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">It kept trying to practice a weak spot that can't exist: with 2-digit numbers you can only borrow once.</p><p class="fx">Each level now tries 4,000 random questions to find which kinds are possible, and only tracks those.</p></div></details>
@@ -395,6 +396,7 @@
       <details><summary><span class="n">63</span><span class="t">Making it faster</span><span class="chev">▶</span></summary><div class="body"><p class="pb">I wanted at least 5 to 10 words a second. On my test computer the 4B wrote 6.6 a second, after a 6-second wait.</p><p class="fx">"Q4_0" model files, which llama.cpp rearranges for the Pi's processor, made the same 4B 32% faster (8.7 a second). The new 2B choice writes 17.3 a second with the first word after 2 seconds, and it was just as accurate in the tests (42 of 42; the 4B got 41). The instructions are 100 tokens shorter and fact answers are 1 or 2 sentences. A helper model made it slower, and re-using the last prompt doesn't work with this kind of model, so those are left out. It hasn't been timed on the Pi 5 yet.</p></div></details>
       <details><summary><span class="n">64</span><span class="t">Shorter, cleaner answers</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Reading the answers (not just checking they were right) showed made-up details in the extra sentences (Armstrong "commander on August 5, 1969", his birthday), filler ("…or we could dive into some Python projects!"), hedges on exact answers ("since my training ended, I can't verify" for Roman numerals) and math written as code ("$47 \times 38$").</p><p class="fx">Facts now get 1 or 2 sentences, exact answers aren't explained with made-up reasons, the instructions don't mention offering other help, and math is plain text ("47 × 38"). In the 42 questions: no filler, and the made-up details were gone. The small AI can still mix up a detail it reads, so every looked-up answer links its sources.</p></div></details>
       <details><summary><span class="n">66</span><span class="t">"When was Jupiter discovered?" 1610</span><span class="chev">▶</span></summary><div class="body"><p class="pb">While self-training, it wrote that question with the answer 1610, and the checker passed it, because 1610 is in the article. But 1610 is when Jupiter's <em>moons</em> were discovered.</p><p class="fx">A second check: the AI is shown the sentence and asked if it really answers this exact question. In a test of 10 tricky cases, it caught 9.</p></div></details>
+      <details><summary><span class="n">106</span><span class="t">The agent tried to "calculate" a quiz</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Asked for a study guide with 3 quiz questions, the AI's plan had a step "MATH: calculate 3 quiz questions". That isn't a calculation, so the step failed and the quiz never got written.</p><p class="fx">Python now checks the plan: a Math step without a real calculation becomes a Write step, empty steps are dropped, and the file comes last. The next run read 3 articles, wrote the guide and made a real Word file in 55 seconds.</p></div></details>
     </div>
   </section>
 
