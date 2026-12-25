@@ -158,7 +158,7 @@
   <div class="stats reveal">
     <div class="stat"><b>102,670</b><span>numbers in its first brain</span></div>
     <div class="stat"><b>21</b><span>levels in 3 math courses</span></div>
-    <div class="stat"><b>147</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>148</b><span>problems solved (build log)</span></div>
     <div class="stat"><b>3B</b><span>chat model on the Pi 5</span></div>
   </div>
 
@@ -381,8 +381,8 @@
   </section>
 
   <section id="log" class="reveal">
-    <div class="head"><p class="label">Build log</p><h2>147 problems, and how they got fixed</h2>
-      <p>Here are 29 favorites. Click one to open it. The other 118 are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
+    <div class="head"><p class="label">Build log</p><h2>148 problems, and how they got fixed</h2>
+      <p>Here are 29 favorites. Click one to open it. The other 119 are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
     <div class="log">
       <details><summary><span class="n">01</span><span class="t">The gradient check failed everywhere</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A "nudge test" of the hand-written learning code disagreed on every single number, even the simplest layer.</p><p class="fx">The loss used log(probability + 0.000000001), and that tiny extra took over. Switched to log-softmax: now they agree to within 0.0000002.</p></div></details>
       <details><summary><span class="n">02</span><span class="t">"Subtracting, 2 borrows: 0%"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">It kept trying to practice a weak spot that can't exist: with 2-digit numbers you can only borrow once.</p><p class="fx">Each level now tries 4,000 random questions to find which kinds are possible, and only tracks those.</p></div></details>
