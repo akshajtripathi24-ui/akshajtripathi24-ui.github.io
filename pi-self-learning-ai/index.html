@@ -433,20 +433,16 @@
   </section>
 
   <section id="start" class="reveal">
-    <div class="head"><p class="label">Get started</p><h2>Up and running in five steps</h2>
-      <p>On a Raspberry Pi (a Pi 5 with 8 GB or more for the 3B model). Every command has a copy button.</p></div>
+    <div class="head"><p class="label">Get started</p><h2>Up and running with one command</h2>
+      <p>On a Raspberry Pi 5 (8 GB or more is best). Every command has a copy button.</p></div>
     <div class="steps">
-      <div class="step"><h3>Install it</h3><p>It starts by itself whenever the Pi turns on.</p>
-        <div class="code"><pre>sudo apt update && sudo apt install -y git python3-numpy</pre></div>
-        <div class="code"><pre>git clone https://github.com/akshajtripathi24-ui/pi-self-learning-ai ~/selflearning</pre></div>
-        <div class="code"><pre>cd ~/selflearning && bash setup-autostart.sh</pre></div></div>
-      <div class="step"><h3>Watch it learn</h3><p>Open <code>http://pi5.local:8100</code> (or your Pi's address). The math AI is already teaching itself.</p></div>
-      <div class="step"><h3>Give the chatbot a brain</h3><p>Builds llama.cpp for your Pi and downloads the model. Use <code>0.5b</code> or <code>1.5b</code> on smaller Pis.</p>
-        <div class="code"><pre>cd ~/selflearning && bash setup-llamacpp.sh 3b</pre></div></div>
-      <div class="step"><h3>Turn on email sign-in codes</h3><p>Needs a Gmail app password (not your real password).</p>
+      <div class="step"><h3>Install everything</h3><p>Paste this one line on the Pi. It sets up the AI model, pictures, voice (with language practice), circuit boards, the Arduino compiler, the 3D-printer slicer, STEP files and an offline copy of Wikipedia, starts Pi AI, and starts it on every boot. About 30–60 minutes the first time; at the end it lists what worked.</p>
+        <div class="code"><pre>sudo apt update && sudo apt install -y git && git clone https://github.com/akshajtripathi24-ui/pi-self-learning-ai ~/selflearning && cd ~/selflearning && bash setup-all.sh</pre></div></div>
+      <div class="step"><h3>Open it</h3><p>Open <code>http://raspberrypi.local:8100</code> (or your Pi's address) on your phone or computer. On a phone you can install it as an app.</p></div>
+      <div class="step"><h3>Turn on email sign-in codes (optional)</h3><p>Needs a Gmail app password (not your real password).</p>
         <div class="code"><pre>cd ~/selflearning && python3 setup-email.py</pre></div></div>
-      <div class="step"><h3>Update it later</h3>
-        <div class="code"><pre>cd ~/selflearning && git pull && sudo systemctl restart selflearning</pre></div></div>
+      <div class="step"><h3>Update it later</h3><p>Also one command. Anything already set up is skipped.</p>
+        <div class="code"><pre>cd ~/selflearning && git pull && bash setup-all.sh</pre></div></div>
     </div>
     <div class="callouts">
       <div class="callout good"><b>🔐 Keep it at home.</b> No accounts or internet needed for the math AI and the collapse experiment. Don't forward ports on your router.</div>
