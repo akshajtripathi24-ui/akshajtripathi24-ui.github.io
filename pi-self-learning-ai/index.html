@@ -158,7 +158,7 @@
   <div class="stats reveal">
     <div class="stat"><b>102,670</b><span>numbers in its first brain</span></div>
     <div class="stat"><b>21</b><span>levels in 3 math courses</span></div>
-    <div class="stat"><b>133</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>134</b><span>problems solved (build log)</span></div>
     <div class="stat"><b>3B</b><span>chat model on the Pi 5</span></div>
   </div>
 
@@ -362,6 +362,7 @@
       <div class="callout info"><b>🗣️ You can talk to it now.</b> Press 🗣️ and just talk: it answers out loud, listens again, and stops if you start talking over it. It can also coach you through Spanish, French or German phrases word by word. Other new things: Arduino sketches get compiled for real before you upload them, it can read a downloaded copy of Wikipedia with no internet, three tiny brains learn from your own chats (one already fixes my usual typos instantly), and it can use tools from other programs on the home network, asking before anything that could change something.</div>
       <div class="callout good"><b>👩‍💻 It can fix code in my project folders, a bit like Claude Code.</b> Type /code and it runs the tests, finds the broken line, tries a fix on a copy of the folder, and only changes the real file when I press Apply. It can also read the web page I'm on, wake up to "Hey Pi", tell me if the smart home's door is locked (and honestly say "I can't check that" when it can't), and it practises word problems and picture prompts at night. 697 of the 700 planned features work; the last 3 need hardware I don't have yet (a Pi camera and a USB speaker).</div>
       <div class="callout info"><b>🛟 It always answers, and says when it can't know.</b> I tested it with 50 questions it had never seen (facts, how-tos, writing, advice, trick questions, things nobody could know). It answered all 50 and got 46 right (92%). It never gives a blank answer: if the AI crashes it still answers from its checked tables or a lookup, it asks "what do you mean?" when a question is too vague, and it says so when something can't be known or may be out of date. On the 998-question exact-answer test it scored 573 of the 575 questions it got through (99.7%). It's not as smart as Claude (it's a small AI on a Raspberry Pi), but every answer that can be checked is checked.</div>
+      <div class="callout good"><b>🔊 Smart speaker mode is next to try.</b> With a USB microphone and my Bluetooth speaker plugged into the Pi, I can say "Hey Pi, …" from across the room: it beeps, answers out loud, and stops if I talk over it. The one setup command finds the microphone and sets it all up. It worked with a pretend microphone and speaker; next I test it with the real ones.</div>
     </div>
   </section>
 
@@ -379,8 +380,8 @@
   </section>
 
   <section id="log" class="reveal">
-    <div class="head"><p class="label">Build log</p><h2>133 problems, and how they got fixed</h2>
-      <p>Here are 29 favorites. Click one to open it. The other 104 are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
+    <div class="head"><p class="label">Build log</p><h2>134 problems, and how they got fixed</h2>
+      <p>Here are 29 favorites. Click one to open it. The other 105 are in the <a href="https://github.com/akshajtripathi24-ui/pi-self-learning-ai/blob/main/docs/06-build-log.md" target="_blank" rel="noopener">full build log</a>.</p></div>
     <div class="log">
       <details><summary><span class="n">01</span><span class="t">The gradient check failed everywhere</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A "nudge test" of the hand-written learning code disagreed on every single number, even the simplest layer.</p><p class="fx">The loss used log(probability + 0.000000001), and that tiny extra took over. Switched to log-softmax: now they agree to within 0.0000002.</p></div></details>
       <details><summary><span class="n">02</span><span class="t">"Subtracting, 2 borrows: 0%"</span><span class="chev">▶</span></summary><div class="body"><p class="pb">It kept trying to practice a weak spot that can't exist: with 2-digit numbers you can only borrow once.</p><p class="fx">Each level now tries 4,000 random questions to find which kinds are possible, and only tracks those.</p></div></details>

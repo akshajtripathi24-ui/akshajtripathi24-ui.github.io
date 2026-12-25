@@ -13,6 +13,9 @@ Whenever a project **starts**, **changes status**, hits a **milestone**, or a **
 ## Raspberry Pi projects
 - Each one has its own GitHub repo with all the instructions and a build log of every problem.
 - Deliver code to the Pi with `git pull` from that repo.
+- **All setup goes in the project's ONE setup command** (Akshaj said so, Dec 2026). For the Self-Learning AI that's
+  `bash setup-all.sh`: every new package, download, service or device (like the smart speaker) is added to it, and anything
+  that needs Akshaj (pairing a speaker, pasting a key) is asked right there, in that same command. Never tell him to run a second script.
 
 ## Every project has its own repo
 - The code's home is the project's own repo (the `github` link in `projects.json`), with a README, the instructions and a build log.
