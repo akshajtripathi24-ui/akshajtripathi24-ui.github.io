@@ -13,6 +13,8 @@ Whenever a project **starts**, **changes status**, hits a **milestone**, or a **
 ## Raspberry Pi projects
 - Each one has its own GitHub repo with all the instructions and a build log of every problem.
 - Deliver code to the Pi with `git pull` from that repo.
+- **Set `"updated"` in projects.json to today's date** whenever the website changes. (The home page also shows the site's
+  publish date if that's newer, since Akshaj spotted "last updated December 23" three days later.)
 - **Every Shorts thumbnail must be FULLY crop-safe** (Akshaj said so, Dec 2026, after the QotW #6 "fixed" one wasn't).
   YouTube crops Shorts thumbnails to 4:5 on Home/Subscriptions: of 1080×1920 it keeps only rows 285 to 1635. So design the
   layout itself with every word, button and picture inside rows ~300 to ~1620 (CSS 150 to 810 at 540×960), and only

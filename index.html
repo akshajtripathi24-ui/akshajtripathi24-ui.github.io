@@ -570,7 +570,11 @@ function renderStatic() {
   fin.forEach((p) => { if (path[path.length - 1] !== p.boards[0]) path.push(p.boards[0]); });
   $("journeyPath").innerHTML = "Path so far: " + path.map((b) => `<b>${esc(b)}</b>`).join(" → ");
   renderChannel();
-  $("updated").textContent = "This page comes from my project board · last updated " + new Date(DATA.updated + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  // (the newer of the date in projects.json and when the site was last published, so it can't get stuck on an old date)
+  let when = new Date(DATA.updated + "T12:00:00");
+  const pub = LASTMOD ? new Date(LASTMOD) : null;
+  if (pub && !isNaN(pub) && pub > when) when = pub;
+  $("updated").textContent = "This page comes from my project board · last updated " + when.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
 }
 
 function render() {
@@ -639,9 +643,10 @@ $("dlg").addEventListener("close", () => { const o = $("dlg")._opener; if (o && 
 $("q").addEventListener("input", (e) => { state.q = e.target.value.trim(); render(); });
 
 // ---------- start ----------
+let LASTMOD = null;   // (the Last-Modified date GitHub Pages sends with projects.json)
 boot();
 fetch("projects.json", { cache: "no-cache" })
-  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((r) => { if (!r.ok) throw new Error(r.status); LASTMOD = r.headers.get("Last-Modified"); return r.json(); })
   .then((d) => { DATA = d; renderStatic(); render(); })
   .catch(() => { $("finished").innerHTML = `<div class="empty">Couldn't load the projects. Try refreshing the page.</div>`; });
 </script>
