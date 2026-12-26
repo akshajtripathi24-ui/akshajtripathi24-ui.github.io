@@ -360,7 +360,7 @@
       "highlights": "Designed from scratch in OpenSCAD: 17 parts to 3D print (about 210 g of PLA), a three-servo claw arm, wheel encoders, an emergency stop, bumpers and cliff sensors. No soldering: every part plugs in or screws in. About $157 of parts, with the Pi 5 and webcam borrowed from my smart home. It uses an idea from every Robotics Decoded episode, and it will be the Season 1 finale. Nothing is printed or tested yet.",
       "github": "https://github.com/akshajtripathi24-ui/pi-litterbot",
       "page": "https://akshajtripathi24-ui.github.io/pi-litterbot/",
-      "nextStep": "Buy the parts, then print the fit test.",
+      "nextStep": "Learning ROS 2 now (turtlesim, in Docker, with one setup command). Next: buy the parts, then print the fit test.",
       "grewOutOf": [
         "Automatic Trash Can",
         "Pi Smart Home"

@@ -60,7 +60,7 @@ table.pins td b { color: var(--accent); }
     <div class="stat"><b>17</b><span>parts to 3D print</span></div>
     <div class="stat"><b>0</b><span>things to solder</span></div>
     <div class="stat"><b>~210 g</b><span>of PLA</span></div>
-    <div class="stat"><b>6</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>7</b><span>problems solved (build log)</span></div>
   </div>
 
   <section id="features" class="reveal">
@@ -155,7 +155,7 @@ table.pins td b { color: var(--accent); }
 
   <section id="log" class="reveal">
     <div class="head"><p class="label">Build log</p><h2>What went wrong, and how I fixed it</h2>
-      <p>So far these are design problems, found in the 3D model before printing anything.</p></div>
+      <p>So far these are design and setup problems, found before printing anything.</p></div>
     <div class="log">
       <details><summary><span class="n">01</span><span class="t">The wheels cover the motor's outer side</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A TT motor's wheel sits right against its outer face, so there was no room for a clamp on that side. The screw kit's longest M3 screw is 20 mm, too short to go through the motor.</p><p class="fx">Each motor bolts to a tab on its inner side with two M3 × 30 mm screws (a separate pack). The tab has a long slot, so the motor's two holes line up wherever they are.</p></div></details>
       <details><summary><span class="n">02</span><span class="t">The first power bank was too long</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The first power bank I picked was 150 mm long, and the space under the top deck is about 100 mm.</p><p class="fx">A smaller 10000 mAh bank, held with a strap. Any bank up to 105 × 70 mm fits.</p></div></details>
@@ -163,6 +163,7 @@ table.pins td b { color: var(--accent); }
       <details><summary><span class="n">04</span><span class="t">A screwdriver couldn't reach the turntable's screw</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The stand for the lift servo was right over the screw that holds the turntable on the yaw servo.</p><p class="fx">The stand moved 4 mm off centre. The turntable gets screwed on first, then the lift servo goes in.</p></div></details>
       <details><summary><span class="n">05</span><span class="t">The claw's fingers would have passed each other</span><span class="chev">▶</span></summary><div class="body"><p class="pb">In the close-up, the two fingers were side by side, like scissors, so they would slide past each other instead of gripping.</p><p class="fx">The fixed finger is wider, so the moving finger closes onto it, and both have lips at the tips.</p></div></details>
       <details><summary><span class="n">06</span><span class="t">Two parts would have needed soldering</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The rule is no soldering. The first motor driver's listing didn't say its pins were soldered on (boards like it often come with loose pins), and the KW12 bumper switches have bare metal tabs.</p><p class="fx">A TB6612 listed as "pre-soldered pin header version", and 3D-printer limit switch modules that come with their cables. The modules are small boards, so they screw under the front corners through a slot in the deck. That needed room, so the yaw servo moved up onto a printed riser and the bin got a bit smaller. It added $7.38.</p></div></details>
+      <details><summary><span class="n">07</span><span class="t">ROS 2 on a Pi that runs Raspberry Pi OS</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The LitterBot will use ROS 2 to connect its motors, camera and litter finder, and later to map the room and drive to a spot. I wanted to start learning it now. But ROS 2 is made for Ubuntu, and my Pi 5 runs Raspberry Pi OS, with my Self-Learning AI and smart home on it.</p><p class="fx">ROS 2 Jazzy (the long-term version, until 2029) runs in a Docker box, so nothing else on the Pi changes. One command sets it up (<code>bash setup.sh</code>), and <code>./ros.sh turtle</code> opens turtlesim, the classic way to learn ROS: nodes, topics, commands and services, in 4 lessons. The scripts passed shellcheck with no warnings; the first real run is on my Pi.</p></div></details>
     </div>
   </section>
 
