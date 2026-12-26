@@ -46,6 +46,10 @@ Needs: ffmpeg, Python 3 with `faster-whisper` (for `transcribe.py`), Node with P
     Make sure the first and last words are there.
 
 ## Things learned the hard way
+- **Crop-safe Shorts thumbnails:** YouTube shows Shorts thumbnails cropped to 4:5 (rows 285–1635 of 1920) on Home and
+  Subscriptions. Put everything that matters inside CSS y 150–810 (540×960 page at 2×) and only background outside.
+  Example layout: `shorts_thumb_cropsafe_example.html` (QotW #6). Shrinking a finished thumbnail onto a blurred copy is not
+  a fix: the text gets small and blurry bits of the big copy show at the edges.
 - **Shorts captions (QotW #6 feedback: "cut off", "skips some", "make them better").** The landscape-style captions were
   long lines at the bottom, where YouTube's title and buttons cover them, and edit.py drops words it can't time. Now:
   `make_captions_short.py` times EVERY script word from the finished video's own word timings (missed words are placed
