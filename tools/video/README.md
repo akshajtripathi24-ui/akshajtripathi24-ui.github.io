@@ -46,6 +46,14 @@ Needs: ffmpeg, Python 3 with `faster-whisper` (for `transcribe.py`), Node with P
     Make sure the first and last words are there.
 
 ## Things learned the hard way
+- **Shorts captions (QotW #6 feedback: "cut off", "skips some", "make them better").** The landscape-style captions were
+  long lines at the bottom, where YouTube's title and buttons cover them, and edit.py drops words it can't time. Now:
+  `make_captions_short.py` times EVERY script word from the finished video's own word timings (missed words are placed
+  between their neighbours), 2 to 6 words at a time, never ending on "the"/"of", Week 5 style: Inter Black 80, capitals,
+  outline, above the head (`MarginV` 560 from the top), max about 16 letters a line. Check: no speech without a caption.
+  Edit its `TITLE` times and the script fixes at the top for each Short.
+- **The "❓ QUESTION OF THE WEEK #N" pill** at the top (like Week 5): `qotw_pill.html` → Playwright screenshot with a
+  transparent background → ffmpeg `overlay` with `enable=` so it's hidden on the title card and end card.
 - **A Short's cards are 2 s and 3 s, not 4 s and 12 s.** `assemble.sh` used to leave fixed 4 s and 12 s gaps in the sound
   for the cards, so in Question of the Week #6 the sound ran 2 s behind the picture after the title card, and the end
   was cut off. It now uses each card's real length. `check_sync.py` caught it ("OUT OF SYNC").
