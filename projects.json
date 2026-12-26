@@ -253,7 +253,7 @@
       "order": 8,
       "icon": "🧠",
       "name": "Pi Self-Learning AI (FILE 02)",
-      "status": "Running 24/7 · 2.0 in progress",
+      "status": "Running 24/7",
       "boards": [
         "Raspberry Pi 5"
       ],
@@ -267,7 +267,7 @@
       "highlights": "Now on the Raspberry Pi 5 (16 GB): it looks up facts and recent news on Wikipedia and knows today's date, a smarter 4B AI model (or the 3B with a helper model that makes it write faster), encrypted accounts with email sign-in codes, a guest mode that forgets everything, heat safety, and a model-collapse experiment.",
       "github": "https://github.com/akshajtripathi24-ui/pi-self-learning-ai",
       "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/",
-      "nextStep": "Self-Learning AI 2.0's 700-feature plan is done: all 700 of 700, the last being nightly helper-brain training on the PC, which remembered 100% of its facts on the real Pi. Score on a 998-question test: 952 before, 978 now (the gain is from Python tools; the model alone: 136 before, 133 now). Latest: big batches of about 30 features each: exact tools (Sudoku, physics, graphs, pin-outs), privacy tools, makers like quizzes and flashcards that Python checks, a safe sandbox that runs its own code, a claim checker for its answers, file editing and translating, a big picture upgrade with sketches and thumbnails, and nightly safety tests that found and fixed real mistakes (build log #98 to #158). Next: more Claude-style chat features, then the final bug hunt on every device.",
+      "nextStep": "Self-Learning AI 2.0 is done: all 700 of the 700 planned features work on my real Pi, the last being nightly helper-brain training on my PC, which remembered 100% of its facts. Score on a 998-question test: 952 before, 978 now (honestly, the gain is from Python tools; the model alone: 136 before, 133 now). Along the way: smart speaker mode with \"Hey Pi\", the webcam, pictures, files, circuit boards, a safe code sandbox and nightly safety tests (build log #98 to #158). Next: let the helper brain prove itself over more nights, then use it for quick answers.",
       "grewOutOf": [],
       "milestones": []
     },
