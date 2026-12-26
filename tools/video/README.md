@@ -46,6 +46,12 @@ Needs: ffmpeg, Python 3 with `faster-whisper` (for `transcribe.py`), Node with P
     Make sure the first and last words are there.
 
 ## Things learned the hard way
+- **A Short's cards are 2 s and 3 s, not 4 s and 12 s.** `assemble.sh` used to leave fixed 4 s and 12 s gaps in the sound
+  for the cards, so in Question of the Week #6 the sound ran 2 s behind the picture after the title card, and the end
+  was cut off. It now uses each card's real length. `check_sync.py` caught it ("OUT OF SYNC").
+- **A phone video can be stored sideways** with a "rotate" tag (WhatsApp's 1024×576 was really 576×1024): ffmpeg turns it
+  upright when it reads it. **Vertical captions** for a full-screen face: use the `captions_v` style with `MarginV` about
+  400, below the chin; the middle (885) suits Shorts with cards on top.
 - **Cut the sound from the full recording, by sample** (`join_audio.py`). First, ffmpeg's concat dropped bits of sound where pieces met.
   Then, cutting each piece's sound with ffmpeg kept a few hundredths of a second extra at its start. Over 47 pieces the sound
   ended up 1.65 s late. That cut "today" before the title card and "keep engineering" at the end of Ep. 9, and Akshaj
