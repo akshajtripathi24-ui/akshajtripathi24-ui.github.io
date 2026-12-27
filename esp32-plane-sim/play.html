@@ -39,12 +39,17 @@ button:active{background:#38bdf8;color:#0b1220}
  <label>Sensitivity <input type="range" id="sens" min="0.5" max="2" step="0.1" value="1"></label>
  <b>Graphics</b>
  <label><input type="checkbox" id="lowgfx"> Faster (fewer details)</label>
+ <b>Flying</b>
+ <label><input type="checkbox" id="easy"> Easy mode (wings level themselves)</label>
+ <label><input type="checkbox" id="beeps" checked> Warning beeps</label>
  <div id="raw" style="margin-top:8px;font-size:13px;opacity:.9">Controller: waiting...</div>
  <button id="btnWiz" style="margin-top:6px;width:100%">Set up controller (2 steps)</button>
  <div style="opacity:.8;margin-top:6px;font-size:12px">Keyboard test: arrows to fly, W/S throttle.</div>
 </div>
 <div class="thr"><span>Throttle</span><input type="range" id="thr" min="0" max="100" value="55"><span id="thrv">55%</span></div>
 <div class="msg" id="msg"></div>
+<div id="alertEdge" style="position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 rgba(239,68,68,0);transition:box-shadow .15s"></div>
+<div id="alert" style="position:fixed;left:50%;top:58%;transform:translateX(-50%);display:none;padding:8px 18px;border-radius:12px;font-weight:900;font-size:clamp(18px,4vw,30px);letter-spacing:1px;text-shadow:0 2px 6px #000;pointer-events:none"></div>
 <div id="wiz" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,20,.75);z-index:9">
  <div style="background:#0b1220;border:2px solid #38bdf8;border-radius:16px;padding:18px 20px;max-width:340px;text-align:center;font-size:17px;line-height:1.45">
   <div id="wizT" style="font-weight:800;font-size:20px;color:#38bdf8;margin-bottom:8px"></div><div id="wizB"></div>
@@ -61,9 +66,9 @@ addEventListener("resize",resize);resize();
 
 // ---------- settings (saved in this browser) ----------
 const S=JSON.parse(localStorage.getItem("planesim")||"{}");
-for(const k of ["invP","invR","swap","lowgfx"]){$(k).checked=!!S[k];$(k).onchange=save;}
-$("sens").value=S.sens||1;$("sens").oninput=save;
-function save(){localStorage.setItem("planesim",JSON.stringify({invP:$("invP").checked,invR:$("invR").checked,swap:$("swap").checked,lowgfx:$("lowgfx").checked,sens:+$("sens").value}));}
+for(const k of ["invP","invR","swap","lowgfx","easy"]){$(k).checked=!!S[k];$(k).onchange=save;}
+$("sens").value=S.sens||1;if(S.beeps===false)$("beeps").checked=false;$("beeps").onchange=save;$("sens").oninput=save;
+function save(){localStorage.setItem("planesim",JSON.stringify({invP:$("invP").checked,invR:$("invR").checked,swap:$("swap").checked,lowgfx:$("lowgfx").checked,easy:$("easy").checked,beeps:$("beeps").checked,sens:+$("sens").value}));}
 $("btnSet").onclick=()=>{const p=$("panel");p.style.display=p.style.display==="block"?"none":"block";};
 
 // ---------- controller (the MPU6050, through the ESP32) ----------
@@ -167,6 +172,7 @@ const GLASS={x:-150,z:-1550};
 addBox(GLASS.x-28,GLASS.x+28,GLASS.z-28,GLASS.z+28,240,"#5b8bbd",true);addBox(GLASS.x-20,GLASS.x+20,GLASS.z-20,GLASS.z+20,400,"#6f9fd0",true,240);
 addBox(GLASS.x-2,GLASS.x+2,GLASS.z-2,GLASS.z+2,470,"#e5e7eb",false,400);
 // remove city blocks that overlap the landmarks
+for(const b of boxes)if(b.h>220&&b.h<420&&b.win)b.ant=18+((b.h*7)%20);
 for(let i=boxes.length-1;i>=0;i--){const b=boxes[i];
   for(const L of [DECO,GLASS]){if(b.h<470&&b.col!=="#cbbf9f"&&b.col!=="#d6d3c8"&&b.col!=="#5b8bbd"&&b.col!=="#6f9fd0"&&b.col!=="#e5e7eb"&&b.x1>L.x-45&&b.x0<L.x+45&&b.z1>L.z-45&&b.z0<L.z+45){boxes.splice(i,1);break;}}}
 // houses in the town (east) and low buildings in the west city
@@ -225,14 +231,16 @@ function makeRings(){rings=RINGDEF.map(([x,y,z,face])=>({x,y,z,face,r:y<30?16:22
 
 // ---------- 3D drawing helpers ----------
 const G=9.81,DEG=Math.PI/180;
-const plane={x:2000,y:0,z:-450,psi:0,v:0,roll:0,pitch:0,grounded:true};
-let camPsi=0,cockpit=false;const CAM={x:0,y:0,z:0,psi:0,tilt:0.16,roll:0};let F=500;
+// vectors: [x,y,z]
+const vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],vmul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],vnorm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];};
+// the plane's own axes: r = right wing, u = up through the roof, f = nose (free flight: any direction)
+const plane={x:2000,y:0,z:-450,psi:0,v:0,roll:0,pitch:0,grounded:true,r:[1,0,0],u:[0,1,0],f:[0,0,1]};
+let camPsi=0,cockpit=false;const CAM={x:0,y:0,z:0,r:[1,0,0],u:[0,1,0],f:[0,0,1]};let F=500;const chase={u:[0,1,0],f:[0,0,1]};
 const NEAR=1,FOG=2600,SKY=[169,200,239];
 const SUN=(()=>{const v=[0.45,0.78,0.42],l=Math.hypot(...v);return v.map(x=>x/l);})();
 const faceK=(nx,ny,nz)=>0.58+0.42*Math.max(0,nx*SUN[0]+ny*SUN[1]+nz*SUN[2]);
-function toCam(px,py,pz){const dx=px-CAM.x,dy=py-CAM.y,dz=pz-CAM.z,c=Math.cos(CAM.psi),s=Math.sin(CAM.psi);
-  const x=dx*c-dz*s,z1=dx*s+dz*c,ct=Math.cos(CAM.tilt),st=Math.sin(CAM.tilt),y=dy*ct+z1*st,z=z1*ct-dy*st;
-  if(!CAM.roll)return [x,y,z];const cr=Math.cos(CAM.roll),sr=Math.sin(CAM.roll);return [x*cr-y*sr,x*sr+y*cr,z];}
+function toCam(px,py,pz){const d=[px-CAM.x,py-CAM.y,pz-CAM.z];return [vdot(d,CAM.r),vdot(d,CAM.u),vdot(d,CAM.f)];}
 const sx=p=>W/2+F*p[0]/p[2],sy=p=>H/2-F*p[1]/p[2];
 function clip(cp){const out=[];for(let i=0;i<cp.length;i++){const a=cp[i],b=cp[(i+1)%cp.length],ai=a[2]>=NEAR,bi=b[2]>=NEAR;
   if(ai)out.push(a);if(ai!==bi){const t=(NEAR-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,NEAR]);}}return out;}
@@ -252,16 +260,23 @@ function drawBox(b,dist){
   if(CAM.x>x1)faces.push([[x1,z0],[x1,z1],faceK(1,0,0)]);
   if(CAM.z<z0)faces.push([[x0,z0],[x1,z0],faceK(0,0,-1)]);
   if(CAM.z>z1)faces.push([[x0,z1],[x1,z1],faceK(0,0,1)]);
-  for(const [A,B,k] of faces)poly3([[A[0],y0,A[1]],[B[0],y0,B[1]],[B[0],h,B[1]],[A[0],h,A[1]]],tint(c,k,dist));
+  const glass=b.col==="#5b8bbd"||b.col==="#6f9fd0"||b.col==="#6b7f99"||b.col==="#8b9bb0",low=$("lowgfx").checked;
+  for(const [A,B,k] of faces){const q=[[A[0],y0,A[1]],[B[0],y0,B[1]],[B[0],h,B[1]],[A[0],h,A[1]]];poly3(q,tint(c,k,dist));
+    if(glass&&!low&&dist<1600){ // glass reflects the sky: bright at the top, darker at the bottom
+      const t=toCam((A[0]+B[0])/2,h,(A[1]+B[1])/2),bt=toCam((A[0]+B[0])/2,y0,(A[1]+B[1])/2);
+      if(t[2]>NEAR&&bt[2]>NEAR){const g=ctx.createLinearGradient(sx(t),sy(t),sx(bt),sy(bt));g.addColorStop(0,"rgba(220,235,255,.38)");g.addColorStop(0.55,"rgba(140,180,230,.08)");g.addColorStop(1,"rgba(10,20,40,.25)");poly3(q,g);}}}
   if(CAM.y>h)poly3([[x0,h,z0],[x1,h,z0],[x1,h,z1],[x0,h,z1]],tint(c,1.06,dist));
-  if(b.win&&dist<340&&!$("lowgfx").checked){ // rows of windows on the near faces
-    const glass=b.col==="#5b8bbd"||b.col==="#6f9fd0"||b.col==="#6b7f99"||b.col==="#8b9bb0";
+  if(b.ant&&!low){const cx=(x0+x1)/2,cz=(z0+z1)/2;line3([cx,h,cz],[cx,h+b.ant,cz],tint("#d1d5db",1,dist),Math.max(1,F*0.6/dist));
+    if((performance.now()/700|0)%2){const p=toCam(cx,h+b.ant,cz);if(p[2]>NEAR){ctx.fillStyle="#ef4444";ctx.beginPath();ctx.arc(sx(p),sy(p),Math.max(1.5,F*1.2/p[2]),0,7);ctx.fill();}}}
+  if(b.win&&dist<340&&!low){ // rows and columns of windows on the near faces
     const fl=Math.min(48,((h-y0)/3.8)|0),fh=(h-y0)/Math.max(1,fl),a=(glass?0.42:0.5)*(1-dist/340);
     const col=glass?`rgba(18,40,72,${a})`:`rgba(28,36,52,${a})`;
     for(const [A,B] of faces){const L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<4)continue;const ux=(B[0]-A[0])/L,uz=(B[1]-A[1])/L,m=Math.min(2,L*0.1);
       const P=[A[0]+ux*m,A[1]+uz*m],Q=[B[0]-ux*m,B[1]-uz*m];
       for(let i=0;i<fl;i++){const ya=y0+i*fh+fh*(glass?0.2:0.38),yb=y0+i*fh+fh*(glass?0.92:0.82);if(ya<y0+2.5)continue;
-        poly3([[P[0],ya,P[1]],[Q[0],ya,Q[1]],[Q[0],yb,Q[1]],[P[0],yb,P[1]]],col);}}
+        poly3([[P[0],ya,P[1]],[Q[0],ya,Q[1]],[Q[0],yb,Q[1]],[P[0],yb,P[1]]],col);}
+      if(dist<230){const nc=Math.min(24,(L/(glass?3.2:4.5))|0),mc=glass?"rgba(200,215,235,.35)":"rgba(160,150,140,.5)";
+        for(let j=1;j<nc;j++){const x=A[0]+(B[0]-A[0])*j/nc,z=A[1]+(B[1]-A[1])*j/nc;line3([x,y0+2.5,z],[x,h,z],mc,Math.max(1,F*0.35/dist));}}}
   }
 }
 // ground shadow of a box (sun from one side): hull of the footprint and the shifted footprint
@@ -297,16 +312,19 @@ for(const s of [-1,1]){
   MODEL.push([T(0.4,-5.0),T(3.1,-6.3),T(3.1,-6.9),"#e2e8f0"],[T(0.4,-5.0),T(3.1,-6.9),T(0.4,-6.6),"#e2e8f0"]);
 }
 MODEL.push([[0,0.8,-3.9],[0,3.6,-6.5],[0,3.6,-7.2],"#2563eb"],[[0,0.8,-3.9],[0,3.6,-7.2],[0,0.6,-6.8],"#2563eb"]); // fin
-function bodyToWorld(p){const r=plane.roll,t=plane.pitch,y=plane.psi;
-  const x=p[0]*Math.cos(r)+p[1]*Math.sin(r),yy=p[1]*Math.cos(r)-p[0]*Math.sin(r),z=p[2];
-  const y2=yy*Math.cos(t)+z*Math.sin(t),z2=z*Math.cos(t)-yy*Math.sin(t);
-  return [plane.x+x*Math.cos(y)+z2*Math.sin(y),plane.y+1.2+y2,plane.z-x*Math.sin(y)+z2*Math.cos(y)];}
-function drawPlane(){
-  const tris=MODEL.map(([a,b,c,col])=>{const A=bodyToWorld(a),B=bodyToWorld(b),C=bodyToWorld(c);
+function bodyToWorld(p,P){P=P||plane;return [P.x+p[0]*P.r[0]+(p[1]+1.2)*P.u[0]+p[2]*P.f[0],P.y+p[0]*P.r[1]+(p[1]+1.2)*P.u[1]+p[2]*P.f[1],P.z+p[0]*P.r[2]+(p[1]+1.2)*P.u[2]+p[2]*P.f[2]];}
+function drawPlane(P,paint,dist){
+  const tris=MODEL.map(([a,b,c,col])=>{const A=bodyToWorld(a,P),B=bodyToWorld(b,P),C=bodyToWorld(c,P);
     const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2];
     const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz)||1;
-    return {pts:[A,B,C],d:toCam(...A)[2]+toCam(...B)[2]+toCam(...C)[2],col,light:Math.abs((nx*SUN[0]+ny*SUN[1]+nz*SUN[2])/nl)};});
-  tris.sort((a,b)=>b.d-a.d);for(const t of tris)poly3(t.pts,tint(t.col,0.5+0.55*t.light,0));}
+    return {pts:[A,B,C],d:toCam(...A)[2]+toCam(...B)[2]+toCam(...C)[2],col:paint&&col==="#2563eb"?paint:col,light:Math.abs((nx*SUN[0]+ny*SUN[1]+nz*SUN[2])/nl)};});
+  tris.sort((a,b)=>b.d-a.d);for(const t of tris)poly3(t.pts,tint(t.col,0.5+0.55*t.light,dist||0));}
+// other planes flying circuits around the city
+const traffic=[[0,600,900,380,45,"#dc2626"],[300,-1200,700,300,40,"#16a34a"],[1500,200,800,500,50,"#9333ea"],[-1400,1200,600,260,38,"#ea580c"],[200,2600,1000,420,55,"#0891b2"]]
+  .map(([cx,cz,R,alt,spd,col],i)=>({cx,cz,R,alt,spd,col,a:i*1.3,x:0,y:0,z:0,r:[1,0,0],u:[0,1,0],f:[0,0,1]}));
+function moveTraffic(dt){for(const t of traffic){t.a+=t.spd/t.R*dt;const s=Math.sin(t.a),c=Math.cos(t.a);
+  t.x=t.cx+c*t.R;t.z=t.cz+s*t.R;t.y=t.alt+25*Math.sin(t.a*2);const f=vnorm([-s,0.05*Math.cos(t.a*2),c]),bank=0.45; // counter-clockwise, banked into the turn
+  const up0=[0,1,0],r0=vnorm(vcross(up0,f));const u0=vcross(f,r0);t.f=f;t.r=vnorm(vadd(vmul(r0,Math.cos(bank)),vmul(u0,-Math.sin(bank))));t.u=vcross(t.f,t.r);}}
 
 // ---------- simulation ----------
 function controls(dt){
@@ -316,28 +334,45 @@ function controls(dt){
     if(!keys.ArrowRight&&!keys.ArrowLeft)kb.roll*=Math.pow(0.1,dt);if(!keys.ArrowUp&&!keys.ArrowDown)kb.pitch*=Math.pow(0.1,dt);r=kb.roll;p=kb.pitch;}
   if(keys.w||keys.W){$("thr").value=Math.min(100,+$("thr").value+60*dt);$("thr").oninput();}
   if(keys.s||keys.S){$("thr").value=Math.max(0,+$("thr").value-60*dt);$("thr").oninput();}
-  return {roll:Math.max(-65,Math.min(65,r*sens))*DEG,pitch:Math.max(-35,Math.min(35,p*sens))*DEG};}
+  const dz=(a,z)=>Math.abs(a)<z?0:a-Math.sign(a)*z;
+  return {roll:Math.max(-60,Math.min(60,dz(r*sens,3)))/45,pitch:Math.max(-50,Math.min(50,dz(p*sens,3)))/35,rawRoll:r,rawPitch:p};}
 const onLand=(x,z)=>LAND.some(L=>x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1);
 function hitSomething(){const x=plane.x,y=plane.y+1.2,z=plane.z;
   for(const b of boxes)if(x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1&&y>b.y0-1&&y<b.h+0.5)return true;return false;}
+function rot(a,b,ang){const c=Math.cos(ang),s=Math.sin(ang);return [vadd(vmul(a,c),vmul(b,s)),vadd(vmul(b,c),vmul(a,-s))];} // turn a toward b
+function orthonormal(){plane.f=vnorm(plane.f);plane.r=vnorm(vcross(plane.u,plane.f));plane.u=vcross(plane.f,plane.r);}
 function step(dt){
-  const c=controls(dt),k=1-Math.pow(0.00005,dt); // follows the controller in about 0.1 s
-  plane.roll+=(c.roll-plane.roll)*k;
-  const tp=plane.grounded&&plane.v<32?Math.min(0,c.pitch)*0:c.pitch;plane.pitch+=(tp-plane.pitch)*k;
-  const thr=+$("thr").value/100,vT=15+thr*45-plane.pitch*40;
-  plane.v+=(vT-plane.v)*(plane.grounded?0.35:0.5)*dt;
-  if(plane.grounded&&plane.v<32)plane.roll*=0.8;
+  moveTraffic(dt);
+  const c=controls(dt),thr=+$("thr").value/100;
   if(crashT)return;
-  const vh=plane.v*Math.cos(plane.pitch);let climb=plane.v*Math.sin(plane.pitch);
-  if(!plane.grounded&&plane.v<22)climb-=(22-plane.v)*1.5;
-  if(!plane.grounded)plane.psi+=2.2*G*Math.tan(plane.roll)/Math.max(plane.v,15)*dt; // 2.2x quicker turns than a real plane: more fun
-  plane.x+=Math.sin(plane.psi)*vh*dt;plane.z+=Math.cos(plane.psi)*vh*dt;plane.y+=climb*dt;
+  const bank=Math.atan2(-plane.r[1],plane.u[1]);
+  let rollRate=c.roll*2.4,pitchRate=c.pitch*1.5;                      // radians per second: hold the tilt to keep rotating
+  if($("easy").checked&&Math.abs(c.roll)<0.05&&Math.abs(bank)<2.6)rollRate=-bank*1.6; // easy mode: wings level themselves
+  if(plane.grounded){
+    // on the runway: tilt left/right steers, tilt back lifts off once fast enough
+    const yaw=c.roll*0.6*dt*Math.min(1,plane.v/10);[plane.f,plane.r]=rot(plane.f,plane.r,yaw);plane.u=[0,1,0];orthonormal();
+    plane.v=Math.max(0,plane.v+(thr*14-0.25*plane.v-(thr<0.05?4:0))*dt);
+    if(plane.v>25&&c.pitch>0.05){[plane.f,plane.u]=rot(plane.f,plane.u,pitchRate*dt);orthonormal();}
+  }else{
+    [plane.f,plane.u]=rot(plane.f,plane.u,pitchRate*dt);                // pitch: nose toward the roof
+    [plane.u,plane.r]=rot(plane.u,plane.r,rollRate*dt);                 // roll right: right wing down
+    // lift (along the roof, weaker when slow) + gravity bends the flight path
+    const lift=G*Math.min(1.15,(plane.v/30)**2),acc=vadd(vmul(plane.u,lift),[0,-G,0]),side=vadd(acc,vmul(plane.f,-vdot(acc,plane.f)));
+    plane.f=vadd(plane.f,vmul(side,dt/Math.max(plane.v,8)));
+    // a banked plane turns (2x quicker than a real one: more fun)
+    const turn=1.2*G*Math.sin(bank)*Math.max(0,plane.u[1]>-0.2?1:0)/Math.max(plane.v,15)*dt;
+    const yawV=v=>[v[0]*Math.cos(turn)+v[2]*Math.sin(turn),v[1],v[2]*Math.cos(turn)-v[0]*Math.sin(turn)];plane.f=yawV(plane.f);plane.u=yawV(plane.u); // turn around the vertical
+    orthonormal();
+    plane.v=Math.max(5,plane.v+(thr*16-16*(plane.v/75)**2-G*plane.f[1])*dt);  // engine, drag, and gravity along the nose
+  }
+  plane.x+=plane.f[0]*plane.v*dt;plane.y+=plane.f[1]*plane.v*dt;plane.z+=plane.f[2]*plane.v*dt;
+  plane.psi=Math.atan2(plane.f[0],plane.f[2]);plane.pitch=Math.asin(Math.max(-1,Math.min(1,plane.f[1])));plane.roll=Math.atan2(-plane.r[1],plane.u[1]);
   if(plane.y<=0){
     if(!onLand(plane.x,plane.z)){crash("SPLASH! 🌊 You hit the water");return;}
-    if(!plane.grounded&&(climb<-7||Math.abs(plane.roll)>25*DEG)){crash("CRASH! 💥");return;}
-    plane.y=0;if(!plane.grounded)show("Nice landing!",1500);plane.grounded=true;
+    if(!plane.grounded&&(plane.f[1]*plane.v<-7||plane.u[1]<0.85)){crash("CRASH! 💥");return;}
+    plane.y=0;if(!plane.grounded){show("Nice landing!",1500);plane.f=vnorm([plane.f[0],0,plane.f[2]]);plane.u=[0,1,0];orthonormal();}plane.grounded=true;
   }else if(plane.y>0.5)plane.grounded=false;
-  if(plane.y>1500)plane.y=1500;
+  if(plane.y>2000){plane.y=2000;if(plane.f[1]>0){plane.f[1]=0;orthonormal();}}
   if(!plane.grounded&&hitSomething()){crash("CRASH! 💥 You hit a building");return;}
   const ring=rings[ringIdx];
   if(ring){const nx=Math.sin(ring.face),nz=Math.cos(ring.face),prev=ring.side,side=Math.sign((plane.x-ring.x)*nx+(plane.z-ring.z)*nz);ring.side=side;
@@ -349,7 +384,27 @@ function step(dt){
   for(const p of people){p.t+=dt;if(p.ax)p.z+=p.v*dt;else p.x+=p.v*dt;if(p.t>20+(p.v*7%10)){p.v=-p.v;p.t=0;}}
   for(const b of boats){b.z+=b.v*dt;if(Math.abs(b.z)>1600)b.v=-b.v;}
 }
-function startPos(){Object.assign(plane,{x:2000,y:0,z:-450,psi:0,v:0,roll:0,pitch:0,grounded:true});camPsi=0;}
+let AC=null,alertLvl=0,lastBeep=0;
+addEventListener("pointerdown",()=>{if(!AC)try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(_){}},{once:false});
+addEventListener("keydown",()=>{if(!AC)try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(_){}});
+function beep(freq,ms){if(!AC||!$("beeps").checked)return;const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=freq;g.gain.value=0.06;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+ms/1000);}
+function boxDist(b,x,y,z){const dx=Math.max(b.x0-x,0,x-b.x1),dy=Math.max(b.y0-y,0,y-b.h),dz=Math.max(b.z0-z,0,z-b.z1);return Math.hypot(dx,dy,dz);}
+function proximity(){ // like a real plane's warning system: how close are buildings, and will we hit something soon?
+  if(plane.grounded||crashT){return 0;}
+  const x=plane.x,y=plane.y+1.2,z=plane.z;let near=1e9,ahead=false;
+  for(const b of boxes){if(Math.abs((b.x0+b.x1)/2-x)>260||Math.abs((b.z0+b.z1)/2-z)>260)continue;const d=boxDist(b,x,y,z);if(d<near)near=d;
+    for(const t of [0.6,1.2,2]){const px=x+plane.f[0]*plane.v*t,py=y+plane.f[1]*plane.v*t,pz=z+plane.f[2]*plane.v*t;if(boxDist(b,px,py,pz)<3){ahead=true;break;}}}
+  const fall=plane.f[1]*plane.v,ground=y+fall*2.5<0&&y<150&&!(fall>-5&&plane.u[1]>0.9&&onLand(x,z));
+  if(ahead||ground)return 2;if(near<40)return 1;return 0;}
+function showAlert(){
+  const lv=proximity(),el=$("alert"),edge=$("alertEdge"),now=performance.now();
+  if(lv===2){el.style.display="block";el.textContent="⚠️ PULL UP!";el.style.background="rgba(185,28,28,.85)";el.style.color="#fff";
+    edge.style.boxShadow=`inset 0 0 ${(now/250|0)%2?60:25}px 12px rgba(239,68,68,.75)`;if(now-lastBeep>350){beep(900,140);lastBeep=now;}}
+  else if(lv===1){el.style.display="block";el.textContent="CAUTION: Building close";el.style.background="rgba(202,138,4,.85)";el.style.color="#111";
+    edge.style.boxShadow="inset 0 0 30px 6px rgba(250,204,21,.45)";if(now-lastBeep>800){beep(600,90);lastBeep=now;}}
+  else{el.style.display="none";edge.style.boxShadow="none";}
+}
+function startPos(){Object.assign(plane,{x:2000,y:0,z:-450,psi:0,v:0,roll:0,pitch:0,grounded:true,r:[1,0,0],u:[0,1,0],f:[0,0,1]});chase.u=[0,1,0];chase.f=[0,0,1];camPsi=0;}
 function crash(t){crashT=performance.now();show(t,1800);setTimeout(()=>{startPos();crashT=0;show("Try again: throttle up and tilt back",2500);},2000);}
 function reset(){startPos();score=0;crashT=0;makeRings();for(const r of rings)r.side=0;show("Throttle up, then tilt back to take off!",3500);}
 $("btnReset").onclick=reset;
@@ -362,18 +417,23 @@ function show(t,ms){$("msg").textContent=t;msgT=performance.now()+ms;}
 // ---------- drawing ----------
 function rect3(R,y,col){poly3([[R.x0,y,R.z0],[R.x1,y,R.z0],[R.x1,y,R.z1],[R.x0,y,R.z1]],col);}
 function draw(){
-  let d=plane.psi-camPsi;d=Math.atan2(Math.sin(d),Math.cos(d));camPsi+=d*Math.min(1,0.1*60*(1/60));
-  if(cockpit){ // inside the plane: the world tilts with you
-    CAM.psi=plane.psi;CAM.tilt=-plane.pitch+0.05;CAM.roll=plane.roll;
-    CAM.x=plane.x+Math.sin(plane.psi)*6.8;CAM.z=plane.z+Math.cos(plane.psi)*6.8;CAM.y=plane.y+2.1+Math.sin(plane.pitch)*6.8;
-  }else{CAM.psi=camPsi;CAM.tilt=0.16;CAM.roll=0;CAM.x=plane.x-Math.sin(camPsi)*22;CAM.z=plane.z-Math.cos(camPsi)*22;CAM.y=Math.max(plane.y+6,2);}
-  F=Math.min(W,H)*0.9;const hy=H/2-F*Math.tan(CAM.tilt),D=Math.hypot(W,H);
-  ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-CAM.roll);ctx.translate(-W/2,-H/2);   // sky and water, turned with the plane
-  let g=ctx.createLinearGradient(0,hy-H,0,hy);g.addColorStop(0,"#1e40af");g.addColorStop(1,"#a9c8ef");ctx.fillStyle=g;ctx.fillRect(-D,hy-2*D,W+2*D,2*D);
-  g=ctx.createLinearGradient(0,hy,0,hy+H);g.addColorStop(0,"#8fb3d9");g.addColorStop(0.08,"#2f6aa3");g.addColorStop(1,"#1d4e89");ctx.fillStyle=g;ctx.fillRect(-D,hy,W+2*D,2*D);
-  ctx.fillStyle="#5b7a63";ctx.beginPath();ctx.moveTo(-D,hy);
-  for(let x=-D;x<=W+D;x+=8){const a=CAM.psi+(x-W/2)/F;ctx.lineTo(x,hy-14-12*Math.sin(a*3)-9*Math.sin(a*7+1)-5*Math.sin(a*13));}
-  ctx.lineTo(W+D,hy);ctx.closePath();ctx.fill();ctx.restore();
+  if(cockpit){ // inside the plane: the camera turns with it, in every direction
+    CAM.r=plane.r;CAM.u=plane.u;CAM.f=plane.f;const p=bodyToWorld([0,0.9,5.6]);CAM.x=p[0];CAM.y=p[1];CAM.z=p[2];
+  }else{ // chase camera: follows the plane's nose and roof smoothly, through loops and rolls
+    const k=1-Math.pow(0.02,1/60);chase.f=vnorm(vadd(chase.f,vmul(vadd(plane.f,vmul(chase.f,-1)),k*3)));chase.u=vnorm(vadd(chase.u,vmul(vadd(plane.u,vmul(chase.u,-1)),k*2)));
+    const cr=vnorm(vcross(chase.u,chase.f)),cu=vcross(chase.f,cr),t=0.16;
+    CAM.f=vnorm(vadd(vmul(chase.f,Math.cos(t)),vmul(cu,-Math.sin(t))));CAM.r=cr;CAM.u=vcross(CAM.f,CAM.r);
+    CAM.x=plane.x-chase.f[0]*22+cu[0]*6;CAM.y=Math.max(2,plane.y-chase.f[1]*22+cu[1]*6);CAM.z=plane.z-chase.f[2]*22+cu[2]*6;
+  }
+  F=Math.min(W,H)*0.9;
+  // sky above the horizon, water below it, at any angle (even upside down)
+  const U=[CAM.r[1],CAM.u[1],CAM.f[1]],gx=U[0]/F,gy=-U[1]/F,g0=U[2]-gx*W/2-gy*H/2,gl2=gx*gx+gy*gy,G2=(X,Y)=>g0+gx*X+gy*Y;
+  const skyG=(x0,y0,x1,y1)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,"#a9c8ef");g.addColorStop(1,"#1e40af");return g;};
+  if(gl2<1e-9){ctx.fillStyle=g0>0?"#3b6fd0":"#1d4e89";ctx.fillRect(0,0,W,H);}
+  else{const gl=Math.sqrt(gl2),nx=gx/gl,ny=gy/gl,cx=W/2-G2(W/2,H/2)*gx/gl2,cy=H/2-G2(W/2,H/2)*gy/gl2,L=Math.hypot(W,H);
+    ctx.fillStyle=skyG(cx,cy,cx+nx*L*0.6,cy+ny*L*0.6);ctx.fillRect(0,0,W,H);
+    const pts=[[0,0],[W,0],[W,H],[0,H]],out=[];for(let i=0;i<4;i++){const a=pts[i],b=pts[(i+1)%4],ga=G2(...a),gb=G2(...b);if(ga<=0)out.push(a);if((ga<=0)!==(gb<=0)){const t=ga/(ga-gb);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}
+    if(out.length>2){const g=ctx.createLinearGradient(cx,cy,cx-nx*L*0.7,cy-ny*L*0.7);g.addColorStop(0,"#8fb3d9");g.addColorStop(0.06,"#2f6aa3");g.addColorStop(1,"#163e70");ctx.fillStyle=g;ctx.beginPath();out.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();}}
   {const c=toCam(CAM.x+SUN[0]*1e5,CAM.y+SUN[1]*1e5,CAM.z+SUN[2]*1e5);if(c[2]>0){const X=sx(c),Y=sy(c),gl=ctx.createRadialGradient(X,Y,0,X,Y,F*0.6);
     gl.addColorStop(0,"rgba(255,255,240,1)");gl.addColorStop(0.05,"rgba(255,250,220,.95)");gl.addColorStop(0.2,"rgba(255,240,200,.35)");gl.addColorStop(1,"rgba(255,240,200,0)");
     ctx.fillStyle=gl;ctx.beginPath();ctx.arc(X,Y,F*0.6,0,7);ctx.fill();}}
@@ -383,6 +443,8 @@ function draw(){
   rect3(PARK,0.05,"#3f7d3a");rect3({x0:-80,x1:60,z0:1500,z1:1650},0.1,"#2f6aa3");
   rect3(RUNWAY,0.06,"#374151");for(let z=RUNWAY.z0+20;z<RUNWAY.z1;z+=40)rect3({x0:1999,x1:2001,z0:z,z1:z+20},0.1,"#f3f4f6");
   const near=low?500:900;
+  for(const a of AV){const z0=Math.max(ISL.z0,CAM.z-near),z1=Math.min(ISL.z1,CAM.z+near);if(Math.abs(a-CAM.x)<near+400&&z1>z0){rect3({x0:a-8,x1:a+8,z0,z1},0.06,"#3a3f47");if(!low&&Math.abs(a-CAM.x)<500)for(let z=Math.ceil(z0/12)*12;z<z1;z+=12)if(Math.abs(z-CAM.z)<350)line3([a,0.12,z],[a,0.12,z+6],"#eab308",1.5);}}
+  if(Math.abs(CAM.x)<near+400)for(let z=ISL.z0+20;z<ISL.z1;z+=STREET){if(Math.abs(z+4-CAM.z)<near)rect3({x0:ISL.x0,x1:ISL.x1,z0:z-2,z1:z+10},0.05,"#40454d");}
   for(const a of AV){if(Math.abs(a-plane.x)<near+400)line3([a,0.1,Math.max(ISL.z0,plane.z-near)],[a,0.1,Math.min(ISL.z1,plane.z+near)],"rgba(30,35,45,.55)",2);}
   if(Math.abs(plane.x)<near+400)for(let z=ISL.z0+20;z<ISL.z1;z+=STREET){if(Math.abs(z+4-plane.z)<near)line3([ISL.x0,0.1,z+4],[ISL.x1,0.1,z+4],"rgba(30,35,45,.45)",1.5);}
   // everything with height: sort far to near (painter's algorithm)
@@ -399,6 +461,7 @@ function draw(){
     for(const p of people){const dd=Math.hypot(p.x-CAM.x,p.z-CAM.z);if(dd<260)items.push({d:dd,p});}
   }
   for(const b of boats){const dd=Math.hypot(b.x-CAM.x,b.z-CAM.z);if(dd<FOG)items.push({d:dd,boat:b});}
+  for(const t of traffic){const dd=Math.hypot(t.x-CAM.x,t.y-CAM.y,t.z-CAM.z);if(dd<FOG&&inView(t.x,t.y,t.z,15))items.push({d:dd,ai:t});}
   items.sort((a,b)=>b.d-a.d);
   for(const it of items){
     if(it.b)drawBox(it.b,it.d);
@@ -410,6 +473,7 @@ function draw(){
           if(!low&&i%2===0&&i>0&&i<24)line3([x,br.y,zc],[x,y,zc],tint("#334155",1,it.d),0.7);prev=p;}}}
     else if(it.car){const c=it.car,l=c.ax?[1,2.2]:[2.2,1];drawBox({x0:c.x-l[0],x1:c.x+l[0],z0:c.z-l[1],z1:c.z+l[1],y0:0,h:1.5,col:c.col},it.d);}
     else if(it.p){const p=it.p,bob=Math.abs(Math.sin(p.t*6))*0.1;line3([p.x,0,p.z],[p.x,0.9,p.z],"#1f2937",2);line3([p.x,0.9,p.z],[p.x,1.5+bob,p.z],p.col,3);line3([p.x,1.55+bob,p.z],[p.x,1.8+bob,p.z],"#d6a77a",3);}
+    else if(it.ai)drawPlane(it.ai,it.ai.col,it.d);
     else if(it.tree){const t=it.tree;line3([t.x,0,t.z],[t.x,t.h*0.5,t.z],tint("#5b3a1e",1,it.d),Math.max(1,F*0.5/it.d));
       const c=toCam(t.x,t.h*0.68,t.z);if(c[2]>NEAR){const R=F*t.r/c[2];ctx.fillStyle=tint(t.c,0.85,it.d);ctx.beginPath();ctx.arc(sx(c),sy(c),R,0,7);ctx.fill();
         ctx.fillStyle=tint(t.c,1.15,it.d);ctx.beginPath();ctx.arc(sx(c)+R*0.25,sy(c)-R*0.3,R*0.55,0,7);ctx.fill();}}
@@ -423,7 +487,7 @@ function draw(){
   for(let i=0;i<rings.length;i++){const r=rings[i],next=i===ringIdx,dist=Math.hypot(r.x-CAM.x,r.z-CAM.z);if(dist>FOG)continue;
     const col=next?"#facc15":"rgba(255,255,255,.35)",ux=Math.cos(r.face),uz=-Math.sin(r.face);let prev=null;
     for(let k=0;k<=28;k++){const a=k/28*Math.PI*2,p=[r.x+ux*Math.cos(a)*r.r,r.y+Math.sin(a)*r.r,r.z+uz*Math.cos(a)*r.r];if(prev)line3(prev,p,col,next?4:2);prev=p;}}
-  if(!cockpit)drawPlane();else{ctx.strokeStyle="#facc15";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W/2-40,H/2);ctx.lineTo(W/2-12,H/2);ctx.lineTo(W/2,H/2+10);ctx.lineTo(W/2+12,H/2);ctx.lineTo(W/2+40,H/2);ctx.stroke();}
+  if(!cockpit)drawPlane(plane);else{ctx.strokeStyle="#facc15";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W/2-40,H/2);ctx.lineTo(W/2-12,H/2);ctx.lineTo(W/2,H/2+10);ctx.lineTo(W/2+12,H/2);ctx.lineTo(W/2+40,H/2);ctx.stroke();}
   // arrow to the next ring
   const ring=rings[ringIdx];
   if(ring){let a=Math.atan2(ring.x-plane.x,ring.z-plane.z)-plane.psi;a=Math.atan2(Math.sin(a),Math.cos(a));
@@ -462,7 +526,7 @@ function frameBody(t){
   const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
   if(t-rateT>1000){rate=count;count=0;rateT=t;}
   fc++;if(t-ft>1000){fps=fc;fc=0;ft=t;window.__fps=fps;}
-  wizTick(dt);step(dt);draw();hud();
+  wizTick(dt);step(dt);draw();hud();showAlert();
   $("raw").textContent=live?`Controller: left/right ${sensor.roll.toFixed(0)}°, nose ${sensor.pitch.toFixed(0)}°`:"Controller: not connected";
 }
 reset();requestAnimationFrame(frame);
