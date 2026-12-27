@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "githubProfile": "https://github.com/akshajtripathi24-ui",
   "app": "https://akshajtripathi24-ui.github.io/",
   "channel": {
@@ -268,6 +268,30 @@
       "github": "https://github.com/akshajtripathi24-ui/pi-self-learning-ai",
       "page": "https://akshajtripathi24-ui.github.io/pi-self-learning-ai/",
       "nextStep": "Self-Learning AI 2.0 is done: all 700 of the 700 planned features work on my real Pi, the last being nightly helper-brain training on my PC, which remembered 100% of its facts. Score on a 998-question test: 952 before, 978 now (honestly, the gain is from Python tools; the model alone: 136 before, 133 now). Along the way: smart speaker mode with \"Hey Pi\", the webcam, pictures, files, circuit boards, a safe code sandbox and nightly safety tests (build log #98 to #159). Next: let the helper brain prove itself over more nights, then use it for quick answers.",
+      "grewOutOf": [],
+      "milestones": []
+    },
+    {
+      "group": "finished",
+      "order": 9,
+      "icon": "✈️",
+      "name": "PlaneSim: ESP32 Flight Simulator",
+      "status": "Done",
+      "boards": [
+        "ESP32-S3"
+      ],
+      "skills": [
+        "Arduino C++",
+        "Sensors",
+        "Wi-Fi & IoT",
+        "Websites & dashboards",
+        "Games"
+      ],
+      "what": "My small end-of-year final project for 2026: a flight simulator you fly by tilting an MPU6050, over a New York-style city.",
+      "highlights": "An ESP32-S3 reads the MPU6050 200 times a second and blends the gyroscope and accelerometer. The game is plain JavaScript with no 3D library: skyscrapers, four suspension bridges, people, taxis, boats, shadows and rings to fly through. It connects over the USB cable (Web Serial) or the board's own Wi-Fi. Four wires, no soldering, and you can play it in your browser with the keyboard.",
+      "github": "https://github.com/akshajtripathi24-ui/esp32-plane-sim",
+      "page": "https://akshajtripathi24-ui.github.io/esp32-plane-sim/",
+      "nextStep": "",
       "grewOutOf": [],
       "milestones": []
     },

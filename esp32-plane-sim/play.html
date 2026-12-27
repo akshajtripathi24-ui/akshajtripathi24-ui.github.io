@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PlaneSim: New York · Akshaj Tech</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e6edf7;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+.hud{position:fixed;left:10px;top:10px;background:rgba(8,15,30,.72);border:1px solid #38bdf8;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.5;min-width:150px}
+.hud b{color:#38bdf8}
+.top{position:fixed;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+button{background:rgba(8,15,30,.8);color:#e6edf7;border:1px solid #38bdf8;border-radius:10px;padding:8px 12px;font-size:14px}
+button:active{background:#38bdf8;color:#0b1220}
+.thr{position:fixed;right:12px;bottom:14px;display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(8,15,30,.72);border:1px solid #38bdf8;border-radius:12px;padding:8px}
+.thr input{writing-mode:vertical-lr;direction:rtl;height:150px;width:28px}
+.msg{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:clamp(26px,6.5vw,60px);font-weight:900;text-shadow:0 3px 12px #000;pointer-events:none;text-align:center;width:90vw}
+.status{position:fixed;left:10px;bottom:12px;max-width:calc(100vw - 120px);font-size:13px;background:rgba(8,15,30,.72);border-radius:10px;padding:6px 10px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#f87171}
+.panel{position:fixed;right:10px;top:58px;background:rgba(8,15,30,.92);border:1px solid #38bdf8;border-radius:12px;padding:10px 12px;font-size:14px;display:none}
+.panel label{display:block;margin:4px 0}
+#map{position:fixed;left:10px;bottom:48px;width:120px;height:150px;border:1px solid #38bdf8;border-radius:10px;background:rgba(8,15,30,.6)}
+</style></head><body>
+<canvas id="c"></canvas>
+<canvas id="map" width="240" height="300"></canvas>
+<div class="hud" id="hud"></div>
+<div class="top">
+ <button id="btnUSB" style="display:none">🔌 Connect by USB</button>
+ <button id="btnCenter">Re-center</button>
+ <button id="btnReset">Restart</button>
+ <button id="btnSet">Settings</button>
+</div>
+<div class="panel" id="panel">
+ <b>Controller</b>
+ <label><input type="checkbox" id="invP"> Invert pitch (climb/dive)</label>
+ <label><input type="checkbox" id="invR"> Invert roll (bank)</label>
+ <label><input type="checkbox" id="swap"> Swap pitch and roll</label>
+ <label>Sensitivity <input type="range" id="sens" min="0.5" max="2" step="0.1" value="1"></label>
+ <b>Graphics</b>
+ <label><input type="checkbox" id="lowgfx"> Faster (fewer details)</label>
+ <div id="raw" style="margin-top:8px;font-size:13px;opacity:.9">Controller: waiting...</div>
+ <button id="btnWiz" style="margin-top:6px;width:100%">Set up controller (2 steps)</button>
+ <div style="opacity:.8;margin-top:6px;font-size:12px">Keyboard test: arrows to fly, W/S throttle.</div>
+</div>
+<div class="thr"><span>Throttle</span><input type="range" id="thr" min="0" max="100" value="55"><span id="thrv">55%</span></div>
+<div class="msg" id="msg"></div>
+<div id="wiz" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,20,.75);z-index:9">
+ <div style="background:#0b1220;border:2px solid #38bdf8;border-radius:16px;padding:18px 20px;max-width:340px;text-align:center;font-size:17px;line-height:1.45">
+  <div id="wizT" style="font-weight:800;font-size:20px;color:#38bdf8;margin-bottom:8px"></div><div id="wizB"></div>
+  <div id="wizBar" style="height:8px;background:#1e293b;border-radius:4px;margin-top:12px;overflow:hidden"><div id="wizFill" style="height:100%;width:0;background:#38bdf8"></div></div>
+  <button id="wizX" style="margin-top:12px">Cancel</button></div></div>
+<div class="status" id="status"><span class="dot" id="dot"></span><span id="stxt">Connecting to the controller...</span></div>
+<script>
+"use strict";
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const $=id=>document.getElementById(id);
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener("resize",resize);resize();
+
+// ---------- settings (saved in this browser) ----------
+const S=JSON.parse(localStorage.getItem("planesim")||"{}");
+for(const k of ["invP","invR","swap","lowgfx"]){$(k).checked=!!S[k];$(k).onchange=save;}
+$("sens").value=S.sens||1;$("sens").oninput=save;
+function save(){localStorage.setItem("planesim",JSON.stringify({invP:$("invP").checked,invR:$("invR").checked,swap:$("swap").checked,lowgfx:$("lowgfx").checked,sens:+$("sens").value}));}
+$("btnSet").onclick=()=>{const p=$("panel");p.style.display=p.style.display==="block"?"none":"block";};
+
+// ---------- controller (the MPU6050, through the ESP32) ----------
+const sensor={roll:0,pitch:0,ok:false,last:0};
+let live=false,count=0,rateT=performance.now(),rate=0;
+let ws=null,wsOk=false,usbOk=false,usbWriter=null;
+let boardMap=false;
+function onData(d){sensor.roll=d.roll;sensor.pitch=d.pitch;sensor.ok=d.ok;sensor.last=performance.now();live=true;count++;
+  if(d.map!==undefined){sensor.raw=[d.rr,d.rp];if(!boardMap||d.map!==sensor.map){boardMap=true;sensor.map=d.map;$("swap").checked=!!(d.map&1);$("invR").checked=!!(d.map&2);$("invP").checked=!!(d.map&4);}}}
+function sendCmd(t){if(usbOk&&usbWriter)usbWriter.write(new TextEncoder().encode(t+"\n"));else if(wsOk)ws.send(t);}
+function sendMap(){sendCmd("m"+(($("swap").checked?1:0)|($("invR").checked?2:0)|($("invP").checked?4:0)));}
+for(const k of ["swap","invR","invP"])$(k).addEventListener("change",()=>{if(boardMap)sendMap();});
+function connectWS(){ // one open connection: smooth, 50 updates a second
+  if(location.protocol!=="http:")return; // only when the ESP32 serves the page (not from a file or a website: use USB there)
+  try{ws=new WebSocket("ws://"+(location.hostname||"192.168.4.1")+":81/");}catch(e){setTimeout(connectWS,1000);return;}
+  ws.onopen=()=>{wsOk=true;};
+  ws.onmessage=e=>{try{onData(JSON.parse(e.data));}catch(_){}};
+  ws.onclose=()=>{wsOk=false;if(!usbOk)setTimeout(connectWS,location.protocol==="file:"?4000:700);};
+  ws.onerror=()=>{try{ws.close();}catch(_){}};
+}
+connectWS();
+async function poll(){ // backup: only used while the live link is down
+  const t0=performance.now();
+  if(!wsOk&&!usbOk&&location.protocol==="http:"){try{const r=await fetch("/data",{cache:"no-store"});onData(await r.json());}catch(e){live=false;}}
+  setTimeout(poll,wsOk?500:Math.max(60,100-(performance.now()-t0)));
+}
+setTimeout(poll,1500);
+$("btnCenter").onclick=()=>{if(usbOk&&usbWriter)usbWriter.write(new TextEncoder().encode("c"));else if(wsOk)ws.send("c");else fetch("/center").catch(()=>{});kb.roll=0;kb.pitch=0;};
+// USB mode: Chrome/Edge read the ESP32 straight over the USB cable (no Wi-Fi needed)
+if("serial" in navigator)$("btnUSB").style.display="";
+$("btnUSB").onclick=async()=>{
+  try{const port=await navigator.serial.requestPort();await port.open({baudRate:115200});usbOk=true;$("btnUSB").textContent="🔌 USB connected";try{ws&&ws.close();}catch(_){}
+    usbWriter=port.writable.getWriter();const rd=port.readable.pipeThrough(new TextDecoderStream()).getReader();let buf="";
+    while(true){const {value,done}=await rd.read();if(done)break;buf+=value;let i;
+      while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);const m=/roll:(-?[\d.]+) pitch:(-?[\d.]+)(?:.*?raw:(-?[\d.]+),(-?[\d.]+) map:(\d))?/.exec(line);if(m)onData(m[5]!==undefined?{ok:true,roll:+m[1],pitch:+m[2],rr:+m[3],rp:+m[4],map:+m[5]}:{ok:true,roll:+m[1],pitch:+m[2]});}}
+  }catch(e){show("USB: "+e.message,3000);}
+  usbOk=false;$("btnUSB").textContent="🔌 Connect by USB";connectWS();
+};
+// 2-step controller setup: finds which way your MPU6050 is mounted
+let wiz=null;
+$("btnWiz").onclick=()=>{$("panel").style.display="none";wiz={step:1,base:null,t0:performance.now(),hold:0};$("wiz").style.display="flex";};
+$("wizX").onclick=()=>{wiz=null;$("wiz").style.display="none";};
+function wizTick(dt){
+  if(!wiz)return;const fresh=live&&performance.now()-sensor.last<600;
+  $("wizT").textContent=`Step ${wiz.step} of 2`;
+  if(!fresh){$("wizB").textContent="Waiting for the controller... (connect it first)";return;}
+  const raw=boardMap&&sensor.raw?sensor.raw:[sensor.roll,sensor.pitch];
+  if(!wiz.base){$("wizB").textContent="Hold the controller LEVEL...";if(performance.now()-wiz.t0>1200)wiz.base=raw.slice();$("wizFill").style.width="0%";return;}
+  const d=[raw[0]-wiz.base[0],raw[1]-wiz.base[1]];
+  $("wizB").innerHTML=wiz.step===1?"Now tilt the <b>NOSE DOWN</b> (the front edge down) about 30° and hold it":"Now tilt it so the <b>RIGHT WING goes DOWN</b> about 30° and hold it";
+  let ax=Math.abs(d[0])>Math.abs(d[1])?0:1;if(wiz.step===2)ax=1-wiz.pAxis;
+  if(Math.abs(d[ax])>15)wiz.hold+=dt;else wiz.hold=0;$("wizFill").style.width=Math.min(100,wiz.hold/0.8*100)+"%";
+  if(wiz.hold>0.8){
+    if(wiz.step===1){wiz.pAxis=ax;wiz.pSign=Math.sign(d[ax]);wiz.step=2;wiz.base=null;wiz.t0=performance.now();wiz.hold=0;show("Great! Back to level...",1500);}
+    else{const swap=wiz.pAxis===0;$("swap").checked=swap;$("invP").checked=wiz.pSign>0;$("invR").checked=Math.sign(d[ax])<0;save();if(boardMap){sendMap();sensor.map=-1;}
+      wiz=null;$("wiz").style.display="none";show("Controller set up! ✅ Hold it level and press Re-center",3500);}
+  }
+}
+const keys={},kb={roll:0,pitch:0};
+addEventListener("keydown",e=>{keys[e.key]=true;if(e.key.startsWith("Arrow"))e.preventDefault();});
+addEventListener("keyup",e=>{keys[e.key]=false;});
+$("thr").oninput=()=>{$("thrv").textContent=Math.round($("thr").value)+"%";};
+
+// ---------- the city (New York style) ----------
+// x = east, z = north, y = up (metres). The island runs north-south between two rivers.
+let seed=12345;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const ISL={x0:-350,x1:350,z0:-1800,z1:2300};           // skyscraper island
+const PARK={x0:-150,x1:150,z0:1250,z1:2050};            // big park with a lake
+const TOWN={x0:650,x1:2600,z0:-1600,z1:1800};           // town across the east river
+const WEST={x0:-2600,x1:-650,z0:-1600,z1:2300};         // low city across the west river
+const RUNWAY={x0:1985,x1:2015,z0:-500,z1:500};          // airport in the town
+const LAND=[ISL,TOWN,WEST,{x0:-380,x1:-220,z0:-2420,z1:-2260}]; // last one: statue island
+const AV=[-300,-200,-100,0,100,200,300],STREET=70;
+const boxes=[];   // {x0,x1,z0,z1,y0,h,col,win}
+function addBox(x0,x1,z0,z1,h,col,win,y0){boxes.push({x0,x1,z0,z1,y0:y0||0,h,col,win:!!win});}
+const COLS=["#9ca3af","#b8b2a7","#8b9bb0","#a89f91","#c2b9a8","#7d8aa0","#b0a48e","#6b7f99","#cfc7b8"];
+// skyscrapers: tall in Midtown (z~900) and Downtown (z~-1450), lower in between
+for(let z=ISL.z0+20;z<ISL.z1-60;z+=STREET){
+  for(let i=0;i<AV.length-1;i++){
+    const bx0=AV[i]+10,bx1=AV[i+1]-10,bz0=z+8,bz1=z+STREET-8;
+    if(bz1>PARK.z0&&bz0<PARK.z1&&bx1>PARK.x0&&bx0<PARK.x1)continue;
+    const mid=Math.exp(-(((z-900)/380)**2)),down=Math.exp(-(((z+1450)/300)**2));
+    const n=rnd()<0.45?2:1;
+    for(let k=0;k<n;k++){
+      const w=(bx1-bx0)/n,x0=bx0+k*w+(n>1?2:0),x1=x0+w-(n>1?4:0);
+      let h=18+rnd()*40+(mid*330+down*280)*(0.35+0.65*rnd());
+      const col=COLS[(rnd()*COLS.length)|0];
+      if(h>120&&rnd()<0.5){ // setback tower: wide base + slimmer top
+        addBox(x0,x1,bz0,bz1,h*0.45,col,true);
+        const sx=(x1-x0)*0.18,sz=(bz1-bz0)*0.18;addBox(x0+sx,x1-sx,bz0+sz,bz1-sz,h,col,true,h*0.45);
+      }else addBox(x0,x1,bz0,bz1,h,col,true);
+    }
+  }
+}
+// landmark: stepped art-deco tower with a spire (Midtown)
+const DECO={x:150,z:700};
+(function(){const c="#cbbf9f";let w=34,y=0;for(const hh of [60,130,190,250,300]){addBox(DECO.x-w,DECO.x+w,DECO.z-w*0.7,DECO.z+w*0.7,hh,c,true,y);y=hh;w*=0.78;}
+ addBox(DECO.x-5,DECO.x+5,DECO.z-5,DECO.z+5,330,"#d6d3c8",false,300);})();
+// landmark: tallest glass tower (Downtown)
+const GLASS={x:-150,z:-1550};
+addBox(GLASS.x-28,GLASS.x+28,GLASS.z-28,GLASS.z+28,240,"#5b8bbd",true);addBox(GLASS.x-20,GLASS.x+20,GLASS.z-20,GLASS.z+20,400,"#6f9fd0",true,240);
+addBox(GLASS.x-2,GLASS.x+2,GLASS.z-2,GLASS.z+2,470,"#e5e7eb",false,400);
+// remove city blocks that overlap the landmarks
+for(let i=boxes.length-1;i>=0;i--){const b=boxes[i];
+  for(const L of [DECO,GLASS]){if(b.h<470&&b.col!=="#cbbf9f"&&b.col!=="#d6d3c8"&&b.col!=="#5b8bbd"&&b.col!=="#6f9fd0"&&b.col!=="#e5e7eb"&&b.x1>L.x-45&&b.x0<L.x+45&&b.z1>L.z-45&&b.z0<L.z+45){boxes.splice(i,1);break;}}}
+// houses in the town (east) and low buildings in the west city
+const HOUSE=["#b45309","#9a3412","#e7d8c0","#a8a29e","#d6b38a","#7c2d12"];
+for(let x=TOWN.x0+40;x<TOWN.x1-40;x+=55)for(let z=TOWN.z0+40;z<TOWN.z1-40;z+=45){
+  if(x>RUNWAY.x0-120&&x<RUNWAY.x1+120&&z>RUNWAY.z0-150&&z<RUNWAY.z1+150)continue;
+  if(rnd()<0.12)continue;const w=10+rnd()*12,d=9+rnd()*10;addBox(x,x+w,z,z+d,5+rnd()*7,HOUSE[(rnd()*HOUSE.length)|0],false);
+  if(rnd()<0.4)addBox(x+w+8,x+w+18,z,z+9,5+rnd()*5,HOUSE[(rnd()*HOUSE.length)|0],false);}
+for(let x=WEST.x0+60;x<WEST.x1-40;x+=80)for(let z=WEST.z0+40;z<WEST.z1-40;z+=60){
+  if(rnd()<0.2)continue;const w=20+rnd()*30,d=15+rnd()*25,near=x>-1100;addBox(x,x+w,z,z+d,(near?25:10)+rnd()*(near?70:25),COLS[(rnd()*COLS.length)|0],near);}
+// airport buildings
+addBox(2060,2140,-120,40,14,"#e5e7eb",true);addBox(2075,2085,60,70,38,"#f3f4f6",true);
+// statue on its island (harbor)
+const STATUE={x:-300,z:-2340};
+addBox(STATUE.x-14,STATUE.x+14,STATUE.z-14,STATUE.z+14,24,"#a8a29e",false);addBox(STATUE.x-7,STATUE.x+7,STATUE.z-7,STATUE.z+7,30,"#a8a29e",false,24);
+addBox(STATUE.x-3,STATUE.x+3,STATUE.z-3,STATUE.z+3,58,"#5eae9a",false,30);addBox(STATUE.x+2,STATUE.x+4,STATUE.z-1,STATUE.z+1,72,"#5eae9a",false,58);
+addBox(STATUE.x+1.5,STATUE.x+4.5,STATUE.z-1.5,STATUE.z+1.5,76,"#facc15",false,72);
+// suspension bridges over the east river (and one over the west river)
+const bridges=[];
+function bridge(z,xa,xb,deckY,towerH,col){
+  const b={z,xa,xb,y:deckY,th:towerH,col,t1:xa+(xb-xa)*0.22,t2:xa+(xb-xa)*0.78};bridges.push(b);
+  addBox(xa,xb,z-11,z+11,deckY,col,false,deckY-3);                    // deck
+  for(const tx of [b.t1,b.t2])for(const s of [-1,1])addBox(tx-4,tx+4,z+s*9-3,z+s*9+3,towerH,col,false,0); // towers
+}
+bridge(-1100,330,670,40,125,"#8d6e63");bridge(-300,330,670,45,140,"#64748b");bridge(500,330,670,42,120,"#94a3b8");bridge(1500,-670,-330,44,130,"#78716c");
+// cars on the avenues and streets, people on sidewalks, boats on the rivers
+const cars=[],people=[],boats=[];
+for(let i=0;i<170;i++){const av=rnd()<0.6;const col=rnd()<0.45?"#facc15":["#ef4444","#e5e7eb","#1f2937","#3b82f6"][(rnd()*4)|0];
+  if(av){const a=AV[(rnd()*AV.length)|0];cars.push({ax:true,x:a+(rnd()<0.5?-4:4),z:ISL.z0+rnd()*(ISL.z1-ISL.z0),v:(rnd()<0.5?-1:1)*(9+rnd()*7),col});}
+  else{const z=ISL.z0+20+((rnd()*57)|0)*STREET+4;cars.push({ax:false,x:ISL.x0+rnd()*(ISL.x1-ISL.x0),z,v:(rnd()<0.5?-1:1)*(7+rnd()*5),col});}}
+for(let i=0;i<420;i++){const zone=rnd();let x,z,ax;
+  if(zone<0.55){x=AV[(rnd()*AV.length)|0]+(rnd()<0.5?-9:9);z=ISL.z0+rnd()*(ISL.z1-ISL.z0);ax=true;}
+  else if(zone<0.8){x=PARK.x0+10+rnd()*(PARK.x1-PARK.x0-20);z=PARK.z0+10+rnd()*(PARK.z1-PARK.z0-20);ax=rnd()<0.5;}
+  else{x=TOWN.x0+20+rnd()*900;z=TOWN.z0+20+rnd()*(TOWN.z1-TOWN.z0-40);ax=rnd()<0.5;}
+  people.push({x,z,ax,v:(rnd()<0.5?-1:1)*(0.8+rnd()*0.8),col:["#ef4444","#3b82f6","#22c55e","#f59e0b","#a855f7","#f8fafc","#0f172a"][(rnd()*7)|0],t:rnd()*6});}
+for(let i=0;i<6;i++){const east=i<4;boats.push({x:east?420+rnd()*180:-560+rnd()*160,z:-1500+rnd()*3000,v:(rnd()<0.5?-1:1)*(4+rnd()*4),col:i%2?"#f97316":"#f8fafc"});}
+
+// rooftop water towers (very New York) and rooftop boxes
+const towerCount=boxes.length;
+for(let i=0;i<towerCount;i++){const b=boxes[i];if(!b.win||b.h>110||b.h<20||b.x1-b.x0<14||rnd()>0.3)continue;
+  const cx=b.x0+4+rnd()*(b.x1-b.x0-8),cz=b.z0+4+rnd()*(b.z1-b.z0-8);
+  addBox(cx-2.4,cx+2.4,cz-2.4,cz+2.4,b.h+7,"#8a6a4a",false,b.h+2.5);addBox(cx-1.4,cx+1.4,cz-1.4,cz+1.4,b.h+8.5,"#6b5038",false,b.h+7);
+  addBox(cx-1.8,cx+1.8,cz-1.8,cz+1.8,b.h+2.5,"#3f3f46",false,b.h);}
+// trees: park and town streets
+const trees=[];
+for(let i=0;i<260;i++){const x=PARK.x0+8+rnd()*(PARK.x1-PARK.x0-16),z=PARK.z0+8+rnd()*(PARK.z1-PARK.z0-16);if(x>-90&&x<70&&z>1490&&z<1660)continue;trees.push({x,z,r:3+rnd()*3,h:7+rnd()*6,c:["#2f6b2a","#3b7d32","#4a8a3a","#2b5e26"][(rnd()*4)|0]});}
+for(let i=0;i<420;i++){const x=TOWN.x0+30+rnd()*(TOWN.x1-TOWN.x0-60),z=TOWN.z0+30+rnd()*(TOWN.z1-TOWN.z0-60);
+  if(x>RUNWAY.x0-120&&x<RUNWAY.x1+160&&z>RUNWAY.z0-160&&z<RUNWAY.z1+160)continue;trees.push({x,z,r:2.5+rnd()*2.5,h:6+rnd()*5,c:["#3b7d32","#4a8a3a","#5b8f3c"][(rnd()*3)|0]});}
+// clouds
+const clouds=[];for(let i=0;i<34;i++){const puffs=[];const n=4+((rnd()*4)|0);for(let k=0;k<n;k++)puffs.push([(rnd()-0.5)*160,(rnd()-0.3)*30,(rnd()-0.5)*90,35+rnd()*45]);
+  clouds.push({x:(rnd()-0.5)*9000,y:420+rnd()*350,z:(rnd()-0.5)*9000,puffs});}
+// rings to fly through (one goes under a bridge!)
+const RINGDEF=[[2000,40,800,0],[1400,60,1200,-1.2],[500,24,500,1.57],[100,110,-200,0],[0,90,1650,0],[150,360,700,0],[-150,200,-900,0],[-300,60,-2150,1.57],[-500,30,1500,1.57],[700,90,-1400,1.57]];
+let rings=[],ringIdx=0,score=0,best=+(localStorage.getItem("planesimBest")||0),crashT=0,msgT=0;
+function makeRings(){rings=RINGDEF.map(([x,y,z,face])=>({x,y,z,face,r:y<30?16:22,side:0}));ringIdx=0;}
+
+// ---------- 3D drawing helpers ----------
+const G=9.81,DEG=Math.PI/180;
+const plane={x:2000,y:0,z:-450,psi:0,v:0,roll:0,pitch:0,grounded:true};
+let camPsi=0;const CAM={x:0,y:0,z:0,psi:0,tilt:0.16};let F=500;
+const NEAR=1,FOG=2600,SKY=[169,200,239];
+const SUN=(()=>{const v=[0.45,0.78,0.42],l=Math.hypot(...v);return v.map(x=>x/l);})();
+const faceK=(nx,ny,nz)=>0.58+0.42*Math.max(0,nx*SUN[0]+ny*SUN[1]+nz*SUN[2]);
+function toCam(px,py,pz){const dx=px-CAM.x,dy=py-CAM.y,dz=pz-CAM.z,c=Math.cos(CAM.psi),s=Math.sin(CAM.psi);
+  const x=dx*c-dz*s,z1=dx*s+dz*c,ct=Math.cos(CAM.tilt),st=Math.sin(CAM.tilt);return [x,dy*ct+z1*st,z1*ct-dy*st];}
+const sx=p=>W/2+F*p[0]/p[2],sy=p=>H/2-F*p[1]/p[2];
+function clip(cp){const out=[];for(let i=0;i<cp.length;i++){const a=cp[i],b=cp[(i+1)%cp.length],ai=a[2]>=NEAR,bi=b[2]>=NEAR;
+  if(ai)out.push(a);if(ai!==bi){const t=(NEAR-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,NEAR]);}}return out;}
+function polyCam(cp,fill){const c=clip(cp);if(c.length<3)return;ctx.fillStyle=fill;ctx.beginPath();for(let i=0;i<c.length;i++){const X=sx(c[i]),Y=sy(c[i]);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.closePath();ctx.fill();}
+function poly3(pts,fill){polyCam(pts.map(p=>toCam(p[0],p[1],p[2])),fill);}
+function line3(a,b,style,width){let p=toCam(...a),q=toCam(...b);if(p[2]<NEAR&&q[2]<NEAR)return;
+  if(p[2]<NEAR){const t=(NEAR-p[2])/(q[2]-p[2]);p=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,NEAR];}
+  if(q[2]<NEAR){const t=(NEAR-q[2])/(p[2]-q[2]);q=[q[0]+(p[0]-q[0])*t,q[1]+(p[1]-q[1])*t,NEAR];}
+  ctx.strokeStyle=style;ctx.lineWidth=width||1;ctx.beginPath();ctx.moveTo(sx(p),sy(p));ctx.lineTo(sx(q),sy(q));ctx.stroke();}
+const hexRGB=h=>{const n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255];};
+function tint(hex,k,dist){const c=hexRGB(hex),f=Math.min(1,Math.max(0,dist/FOG))**1.3;
+  return `rgb(${(c[0]*k*(1-f)+SKY[0]*f)|0},${(c[1]*k*(1-f)+SKY[1]*f)|0},${(c[2]*k*(1-f)+SKY[2]*f)|0})`;}
+function inView(x,y,z,r){const p=toCam(x,y,z);if(p[2]<-r)return false;const lim=(Math.abs(p[2])+r)*(W/2)/F+r;return Math.abs(p[0])<lim*1.1;}
+function drawBox(b,dist){
+  const {x0,x1,z0,z1,y0,h}=b,c=b.col,faces=[];
+  if(CAM.x<x0)faces.push([[x0,z0],[x0,z1],faceK(-1,0,0)]);
+  if(CAM.x>x1)faces.push([[x1,z0],[x1,z1],faceK(1,0,0)]);
+  if(CAM.z<z0)faces.push([[x0,z0],[x1,z0],faceK(0,0,-1)]);
+  if(CAM.z>z1)faces.push([[x0,z1],[x1,z1],faceK(0,0,1)]);
+  for(const [A,B,k] of faces)poly3([[A[0],y0,A[1]],[B[0],y0,B[1]],[B[0],h,B[1]],[A[0],h,A[1]]],tint(c,k,dist));
+  if(CAM.y>h)poly3([[x0,h,z0],[x1,h,z0],[x1,h,z1],[x0,h,z1]],tint(c,1.06,dist));
+  if(b.win&&dist<340&&!$("lowgfx").checked){ // rows of windows on the near faces
+    const glass=b.col==="#5b8bbd"||b.col==="#6f9fd0"||b.col==="#6b7f99"||b.col==="#8b9bb0";
+    const fl=Math.min(48,((h-y0)/3.8)|0),fh=(h-y0)/Math.max(1,fl),a=(glass?0.42:0.5)*(1-dist/340);
+    const col=glass?`rgba(18,40,72,${a})`:`rgba(28,36,52,${a})`;
+    for(const [A,B] of faces){const L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<4)continue;const ux=(B[0]-A[0])/L,uz=(B[1]-A[1])/L,m=Math.min(2,L*0.1);
+      const P=[A[0]+ux*m,A[1]+uz*m],Q=[B[0]-ux*m,B[1]-uz*m];
+      for(let i=0;i<fl;i++){const ya=y0+i*fh+fh*(glass?0.2:0.38),yb=y0+i*fh+fh*(glass?0.92:0.82);if(ya<y0+2.5)continue;
+        poly3([[P[0],ya,P[1]],[Q[0],ya,Q[1]],[Q[0],yb,Q[1]],[P[0],yb,P[1]]],col);}}
+  }
+}
+// ground shadow of a box (sun from one side): hull of the footprint and the shifted footprint
+function shadow(b){
+  const dx=-SUN[0]/SUN[1]*b.h,dz=-SUN[2]/SUN[1]*b.h,dy=-SUN[0]/SUN[1]*b.y0,ey=-SUN[2]/SUN[1]*b.y0;
+  const pts=[[b.x0+dy,b.z0+ey],[b.x1+dy,b.z0+ey],[b.x1+dy,b.z1+ey],[b.x0+dy,b.z1+ey],[b.x0+dx,b.z0+dz],[b.x1+dx,b.z0+dz],[b.x1+dx,b.z1+dz],[b.x0+dx,b.z1+dz]];
+  pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+  for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}
+  for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}
+  const hull=lo.slice(0,-1).concat(up.slice(0,-1));poly3(hull.map(p=>[p[0],0.08,p[1]]),"rgba(10,20,35,.28)");
+}
+// plane model (body frame: x right, y up, z forward): built from rings, about 160 triangles
+const MODEL=[];
+function tube(prof,sides,cx,cy,colFn){ // prof: [[z,r],...] from front to back
+  for(let i=0;i<prof.length-1;i++)for(let k=0;k<sides;k++){
+    const a0=k/sides*Math.PI*2,a1=(k+1)/sides*Math.PI*2,[za,ra]=prof[i],[zb,rb]=prof[i+1];
+    const P=(z,r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)*1.08,z],col=colFn(i,k,(a0+a1)/2);
+    MODEL.push([P(za,ra,a0),P(zb,rb,a0),P(zb,rb,a1),col],[P(za,ra,a0),P(zb,rb,a1),P(za,ra,a1),col]);}
+}
+tube([[7.6,0.05],[7.0,0.5],[6.0,0.82],[4.6,0.98],[0,1.0],[-3.2,0.9],[-5.2,0.55],[-6.9,0.18]],10,0,0,(i,k,a)=>{
+  const up=Math.sin(a);if(i===1&&up>0.25)return "#1e293b";            // cockpit windows
+  if(Math.abs(up)<0.2)return "#2563eb";                                   // blue stripe
+  return up>0?"#f1f5f9":"#cbd5e1";});
+for(const s of [-1,1]){
+  // swept wing with a little dihedral
+  const W=(x,z)=>[s*x,-0.35+0.07*x,z];
+  MODEL.push([W(0.9,1.9),W(7.8,-1.0),W(7.8,-2.0),"#e2e8f0"],[W(0.9,1.9),W(7.8,-2.0),W(0.9,-1.4),"#e2e8f0"]);
+  MODEL.push([W(7.8,-1.0),W(8.1,-0.9),W(7.9,-2.0),"#2563eb"]);           // wingtip
+  // engine under each wing
+  tube([[1.9,0.36],[1.6,0.5],[-0.4,0.46],[-0.9,0.3]],8,s*3.0,-1.0+0.07*3,(i,k)=>i===0?"#111827":"#94a3b8");
+  // tailplane
+  const T=(x,z)=>[s*x,0.35,z];
+  MODEL.push([T(0.4,-5.0),T(3.1,-6.3),T(3.1,-6.9),"#e2e8f0"],[T(0.4,-5.0),T(3.1,-6.9),T(0.4,-6.6),"#e2e8f0"]);
+}
+MODEL.push([[0,0.8,-3.9],[0,3.6,-6.5],[0,3.6,-7.2],"#2563eb"],[[0,0.8,-3.9],[0,3.6,-7.2],[0,0.6,-6.8],"#2563eb"]); // fin
+function bodyToWorld(p){const r=plane.roll,t=plane.pitch,y=plane.psi;
+  const x=p[0]*Math.cos(r)+p[1]*Math.sin(r),yy=p[1]*Math.cos(r)-p[0]*Math.sin(r),z=p[2];
+  const y2=yy*Math.cos(t)+z*Math.sin(t),z2=z*Math.cos(t)-yy*Math.sin(t);
+  return [plane.x+x*Math.cos(y)+z2*Math.sin(y),plane.y+1.2+y2,plane.z-x*Math.sin(y)+z2*Math.cos(y)];}
+function drawPlane(){
+  const tris=MODEL.map(([a,b,c,col])=>{const A=bodyToWorld(a),B=bodyToWorld(b),C=bodyToWorld(c);
+    const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2];
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz)||1;
+    return {pts:[A,B,C],d:toCam(...A)[2]+toCam(...B)[2]+toCam(...C)[2],col,light:Math.abs((nx*SUN[0]+ny*SUN[1]+nz*SUN[2])/nl)};});
+  tris.sort((a,b)=>b.d-a.d);for(const t of tris)poly3(t.pts,tint(t.col,0.5+0.55*t.light,0));}
+
+// ---------- simulation ----------
+function controls(dt){
+  const sens=+$("sens").value;let r,p;const fresh=live&&performance.now()-sensor.last<600;
+  if(fresh){r=sensor.roll;p=sensor.pitch;if(!boardMap){if($("swap").checked)[r,p]=[p,r];if($("invR").checked)r=-r;if($("invP").checked)p=-p;}}
+  else{kb.roll+=((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*90*dt;kb.pitch+=((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*60*dt;
+    if(!keys.ArrowRight&&!keys.ArrowLeft)kb.roll*=Math.pow(0.1,dt);if(!keys.ArrowUp&&!keys.ArrowDown)kb.pitch*=Math.pow(0.1,dt);r=kb.roll;p=kb.pitch;}
+  if(keys.w||keys.W){$("thr").value=Math.min(100,+$("thr").value+60*dt);$("thr").oninput();}
+  if(keys.s||keys.S){$("thr").value=Math.max(0,+$("thr").value-60*dt);$("thr").oninput();}
+  return {roll:Math.max(-65,Math.min(65,r*sens))*DEG,pitch:Math.max(-35,Math.min(35,p*sens))*DEG};}
+const onLand=(x,z)=>LAND.some(L=>x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1);
+function hitSomething(){const x=plane.x,y=plane.y+1.2,z=plane.z;
+  for(const b of boxes)if(x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1&&y>b.y0-1&&y<b.h+0.5)return true;return false;}
+function step(dt){
+  const c=controls(dt),k=1-Math.pow(0.00005,dt); // follows the controller in about 0.1 s
+  plane.roll+=(c.roll-plane.roll)*k;
+  const tp=plane.grounded&&plane.v<32?Math.min(0,c.pitch)*0:c.pitch;plane.pitch+=(tp-plane.pitch)*k;
+  const thr=+$("thr").value/100,vT=15+thr*45-plane.pitch*40;
+  plane.v+=(vT-plane.v)*(plane.grounded?0.35:0.5)*dt;
+  if(plane.grounded&&plane.v<32)plane.roll*=0.8;
+  if(crashT)return;
+  const vh=plane.v*Math.cos(plane.pitch);let climb=plane.v*Math.sin(plane.pitch);
+  if(!plane.grounded&&plane.v<22)climb-=(22-plane.v)*1.5;
+  if(!plane.grounded)plane.psi+=2.2*G*Math.tan(plane.roll)/Math.max(plane.v,15)*dt; // 2.2x quicker turns than a real plane: more fun
+  plane.x+=Math.sin(plane.psi)*vh*dt;plane.z+=Math.cos(plane.psi)*vh*dt;plane.y+=climb*dt;
+  if(plane.y<=0){
+    if(!onLand(plane.x,plane.z)){crash("SPLASH! 🌊 You hit the water");return;}
+    if(!plane.grounded&&(climb<-7||Math.abs(plane.roll)>25*DEG)){crash("CRASH! 💥");return;}
+    plane.y=0;if(!plane.grounded)show("Nice landing!",1500);plane.grounded=true;
+  }else if(plane.y>0.5)plane.grounded=false;
+  if(plane.y>1500)plane.y=1500;
+  if(!plane.grounded&&hitSomething()){crash("CRASH! 💥 You hit a building");return;}
+  const ring=rings[ringIdx];
+  if(ring){const nx=Math.sin(ring.face),nz=Math.cos(ring.face),prev=ring.side,side=Math.sign((plane.x-ring.x)*nx+(plane.z-ring.z)*nz);ring.side=side;
+    if(prev&&side&&prev!==side&&Math.hypot(plane.x-ring.x,plane.y+1.2-ring.y,plane.z-ring.z)<ring.r){
+      score+=100;ringIdx=(ringIdx+1)%rings.length;show(ringIdx===0?"All rings! 🏆 +100":"+100",1200);
+      if(score>best){best=score;localStorage.setItem("planesimBest",best);}}}
+  // traffic
+  for(const c of cars){if(c.ax){c.z+=c.v*dt;if(c.z>ISL.z1)c.z=ISL.z0;if(c.z<ISL.z0)c.z=ISL.z1;}else{c.x+=c.v*dt;if(c.x>ISL.x1)c.x=ISL.x0;if(c.x<ISL.x0)c.x=ISL.x1;}}
+  for(const p of people){p.t+=dt;if(p.ax)p.z+=p.v*dt;else p.x+=p.v*dt;if(p.t>20+(p.v*7%10)){p.v=-p.v;p.t=0;}}
+  for(const b of boats){b.z+=b.v*dt;if(Math.abs(b.z)>1600)b.v=-b.v;}
+}
+function startPos(){Object.assign(plane,{x:2000,y:0,z:-450,psi:0,v:0,roll:0,pitch:0,grounded:true});camPsi=0;}
+function crash(t){crashT=performance.now();show(t,1800);setTimeout(()=>{startPos();crashT=0;show("Try again: throttle up and tilt back",2500);},2000);}
+function reset(){startPos();score=0;crashT=0;makeRings();for(const r of rings)r.side=0;show("Throttle up, then tilt back to take off!",3500);}
+$("btnReset").onclick=reset;
+function show(t,ms){$("msg").textContent=t;msgT=performance.now()+ms;}
+
+// ---------- drawing ----------
+function rect3(R,y,col){poly3([[R.x0,y,R.z0],[R.x1,y,R.z0],[R.x1,y,R.z1],[R.x0,y,R.z1]],col);}
+function draw(){
+  let d=plane.psi-camPsi;d=Math.atan2(Math.sin(d),Math.cos(d));camPsi+=d*Math.min(1,0.1*60*(1/60));
+  CAM.psi=camPsi;CAM.x=plane.x-Math.sin(camPsi)*22;CAM.z=plane.z-Math.cos(camPsi)*22;CAM.y=Math.max(plane.y+6,2);
+  F=Math.min(W,H)*0.9;const hy=H/2-F*Math.tan(CAM.tilt);
+  let g=ctx.createLinearGradient(0,0,0,hy);g.addColorStop(0,"#1e40af");g.addColorStop(1,"#a9c8ef");ctx.fillStyle=g;ctx.fillRect(0,0,W,Math.max(0,hy));
+  {const c=toCam(CAM.x+SUN[0]*1e5,CAM.y+SUN[1]*1e5,CAM.z+SUN[2]*1e5);if(c[2]>0){const X=sx(c),Y=sy(c),gl=ctx.createRadialGradient(X,Y,0,X,Y,F*0.6);
+    gl.addColorStop(0,"rgba(255,255,240,1)");gl.addColorStop(0.05,"rgba(255,250,220,.95)");gl.addColorStop(0.2,"rgba(255,240,200,.35)");gl.addColorStop(1,"rgba(255,240,200,0)");
+    ctx.fillStyle=gl;ctx.fillRect(0,0,W,Math.max(0,hy));}}
+  g=ctx.createLinearGradient(0,hy,0,H);g.addColorStop(0,"#8fb3d9");g.addColorStop(0.08,"#2f6aa3");g.addColorStop(1,"#1d4e89");ctx.fillStyle=g;ctx.fillRect(0,hy,W,H-hy); // water everywhere
+  const low=$("lowgfx").checked;
+  // land, streets, park
+  rect3(ISL,0,"#6b7280");rect3(TOWN,0,"#7d8f6a");rect3(WEST,0,"#7a8060");rect3(LAND[3],0,"#7d8f6a");
+  rect3(PARK,0.05,"#3f7d3a");rect3({x0:-80,x1:60,z0:1500,z1:1650},0.1,"#2f6aa3");
+  rect3(RUNWAY,0.06,"#374151");for(let z=RUNWAY.z0+20;z<RUNWAY.z1;z+=40)rect3({x0:1999,x1:2001,z0:z,z1:z+20},0.1,"#f3f4f6");
+  const near=low?500:900;
+  for(const a of AV){if(Math.abs(a-plane.x)<near+400)line3([a,0.1,Math.max(ISL.z0,plane.z-near)],[a,0.1,Math.min(ISL.z1,plane.z+near)],"rgba(30,35,45,.55)",2);}
+  if(Math.abs(plane.x)<near+400)for(let z=ISL.z0+20;z<ISL.z1;z+=STREET){if(Math.abs(z+4-plane.z)<near)line3([ISL.x0,0.1,z+4],[ISL.x1,0.1,z+4],"rgba(30,35,45,.45)",1.5);}
+  // everything with height: sort far to near (painter's algorithm)
+  const items=[];
+  for(const b of boxes){const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2,r=Math.max(b.x1-b.x0,b.z1-b.z0)/2+(b.h-b.y0)/2;
+    const dist=Math.hypot(cx-CAM.x,cz-CAM.z);if(dist>FOG+200||(low&&b.h<15&&dist>900))continue;
+    if(!inView(cx,(b.y0+b.h)/2,cz,r))continue;items.push({d:dist,b});}
+  if(!low)for(const it of items)if(it.d<1300&&it.b.h>8)shadow(it.b);   // shadows go on the ground first
+  for(const br of bridges){const cx=(br.xa+br.xb)/2;items.push({d:Math.hypot(cx-CAM.x,br.z-CAM.z)+1,br});}
+  if(!low)for(const t of trees){const dd=Math.hypot(t.x-CAM.x,t.z-CAM.z);if(dd<750&&inView(t.x,t.h/2,t.z,t.h))items.push({d:dd,tree:t});}
+  for(const c of clouds){const dd=Math.hypot(c.x-CAM.x,c.y-CAM.y,c.z-CAM.z);if(dd<5200)items.push({d:dd,cloud:c});}
+  if(!low){
+    for(const c of cars){const dd=Math.hypot(c.x-CAM.x,c.z-CAM.z);if(dd<450)items.push({d:dd,car:c});}
+    for(const p of people){const dd=Math.hypot(p.x-CAM.x,p.z-CAM.z);if(dd<260)items.push({d:dd,p});}
+  }
+  for(const b of boats){const dd=Math.hypot(b.x-CAM.x,b.z-CAM.z);if(dd<FOG)items.push({d:dd,boat:b});}
+  items.sort((a,b)=>b.d-a.d);
+  for(const it of items){
+    if(it.b)drawBox(it.b,it.d);
+    else if(it.br){const br=it.br;for(const s of [-1,1]){ // cables
+        const zc=br.z+s*9;let prev=null;for(let i=0;i<=24;i++){const x=br.xa+(br.xb-br.xa)*i/24;
+          let y;if(x<br.t1)y=br.y+(br.th-br.y)*(x-br.xa)/(br.t1-br.xa);else if(x>br.t2)y=br.y+(br.th-br.y)*(br.xb-x)/(br.xb-br.t2);
+          else{const u=(x-br.t1)/(br.t2-br.t1);y=br.th-(br.th-br.y-4)*4*u*(1-u);}
+          const p=[x,y,zc];if(prev)line3(prev,p,tint("#1f2937",1,it.d),1.5);
+          if(!low&&i%2===0&&i>0&&i<24)line3([x,br.y,zc],[x,y,zc],tint("#334155",1,it.d),0.7);prev=p;}}}
+    else if(it.car){const c=it.car,l=c.ax?[1,2.2]:[2.2,1];drawBox({x0:c.x-l[0],x1:c.x+l[0],z0:c.z-l[1],z1:c.z+l[1],y0:0,h:1.5,col:c.col},it.d);}
+    else if(it.p){const p=it.p,bob=Math.abs(Math.sin(p.t*6))*0.1;line3([p.x,0,p.z],[p.x,0.9,p.z],"#1f2937",2);line3([p.x,0.9,p.z],[p.x,1.5+bob,p.z],p.col,3);line3([p.x,1.55+bob,p.z],[p.x,1.8+bob,p.z],"#d6a77a",3);}
+    else if(it.tree){const t=it.tree;line3([t.x,0,t.z],[t.x,t.h*0.5,t.z],tint("#5b3a1e",1,it.d),Math.max(1,F*0.5/it.d));
+      const c=toCam(t.x,t.h*0.68,t.z);if(c[2]>NEAR){const R=F*t.r/c[2];ctx.fillStyle=tint(t.c,0.85,it.d);ctx.beginPath();ctx.arc(sx(c),sy(c),R,0,7);ctx.fill();
+        ctx.fillStyle=tint(t.c,1.15,it.d);ctx.beginPath();ctx.arc(sx(c)+R*0.25,sy(c)-R*0.3,R*0.55,0,7);ctx.fill();}}
+    else if(it.cloud){const c=it.cloud;for(const [ox,oy,oz,r] of c.puffs){const p=toCam(c.x+ox,c.y+oy,c.z+oz);if(p[2]<NEAR+r)continue;
+        const R=F*r/p[2],X=sx(p),Y=sy(p),f=Math.min(1,it.d/5200);ctx.globalAlpha=0.82*(1-f*f);
+        const gr=ctx.createRadialGradient(X,Y-R*0.3,R*0.1,X,Y,R);gr.addColorStop(0,"#ffffff");gr.addColorStop(0.7,"#eef2f7");gr.addColorStop(1,"rgba(220,228,240,0)");
+        ctx.fillStyle=gr;ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.fill();}ctx.globalAlpha=1;}
+    else if(it.boat){const b=it.boat;drawBox({x0:b.x-4,x1:b.x+4,z0:b.z-12,z1:b.z+12,y0:0,h:3,col:b.col},it.d);drawBox({x0:b.x-3,x1:b.x+3,z0:b.z-4,z1:b.z+5,y0:3,h:6,col:"#e5e7eb"},it.d);}
+  }
+  // rings
+  for(let i=0;i<rings.length;i++){const r=rings[i],next=i===ringIdx,dist=Math.hypot(r.x-CAM.x,r.z-CAM.z);if(dist>FOG)continue;
+    const col=next?"#facc15":"rgba(255,255,255,.35)",ux=Math.cos(r.face),uz=-Math.sin(r.face);let prev=null;
+    for(let k=0;k<=28;k++){const a=k/28*Math.PI*2,p=[r.x+ux*Math.cos(a)*r.r,r.y+Math.sin(a)*r.r,r.z+uz*Math.cos(a)*r.r];if(prev)line3(prev,p,col,next?4:2);prev=p;}}
+  drawPlane();
+  // arrow to the next ring
+  const ring=rings[ringIdx];
+  if(ring){let a=Math.atan2(ring.x-plane.x,ring.z-plane.z)-plane.psi;a=Math.atan2(Math.sin(a),Math.cos(a));
+    ctx.save();ctx.translate(W/2,W<700?172:52);ctx.rotate(a);ctx.fillStyle="#facc15";ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(11,10);ctx.lineTo(0,4);ctx.lineTo(-11,10);ctx.closePath();ctx.fill();ctx.restore();
+    ctx.fillStyle="#fff";ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.fillText(Math.round(Math.hypot(ring.x-plane.x,ring.z-plane.z))+" m, "+Math.round(ring.y)+" m up",W/2,(W<700?172:52)+30);}
+  // attitude indicator (shows what the MPU6050 controller says)
+  const hb=$("hud").getBoundingClientRect(),ax=60,ay=hb.bottom+60;ctx.save();ctx.beginPath();ctx.arc(ax,ay,44,0,7);ctx.clip();ctx.translate(ax,ay);ctx.rotate(-plane.roll);
+  const off=plane.pitch/DEG*1.6;ctx.fillStyle="#3b82f6";ctx.fillRect(-90,-90+off,180,90);ctx.fillStyle="#92400e";ctx.fillRect(-90,off,180,90);
+  ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-90,off);ctx.lineTo(90,off);ctx.stroke();ctx.restore();
+  ctx.strokeStyle="#facc15";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ax-26,ay);ctx.lineTo(ax-8,ay);ctx.moveTo(ax+8,ay);ctx.lineTo(ax+26,ay);ctx.stroke();
+  ctx.strokeStyle="#38bdf8";ctx.lineWidth=2;ctx.beginPath();ctx.arc(ax,ay,44,0,7);ctx.stroke();
+  drawMap();
+}
+// minimap (north is up)
+const mc=$("map"),mx=mc.getContext("2d");
+function drawMap(){
+  const s=240/5600,X=x=>(x+2800)*s,Z=z=>300-(z+2600)*s*1.0;mx.clearRect(0,0,240,300);mx.fillStyle="#1d4e89";mx.fillRect(0,0,240,300);
+  const R=(r,c)=>{mx.fillStyle=c;mx.fillRect(X(r.x0),Z(r.z1),(r.x1-r.x0)*s,(r.z1-r.z0)*s);};
+  R(WEST,"#7a8060");R(TOWN,"#7d8f6a");R(ISL,"#9ca3af");R(PARK,"#3f7d3a");R(LAND[3],"#7d8f6a");R({x0:1960,x1:2040,z0:-500,z1:500},"#374151");
+  mx.strokeStyle="#cbd5e1";mx.lineWidth=2;for(const b of bridges){mx.beginPath();mx.moveTo(X(b.xa),Z(b.z));mx.lineTo(X(b.xb),Z(b.z));mx.stroke();}
+  rings.forEach((r,i)=>{mx.fillStyle=i===ringIdx?"#facc15":"rgba(255,255,255,.5)";mx.beginPath();mx.arc(X(r.x),Z(r.z),i===ringIdx?5:3,0,7);mx.fill();});
+  mx.save();mx.translate(X(plane.x),Z(plane.z));mx.rotate(plane.psi);mx.fillStyle="#f43f5e";mx.beginPath();mx.moveTo(0,-9);mx.lineTo(6,7);mx.lineTo(-6,7);mx.closePath();mx.fill();mx.restore();
+}
+function hud(){
+  const hd=Math.round(((plane.psi/DEG)%360+360)%360);
+  $("hud").innerHTML=`<b>Speed</b> ${(plane.v*3.6).toFixed(0)} km/h<br><b>Altitude</b> ${plane.y.toFixed(0)} m<br><b>Heading</b> ${hd}°<br><b>Bank</b> ${(plane.roll/DEG).toFixed(0)}° &nbsp;<b>Pitch</b> ${(plane.pitch/DEG).toFixed(0)}°<br><b>Score</b> ${score} &nbsp;<b>Best</b> ${best}`;
+  const fresh=live&&performance.now()-sensor.last<600;
+  $("dot").style.background=fresh&&sensor.ok?"#4ade80":"#f87171";
+  $("stxt").textContent=fresh?(sensor.ok?`MPU6050 controller connected (${rate}/s${usbOk?', USB':wsOk?', live link':''})`:"Controller found, but the MPU6050 isn't answering: check the wires"):"No controller: using the keyboard (arrows + W/S)";
+  if(performance.now()>msgT)$("msg").textContent="";
+}
+let lastT=performance.now(),fps=0,fc=0,ft=performance.now();
+function frame(t){
+  const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
+  if(t-rateT>1000){rate=count;count=0;rateT=t;}
+  fc++;if(t-ft>1000){fps=fc;fc=0;ft=t;window.__fps=fps;}
+  wizTick(dt);step(dt);draw();hud();
+  $("raw").textContent=live?`Controller: left/right ${sensor.roll.toFixed(0)}°, nose ${sensor.pitch.toFixed(0)}°`:"Controller: not connected";
+  requestAnimationFrame(frame);
+}
+reset();requestAnimationFrame(frame);
+if(!S.wizDone){setTimeout(()=>show("Tip: Settings → Set up controller",4000),4000);}
+</script>
+</body></html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlaneSim: ESP32 Flight Simulator · Akshaj Tech</title>
+<meta name="description" content="A flight simulator over a New York-style city that you fly by tilting an MPU6050. An ESP32-S3 reads it 200 times a second. My small end-of-year final project for 2026.">
+<meta property="og:title" content="PlaneSim: ESP32 Flight Simulator · Akshaj Tech">
+<meta property="og:description" content="Tilt an MPU6050 to fly a plane over a New York-style city with bridges, skyscrapers and rings to fly through. ESP32-S3, 4 wires, no soldering.">
+<meta property="og:image" content="https://akshajtripathi24-ui.github.io/esp32-plane-sim/img/city.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E✈️%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/project.css">
+<style>
+.renders { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.renders figure { margin: 0; }
+.tablewrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); }
+table.pins { width: 100%; border-collapse: collapse; font: 500 13px var(--mono); }
+table.pins th, table.pins td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.pins th { color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; background: #040b17; }
+table.pins td b { color: var(--accent); }
+.steps { margin: 0; padding-left: 20px; line-height: 1.7; }
+@media (max-width: 800px) { .renders { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Page">
+  <div class="wrap">
+    <a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="40" rx="10" fill="#06101f" stroke="#22d3ee" stroke-width="4"/><circle cx="24" cy="34" r="5" fill="#22d3ee"/><circle cx="40" cy="34" r="5" fill="#22d3ee"/><path d="M32 4v10" stroke="#22d3ee" stroke-width="4"/></svg><span>AKSHAJ TECH</span></a>
+    <div class="navlinks">
+      <a href="#play">Play</a><a href="#features">Features</a><a href="#parts">Parts</a><a href="#wiring">Wiring</a><a href="#how">How it works</a><a href="#log">Build log</a>
+    </div>
+    <a class="btn small gh" href="https://github.com/akshajtripathi24-ui/esp32-plane-sim" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <div class="kicker"><span class="dot"></span>Done · My small end-of-year final project for 2026 · ESP32-S3</div>
+      <h1>Plane<span class="grad">Sim</span></h1>
+      <p class="lead">A flight simulator you fly by tilting a motion sensor. Tilt the MPU6050 left or right to bank, forward or back to dive and climb, and fly a plane over a New York-style city: skyscrapers, suspension bridges, a park, a harbour with a statue, and rings to fly through. An ESP32-S3 reads the sensor 200 times a second.</p>
+      <div class="badges"><span class="badge">ESP32-S3</span><span class="badge">MPU6050</span><span class="badge">Arduino C++</span><span class="badge">JavaScript 3D</span></div>
+      <div class="btns">
+        <a class="btn primary" href="play.html">✈️ Play it now</a>
+        <a class="btn" href="https://github.com/akshajtripathi24-ui/esp32-plane-sim" target="_blank" rel="noopener">View on GitHub ↗</a>
+      </div>
+    </div>
+    <div class="frame"><img src="img/city.jpg" data-zoom alt="The game: a white plane with blue wings flies over a city of skyscrapers next to a river, with a suspension bridge on the left" width="1366" height="800"></div>
+  </header>
+
+  <div class="callouts">
+    <div class="callout"><b>My small end-of-year final project.</b> I built it in the last week of 2026, from an empty breadboard to flying over the city. It works on my board over the USB cable. The phone mode over Wi-Fi is built in too, but on my setup it kept dropping, so USB is the way I play.</div>
+  </div>
+
+  <div class="stats reveal">
+    <div class="stat"><b>2</b><span>parts</span></div>
+    <div class="stat"><b>4</b><span>wires, no soldering</span></div>
+    <div class="stat"><b>50</b><span>updates a second to the game</span></div>
+    <div class="stat"><b>7</b><span>problems solved (build log)</span></div>
+  </div>
+
+  <section id="play" class="reveal">
+    <div class="head"><p class="label">Play</p><h2>Fly it in your browser</h2>
+      <p>No sensor? Fly with the keyboard: arrow keys to steer, W and S for the throttle. Have an ESP32-S3 and an MPU6050? Wire them up like below, upload the sketch, and click <b>Connect by USB</b> (Chrome or Edge on a computer).</p></div>
+    <div class="btns"><a class="btn primary" href="play.html">✈️ Play PlaneSim</a></div>
+  </section>
+
+  <section id="features" class="reveal">
+    <div class="head"><p class="label">Features</p><h2>What's in it</h2></div>
+    <div class="cards">
+      <div class="card"><span class="ico">🎮</span><h3>The sensor is the controller</h3><p>Tilt the MPU6050 like a plane. A gyroscope and an accelerometer are blended together (a complementary filter), so it's smooth and doesn't drift.</p></div>
+      <div class="card"><span class="ico">🗽</span><h3>A New York-style city</h3><p>A skyscraper island with Midtown and Downtown towers, an art-deco tower with a spire, a park with a lake, four suspension bridges, a town with an airport, and a harbour with a statue.</p></div>
+      <div class="card"><span class="ico">🚕</span><h3>It's alive</h3><p>People walking, yellow taxis and cars driving, boats on the rivers, rooftop water towers, trees, clouds and shadows from the sun.</p></div>
+      <div class="card"><span class="ico">🎯</span><h3>Rings to fly through</h3><p>Ten rings with a score and a best score. One is under a bridge, one is at the top of the spire tower. Hit a building or the water and you crash.</p></div>
+      <div class="card"><span class="ico">🧭</span><h3>2-step controller setup</h3><p>Tilt the nose down, then the right wing down. The game works out how your sensor is mounted and sets the directions for you.</p></div>
+      <div class="card"><span class="ico">🔌</span><h3>USB or Wi-Fi</h3><p>Over the USB cable, the browser reads the board directly (Web Serial). The ESP32 also makes its own Wi-Fi network and serves the game to a phone.</p></div>
+    </div>
+    <div class="renders" style="margin-top:22px">
+      <figure><img src="img/build.jpg" data-zoom alt="The real build: an ESP32-S3 on a small breadboard, wired to a blue MPU6050 board with its green light on" loading="lazy" width="465" height="620"><figcaption>My build: an ESP32-S3 on a breadboard and the MPU6050 (the blue board), with four wires.</figcaption></figure>
+      <figure><img src="img/park.jpg" data-zoom alt="Flying low between buildings over the park with trees and a lake" loading="lazy" width="1366" height="800"><figcaption>Flying low over the park, between the towers.</figcaption></figure>
+      <figure><img src="img/takeoff.jpg" data-zoom alt="Taking off from the airport runway in the town" loading="lazy" width="1366" height="800"><figcaption>Take-off from the airport, with the first ring ahead.</figcaption></figure>
+      <figure><img src="img/phone.jpg" data-zoom alt="The game on a phone screen, over the city" loading="lazy" width="390" height="844"><figcaption>It also fits a phone screen.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="parts" class="reveal">
+    <div class="head"><p class="label">Parts</p><h2>What you need</h2></div>
+    <div class="panel">
+      <ul class="parts">
+        <li><span><span class="nm">ESP32-S3 dev board</span><span class="ds">ESP32-S3-DevKitC-1 style, with USB-C</span><span class="buy"><a href="https://www.amazon.com/dp/B0H7HQJ4NW" target="_blank" rel="noopener">Amazon ↗</a></span></span></li>
+        <li><span><span class="nm">MPU6050 (GY-521) module</span><span class="ds">Gyroscope + accelerometer, with its header pins soldered</span><span class="buy"><a href="https://www.amazon.com/s?k=GY-521+MPU6050" target="_blank" rel="noopener">Amazon (search) ↗</a></span></span></li>
+        <li><span><span class="nm">Breadboard and 4 jumper wires</span><span class="ds">Longer wires let you hold the MPU6050 like a controller</span><span class="buy"><a href="https://www.amazon.com/dp/B09VKYLYN7" target="_blank" rel="noopener">Amazon ↗</a></span></span></li>
+        <li><span><span class="nm">USB-C cable</span><span class="ds">Into the port labelled COM / UART</span></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="wiring" class="reveal">
+    <div class="head"><p class="label">Wiring</p><h2>Four wires, one side of the board</h2>
+      <p>Only the side of the ESP32-S3 with the 3V3 pins is used, so it works even when the board is pushed into a small breadboard.</p></div>
+    <div class="tablewrap">
+      <table class="pins">
+        <thead><tr><th>MPU6050</th><th>ESP32-S3</th></tr></thead>
+        <tbody>
+          <tr><td>VCC</td><td><b>3V3</b> (not 5V)</td></tr>
+          <tr><td>GND</td><td><b>GND</b></td></tr>
+          <tr><td>SCL</td><td><b>GPIO 9</b></td></tr>
+          <tr><td>SDA</td><td><b>GPIO 8</b></td></tr>
+          <tr><td>XCL, XDA, AD0, INT</td><td>not connected</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callouts">
+      <div class="callout info"><b>ℹ️ Arduino IDE settings.</b> Board: <b>ESP32S3 Dev Module</b>. USB CDC On Boot: <b>Enabled</b>. PSRAM: <b>Disabled</b>. A different ESP32-S3 board setting can number the pins differently, so the sensor isn't found (build log #02).</div>
+    </div>
+  </section>
+
+  <section id="how" class="reveal">
+    <div class="head"><p class="label">How it works</p><h2>From a tilt to a turn</h2></div>
+    <div class="panel">
+      <ol class="steps">
+        <li>The ESP32-S3 reads the MPU6050's accelerometer and gyroscope over I²C, 200 times a second.</li>
+        <li>The accelerometer knows which way is down, but it's jumpy. The gyroscope is smooth, but it slowly drifts. A complementary filter trusts the gyroscope 98% and the accelerometer 2%, so you get the best of both.</li>
+        <li>The board sends the tilt angles 50 times a second, over the USB cable or a WebSocket over Wi-Fi.</li>
+        <li>The game, written in plain JavaScript with no 3D library, turns your bank angle into a turn and your nose angle into a climb or dive, then draws the city: about 4,700 buildings, culled and sorted far-to-near every frame.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="log" class="reveal">
+    <div class="head"><p class="label">Build log</p><h2>What went wrong, and how I fixed it</h2></div>
+    <div class="log">
+      <details><summary><span class="n">01</span><span class="t">The upload couldn't find the board</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The upload went to COM1 and failed with "No serial data received".</p><p class="fx">COM1 is the computer's own port. The ESP32-S3 was on COM5 (and COM6 on its other USB port). Picking the right port fixed it.</p></div></details>
+      <details><summary><span class="n">02</span><span class="t">"MPU6050 not found", even with the right wires</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The sketch said no sensor on GPIO 8/9, even though the wires were right and the MPU6050's light was on.</p><p class="fx">The Arduino IDE was set to a different ESP32-S3 board ("Ozobot DRVKit"), which numbers the pins differently, so "GPIO 8" wasn't the real GPIO 8. Switching to ESP32S3 Dev Module fixed it. I also made the sketch search every pin and both addresses, and print which pins the wires really touch.</p></div></details>
+      <details><summary><span class="n">03</span><span class="t">A "PSRAM" error at start-up</span><span class="chev">▶</span></summary><div class="body"><p class="pb">"quad_psram: PSRAM chip is not connected, or wrong PSRAM".</p><p class="fx">Same cause as #02: the wrong board setting. PlaneSim doesn't need PSRAM, so it's set to Disabled.</p></div></details>
+      <details><summary><span class="n">04</span><span class="t">Nothing in the Serial Monitor</span><span class="chev">▶</span></summary><div class="body"><p class="pb">On the board's native USB port, the Serial Monitor stayed empty.</p><p class="fx">USB CDC On Boot: Enabled sends Serial over that port.</p></div></details>
+      <details><summary><span class="n">05</span><span class="t">The plane turned the wrong way, and wouldn't dive</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The MPU6050 sits on the breadboard at an angle the code didn't know, so "nose down" was read as a sideways tilt.</p><p class="fx">A 2-step setup in the game: tilt the nose down, then the right wing down. It finds which axis is which and which way round, and saves it.</p></div></details>
+      <details><summary><span class="n">06</span><span class="t">It kept disconnecting</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The game asked the ESP32 for data with 40 separate web requests a second, which overloaded it. The computer also kept jumping back to the home Wi-Fi, because the ESP32's network has no internet.</p><p class="fx">First one open WebSocket at 50 updates a second. Then a USB mode: Chrome and Edge read the board straight over the cable (Web Serial), with no Wi-Fi to drop.</p></div></details>
+      <details><summary><span class="n">07</span><span class="t">It felt slow</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The plane took a while to follow the tilt, and turns were slow, like a real airliner.</p><p class="fx">The plane now follows the controller in about 0.1 s, and turns 2.2 times quicker than a real plane would, which is more fun.</p></div></details>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="head"><p class="label">More projects</p><h2>Every project page</h2></div>
+    <div class="more" data-more><a href="../"><span>🤖</span>All my projects</a></div>
+  </section>
+</main>
+
+<footer><div><b>AKSHAJ TECH</b></div><div>PlaneSim · MIT License · <span id="year">2026</span></div></footer>
+<script src="../assets/project.js"></script>
+</body>
+</html>
