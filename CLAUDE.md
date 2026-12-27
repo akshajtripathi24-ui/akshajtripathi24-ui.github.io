@@ -64,7 +64,12 @@ When Akshaj puts a new video in Google Drive (like "Robotics Decoded Ep. 10"), e
    which get cut, the wrong try only; lines he skipped or added; and words he said differently from the script. The captions
    follow what he really said (never the script over his voice), except clear Whisper mishearings. Give him the list of
    misreads that stayed in, and of caption words that were guesses. Also cut long pauses (not the "🎬 DO" moments).
-6. **Check, then deliver:** `check_sync.py` must say OK, and the first and last words must be there (transcribe the output's
+6. **Chapter labels on screen, every video** (Akshaj said so, Dec 2026: "it should say which parts it is at… just like the
+   Space Station Tracker video, do this for all the videos"). When a new step or part starts ("Step 3: Evolution", "Part 2"),
+   show a label in the top-right corner for about 5 s: a dark rounded box with a cyan border, a small cyan line ("STEP 3" /
+   "PART 2") and the section name in big white bold capitals, exactly like the ISS tracker video. Also label the recap.
+   `make_labels.py` draws them and `assemble.sh` puts them on (`labels.json`, times in the source recording).
+7. **Check, then deliver:** `check_sync.py` must say OK, and the first and last words must be there (transcribe the output's
    first and last minute). Then send the MP4 (H.264, AAC), the `.srt`, and a list of what was cut. The Drive connector can't
    upload files this big, so send them in the chat. Never change the original in Drive.
 The scripts are in `tools/video/` (see its README).

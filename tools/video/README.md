@@ -81,3 +81,11 @@ Needs: ffmpeg, Python 3 with `faster-whisper` (for `transcribe.py`), Node with P
   `ffmpeg -i in.webm -vf fps=30 -af aresample=async=1:first_pts=0 -c:v libx264 -crf 16 -c:a pcm_s16le -ar 48000 -ac 1 out.mkv`,
   and transcribe the converted file, not the .webm.
 - **When the last words run to the end of a recording,** set `"end"` in `edit_config.json` so the video doesn't stop early.
+
+## Chapter labels (every video, Akshaj's rule, Dec 2026)
+Write `labels.json` in the episode folder: `[{"kicker": "STEP 1", "title": "How do you teach without teaching?", "at": 95.16}, ...]`
+(`at` = when that part starts in `cfr.mkv`; optional `dur`, default 5 s). Run `make_labels.py` to draw them, then `assemble.sh`
+puts each one top right with a short fade (`labels_filter.py` works out where each time lands after the cuts).
+Keep them medium-sized like the Space Station Tracker video (about 650 x 135 px); long titles wrap to two lines.
+
+`assemble.sh` now limits the few loud spikes before levelling, so the speech really reaches -14 LUFS (Ep. 12 was stuck at -18.6).
