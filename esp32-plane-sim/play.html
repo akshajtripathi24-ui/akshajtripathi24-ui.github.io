@@ -25,6 +25,8 @@ button:active{background:#38bdf8;color:#0b1220}
 <div class="hud" id="hud"></div>
 <div class="top">
  <button id="btnUSB" style="display:none">🔌 Connect by USB</button>
+ <button id="btnFull">⛶ Full screen</button>
+ <button id="btnView">🎥 Cockpit</button>
  <button id="btnCenter">Re-center</button>
  <button id="btnReset">Restart</button>
  <button id="btnSet">Settings</button>
@@ -89,7 +91,7 @@ async function poll(){ // backup: only used while the live link is down
   setTimeout(poll,wsOk?500:Math.max(60,100-(performance.now()-t0)));
 }
 setTimeout(poll,1500);
-$("btnCenter").onclick=()=>{if(usbOk&&usbWriter)usbWriter.write(new TextEncoder().encode("c"));else if(wsOk)ws.send("c");else fetch("/center").catch(()=>{});kb.roll=0;kb.pitch=0;};
+$("btnCenter").onclick=()=>{if(usbOk&&usbWriter)sendCmd("c");else if(wsOk)ws.send("c");else fetch("/center").catch(()=>{});kb.roll=0;kb.pitch=0;};
 // USB mode: Chrome/Edge read the ESP32 straight over the USB cable (no Wi-Fi needed)
 if("serial" in navigator)$("btnUSB").style.display="";
 $("btnUSB").onclick=async()=>{
@@ -224,12 +226,13 @@ function makeRings(){rings=RINGDEF.map(([x,y,z,face])=>({x,y,z,face,r:y<30?16:22
 // ---------- 3D drawing helpers ----------
 const G=9.81,DEG=Math.PI/180;
 const plane={x:2000,y:0,z:-450,psi:0,v:0,roll:0,pitch:0,grounded:true};
-let camPsi=0;const CAM={x:0,y:0,z:0,psi:0,tilt:0.16};let F=500;
+let camPsi=0,cockpit=false;const CAM={x:0,y:0,z:0,psi:0,tilt:0.16,roll:0};let F=500;
 const NEAR=1,FOG=2600,SKY=[169,200,239];
 const SUN=(()=>{const v=[0.45,0.78,0.42],l=Math.hypot(...v);return v.map(x=>x/l);})();
 const faceK=(nx,ny,nz)=>0.58+0.42*Math.max(0,nx*SUN[0]+ny*SUN[1]+nz*SUN[2]);
 function toCam(px,py,pz){const dx=px-CAM.x,dy=py-CAM.y,dz=pz-CAM.z,c=Math.cos(CAM.psi),s=Math.sin(CAM.psi);
-  const x=dx*c-dz*s,z1=dx*s+dz*c,ct=Math.cos(CAM.tilt),st=Math.sin(CAM.tilt);return [x,dy*ct+z1*st,z1*ct-dy*st];}
+  const x=dx*c-dz*s,z1=dx*s+dz*c,ct=Math.cos(CAM.tilt),st=Math.sin(CAM.tilt),y=dy*ct+z1*st,z=z1*ct-dy*st;
+  if(!CAM.roll)return [x,y,z];const cr=Math.cos(CAM.roll),sr=Math.sin(CAM.roll);return [x*cr-y*sr,x*sr+y*cr,z];}
 const sx=p=>W/2+F*p[0]/p[2],sy=p=>H/2-F*p[1]/p[2];
 function clip(cp){const out=[];for(let i=0;i<cp.length;i++){const a=cp[i],b=cp[(i+1)%cp.length],ai=a[2]>=NEAR,bi=b[2]>=NEAR;
   if(ai)out.push(a);if(ai!==bi){const t=(NEAR-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,NEAR]);}}return out;}
@@ -350,19 +353,30 @@ function startPos(){Object.assign(plane,{x:2000,y:0,z:-450,psi:0,v:0,roll:0,pitc
 function crash(t){crashT=performance.now();show(t,1800);setTimeout(()=>{startPos();crashT=0;show("Try again: throttle up and tilt back",2500);},2000);}
 function reset(){startPos();score=0;crashT=0;makeRings();for(const r of rings)r.side=0;show("Throttle up, then tilt back to take off!",3500);}
 $("btnReset").onclick=reset;
+$("btnFull").onclick=()=>{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}else{const e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen||(()=>show("Full screen isn't available here",2000))).call(e);}};
+document.addEventListener("fullscreenchange",()=>{$("btnFull").textContent=document.fullscreenElement?"⛶ Exit full screen":"⛶ Full screen";});
+$("btnView").onclick=()=>{cockpit=!cockpit;$("btnView").textContent=cockpit?"🎥 Chase view":"🎥 Cockpit";};
+addEventListener("keydown",e=>{if(e.key==="c"||e.key==="C")$("btnView").onclick();if(e.key==="f"||e.key==="F")$("btnFull").onclick();});
 function show(t,ms){$("msg").textContent=t;msgT=performance.now()+ms;}
 
 // ---------- drawing ----------
 function rect3(R,y,col){poly3([[R.x0,y,R.z0],[R.x1,y,R.z0],[R.x1,y,R.z1],[R.x0,y,R.z1]],col);}
 function draw(){
   let d=plane.psi-camPsi;d=Math.atan2(Math.sin(d),Math.cos(d));camPsi+=d*Math.min(1,0.1*60*(1/60));
-  CAM.psi=camPsi;CAM.x=plane.x-Math.sin(camPsi)*22;CAM.z=plane.z-Math.cos(camPsi)*22;CAM.y=Math.max(plane.y+6,2);
-  F=Math.min(W,H)*0.9;const hy=H/2-F*Math.tan(CAM.tilt);
-  let g=ctx.createLinearGradient(0,0,0,hy);g.addColorStop(0,"#1e40af");g.addColorStop(1,"#a9c8ef");ctx.fillStyle=g;ctx.fillRect(0,0,W,Math.max(0,hy));
+  if(cockpit){ // inside the plane: the world tilts with you
+    CAM.psi=plane.psi;CAM.tilt=-plane.pitch+0.05;CAM.roll=plane.roll;
+    CAM.x=plane.x+Math.sin(plane.psi)*6.8;CAM.z=plane.z+Math.cos(plane.psi)*6.8;CAM.y=plane.y+2.1+Math.sin(plane.pitch)*6.8;
+  }else{CAM.psi=camPsi;CAM.tilt=0.16;CAM.roll=0;CAM.x=plane.x-Math.sin(camPsi)*22;CAM.z=plane.z-Math.cos(camPsi)*22;CAM.y=Math.max(plane.y+6,2);}
+  F=Math.min(W,H)*0.9;const hy=H/2-F*Math.tan(CAM.tilt),D=Math.hypot(W,H);
+  ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-CAM.roll);ctx.translate(-W/2,-H/2);   // sky and water, turned with the plane
+  let g=ctx.createLinearGradient(0,hy-H,0,hy);g.addColorStop(0,"#1e40af");g.addColorStop(1,"#a9c8ef");ctx.fillStyle=g;ctx.fillRect(-D,hy-2*D,W+2*D,2*D);
+  g=ctx.createLinearGradient(0,hy,0,hy+H);g.addColorStop(0,"#8fb3d9");g.addColorStop(0.08,"#2f6aa3");g.addColorStop(1,"#1d4e89");ctx.fillStyle=g;ctx.fillRect(-D,hy,W+2*D,2*D);
+  ctx.fillStyle="#5b7a63";ctx.beginPath();ctx.moveTo(-D,hy);
+  for(let x=-D;x<=W+D;x+=8){const a=CAM.psi+(x-W/2)/F;ctx.lineTo(x,hy-14-12*Math.sin(a*3)-9*Math.sin(a*7+1)-5*Math.sin(a*13));}
+  ctx.lineTo(W+D,hy);ctx.closePath();ctx.fill();ctx.restore();
   {const c=toCam(CAM.x+SUN[0]*1e5,CAM.y+SUN[1]*1e5,CAM.z+SUN[2]*1e5);if(c[2]>0){const X=sx(c),Y=sy(c),gl=ctx.createRadialGradient(X,Y,0,X,Y,F*0.6);
     gl.addColorStop(0,"rgba(255,255,240,1)");gl.addColorStop(0.05,"rgba(255,250,220,.95)");gl.addColorStop(0.2,"rgba(255,240,200,.35)");gl.addColorStop(1,"rgba(255,240,200,0)");
-    ctx.fillStyle=gl;ctx.fillRect(0,0,W,Math.max(0,hy));}}
-  g=ctx.createLinearGradient(0,hy,0,H);g.addColorStop(0,"#8fb3d9");g.addColorStop(0.08,"#2f6aa3");g.addColorStop(1,"#1d4e89");ctx.fillStyle=g;ctx.fillRect(0,hy,W,H-hy); // water everywhere
+    ctx.fillStyle=gl;ctx.beginPath();ctx.arc(X,Y,F*0.6,0,7);ctx.fill();}}
   const low=$("lowgfx").checked;
   // land, streets, park
   rect3(ISL,0,"#6b7280");rect3(TOWN,0,"#7d8f6a");rect3(WEST,0,"#7a8060");rect3(LAND[3],0,"#7d8f6a");
@@ -409,7 +423,7 @@ function draw(){
   for(let i=0;i<rings.length;i++){const r=rings[i],next=i===ringIdx,dist=Math.hypot(r.x-CAM.x,r.z-CAM.z);if(dist>FOG)continue;
     const col=next?"#facc15":"rgba(255,255,255,.35)",ux=Math.cos(r.face),uz=-Math.sin(r.face);let prev=null;
     for(let k=0;k<=28;k++){const a=k/28*Math.PI*2,p=[r.x+ux*Math.cos(a)*r.r,r.y+Math.sin(a)*r.r,r.z+uz*Math.cos(a)*r.r];if(prev)line3(prev,p,col,next?4:2);prev=p;}}
-  drawPlane();
+  if(!cockpit)drawPlane();else{ctx.strokeStyle="#facc15";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W/2-40,H/2);ctx.lineTo(W/2-12,H/2);ctx.lineTo(W/2,H/2+10);ctx.lineTo(W/2+12,H/2);ctx.lineTo(W/2+40,H/2);ctx.stroke();}
   // arrow to the next ring
   const ring=rings[ringIdx];
   if(ring){let a=Math.atan2(ring.x-plane.x,ring.z-plane.z)-plane.psi;a=Math.atan2(Math.sin(a),Math.cos(a));
@@ -441,14 +455,15 @@ function hud(){
   $("stxt").textContent=fresh?(sensor.ok?`MPU6050 controller connected (${rate}/s${usbOk?', USB':wsOk?', live link':''})`:"Controller found, but the MPU6050 isn't answering: check the wires"):"No controller: using the keyboard (arrows + W/S)";
   if(performance.now()>msgT)$("msg").textContent="";
 }
-let lastT=performance.now(),fps=0,fc=0,ft=performance.now();
-function frame(t){
+let lastT=performance.now(),fps=0,fc=0,ft=performance.now(),lastErr="";
+addEventListener("error",e=>{lastErr=e.message;});
+function frame(t){requestAnimationFrame(frame);try{frameBody(t);}catch(e){if(String(e)!==lastErr){lastErr=String(e);console.error(e);}$("stxt").textContent="⚠️ "+lastErr;}}
+function frameBody(t){
   const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
   if(t-rateT>1000){rate=count;count=0;rateT=t;}
   fc++;if(t-ft>1000){fps=fc;fc=0;ft=t;window.__fps=fps;}
   wizTick(dt);step(dt);draw();hud();
   $("raw").textContent=live?`Controller: left/right ${sensor.roll.toFixed(0)}°, nose ${sensor.pitch.toFixed(0)}°`:"Controller: not connected";
-  requestAnimationFrame(frame);
 }
 reset();requestAnimationFrame(frame);
 if(!S.wizDone){setTimeout(()=>show("Tip: Settings → Set up controller",4000),4000);}

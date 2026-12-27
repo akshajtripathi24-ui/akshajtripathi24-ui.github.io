@@ -52,14 +52,14 @@ table.pins td b { color: var(--accent); }
   </header>
 
   <div class="callouts">
-    <div class="callout"><b>My small end-of-year final project.</b> I built it in the last week of 2026, from an empty breadboard to flying over the city. It works on my board over the USB cable. The phone mode over Wi-Fi is built in too, but on my setup it kept dropping, so USB is the way I play.</div>
+    <div class="callout"><b>My small end-of-year final project.</b> I built it in the last week of 2026, from an empty breadboard to flying over the city. It works on my board, over my home Wi-Fi (on my PC or my phone) or over the USB cable.</div>
   </div>
 
   <div class="stats reveal">
     <div class="stat"><b>2</b><span>parts</span></div>
     <div class="stat"><b>4</b><span>wires, no soldering</span></div>
     <div class="stat"><b>50</b><span>updates a second to the game</span></div>
-    <div class="stat"><b>7</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>10</b><span>problems solved (build log)</span></div>
   </div>
 
   <section id="play" class="reveal">
@@ -76,7 +76,8 @@ table.pins td b { color: var(--accent); }
       <div class="card"><span class="ico">🚕</span><h3>It's alive</h3><p>People walking, yellow taxis and cars driving, boats on the rivers, rooftop water towers, trees, clouds and shadows from the sun.</p></div>
       <div class="card"><span class="ico">🎯</span><h3>Rings to fly through</h3><p>Ten rings with a score and a best score. One is under a bridge, one is at the top of the spire tower. Hit a building or the water and you crash.</p></div>
       <div class="card"><span class="ico">🧭</span><h3>2-step controller setup</h3><p>Tilt the nose down, then the right wing down. The game works out how your sensor is mounted and sets the directions for you.</p></div>
-      <div class="card"><span class="ico">🔌</span><h3>USB or Wi-Fi</h3><p>Over the USB cable, the browser reads the board directly (Web Serial). The ESP32 also makes its own Wi-Fi network and serves the game to a phone.</p></div>
+      <div class="card"><span class="ico">🔌</span><h3>Wi-Fi or USB</h3><p>The ESP32 joins your home Wi-Fi and serves the game at its own address, to up to 4 screens at once. Or plug it in, and Chrome or Edge read it straight over the cable (Web Serial).</p></div>
+      <div class="card"><span class="ico">🎥</span><h3>Cockpit view and full screen</h3><p>Fly from inside the plane, and the whole city tilts as you bank. Full screen hides the browser, for a real flight-sim feel.</p></div>
     </div>
     <div class="renders" style="margin-top:22px">
       <figure><img src="img/build.jpg" data-zoom alt="The real build: an ESP32-S3 on a small breadboard, wired to a blue MPU6050 board with its green light on" loading="lazy" width="465" height="620"><figcaption>My build: an ESP32-S3 on a breadboard and the MPU6050 (the blue board), with four wires.</figcaption></figure>
@@ -124,7 +125,7 @@ table.pins td b { color: var(--accent); }
       <ol class="steps">
         <li>The ESP32-S3 reads the MPU6050's accelerometer and gyroscope over I²C, 200 times a second.</li>
         <li>The accelerometer knows which way is down, but it's jumpy. The gyroscope is smooth, but it slowly drifts. A complementary filter trusts the gyroscope 98% and the accelerometer 2%, so you get the best of both.</li>
-        <li>The board sends the tilt angles 50 times a second, over the USB cable or a WebSocket over Wi-Fi.</li>
+        <li>The board sends the tilt angles 50 times a second, over a WebSocket on your home Wi-Fi, or over the USB cable.</li>
         <li>The game, written in plain JavaScript with no 3D library, turns your bank angle into a turn and your nose angle into a climb or dive, then draws the city: about 4,700 buildings, culled and sorted far-to-near every frame.</li>
       </ol>
     </div>
@@ -138,8 +139,11 @@ table.pins td b { color: var(--accent); }
       <details><summary><span class="n">03</span><span class="t">A "PSRAM" error at start-up</span><span class="chev">▶</span></summary><div class="body"><p class="pb">"quad_psram: PSRAM chip is not connected, or wrong PSRAM".</p><p class="fx">Same cause as #02: the wrong board setting. PlaneSim doesn't need PSRAM, so it's set to Disabled.</p></div></details>
       <details><summary><span class="n">04</span><span class="t">Nothing in the Serial Monitor</span><span class="chev">▶</span></summary><div class="body"><p class="pb">On the board's native USB port, the Serial Monitor stayed empty.</p><p class="fx">USB CDC On Boot: Enabled sends Serial over that port.</p></div></details>
       <details><summary><span class="n">05</span><span class="t">The plane turned the wrong way, and wouldn't dive</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The MPU6050 sits on the breadboard at an angle the code didn't know, so "nose down" was read as a sideways tilt.</p><p class="fx">A 2-step setup in the game: tilt the nose down, then the right wing down. It finds which axis is which and which way round, and saves it.</p></div></details>
-      <details><summary><span class="n">06</span><span class="t">It kept disconnecting</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The game asked the ESP32 for data with 40 separate web requests a second, which overloaded it. The computer also kept jumping back to the home Wi-Fi, because the ESP32's network has no internet.</p><p class="fx">First one open WebSocket at 50 updates a second. Then a USB mode: Chrome and Edge read the board straight over the cable (Web Serial), with no Wi-Fi to drop.</p></div></details>
+      <details><summary><span class="n">06</span><span class="t">It kept disconnecting</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The game asked the ESP32 for data with 40 separate web requests a second, which overloaded it. The computer also kept jumping back to the home Wi-Fi, because the ESP32's network has no internet.</p><p class="fx">First one open WebSocket at 50 updates a second. Then a USB mode: Chrome and Edge read the board straight over the cable (Web Serial), with no Wi-Fi to drop. In the end the ESP32 joins the home Wi-Fi instead (#10).</p></div></details>
       <details><summary><span class="n">07</span><span class="t">It felt slow</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The plane took a while to follow the tilt, and turns were slow, like a real airliner.</p><p class="fx">The plane now follows the controller in about 0.1 s, and turns 2.2 times quicker than a real plane would, which is more fun.</p></div></details>
+      <details><summary><span class="n">08</span><span class="t">Over Wi-Fi, only 1 update a second</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Chrome said "connected", but the game kept falling back to "no controller". It was getting 1 update a second instead of 50.</p><p class="fx">The ESP32 also prints the angles to the USB cable 50 times a second. When nothing on the computer was reading the cable, every print waited for room, and that slowed the whole board down. Now it never waits for the cable, and skips those prints when nobody is reading.</p></div></details>
+      <details><summary><span class="n">09</span><span class="t">Two game pages kicked each other off</span><span class="chev">▶</span></summary><div class="body"><p class="pb">With the game open in two tabs (or a tab and a phone), each new page dropped the other one, and they kept taking turns.</p><p class="fx">The ESP32 now keeps up to 4 game pages connected at once, and sends the same data to all of them.</p></div></details>
+      <details><summary><span class="n">10</span><span class="t">Opening it at an IP address without losing the internet</span><span class="chev">▶</span></summary><div class="body"><p class="pb">To open the ESP32's own Wi-Fi network, the computer had to leave the home Wi-Fi, so it lost the internet and kept jumping back.</p><p class="fx">The ESP32 joins the home Wi-Fi instead, and the game opens at its address (or planesim.local). The Wi-Fi password is sent once over USB and saved only on the board, never in the code. If it can't join, it makes its own network again. The controller setup is saved on the board too, so every browser and phone gets the same directions.</p></div></details>
     </div>
   </section>
 
