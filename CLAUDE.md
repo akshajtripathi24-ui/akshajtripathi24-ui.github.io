@@ -58,7 +58,13 @@ When Akshaj puts a new video in Google Drive (like "Robotics Decoded Ep. 10"), e
    that run together (in Ep. 9 that clipped "today").
 4. **Captions:** burned in, plus an `.srt` file to upload to YouTube. Whisper mishears names and terms ("Dr. Tech" for Akshaj Tech),
    so correct the transcript by hand, and tell Akshaj which words were guesses.
-5. **Check, then deliver:** `check_sync.py` must say OK, and the first and last words must be there (transcribe the output's
+5. **Compare the script with the video, line by line, every time** (Akshaj said so, Dec 2026: "you should be doing this for
+   every single video"; he often misreads words). Transcribe twice (large-v3 and medium.en) and line each one up against the
+   script from the episode's `Video Info.docx`. List: restarts and corrections ("Step 4. Step 4.", "No, delete that part"),
+   which get cut, the wrong try only; lines he skipped or added; and words he said differently from the script. The captions
+   follow what he really said (never the script over his voice), except clear Whisper mishearings. Give him the list of
+   misreads that stayed in, and of caption words that were guesses. Also cut long pauses (not the "🎬 DO" moments).
+6. **Check, then deliver:** `check_sync.py` must say OK, and the first and last words must be there (transcribe the output's
    first and last minute). Then send the MP4 (H.264, AAC), the `.srt`, and a list of what was cut. The Drive connector can't
    upload files this big, so send them in the chat. Never change the original in Drive.
 The scripts are in `tools/video/` (see its README).
