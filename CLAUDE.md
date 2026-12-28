@@ -87,7 +87,9 @@ Mapped Dec 2026 by a read-only look at the folder. Match this whenever you deliv
 - **Exact file names** (never "edited"/"final" names):
   - Long video: `Video.mp4`, `Video Info.docx` (title, description, script, tags, pinned comment), `Video Thumbnail.png`
   - Short: `Youtube Short.mp4`, `Youtube Shorts Info.docx`, `Youtube Shorts Thumbnail.png` (Question of the Week may add a square post image)
-- Raw `.webm` recordings and `.srt` captions live in Downloads, and Clipchamp projects in `OneDrive\Videos\Clipchamp`, not here.
+  - Captions (Akshaj asked, Dec 28 2026): save the final `.srt` in the video's folder as `Video Captions.srt` (long video) or
+    `Youtube Short Captions.srt` (Short), every time. These are text files, so they can be written straight into the folder.
+- Raw `.webm` recordings (and older `.srt` copies) live in Downloads, and Clipchamp projects in `OneDrive\Videos\Clipchamp`, not here.
 - Never overwrite or delete an existing file without asking. Don't leave videos loose in the main folder.
 - **Ignore** `Project Folder - Photos` and any `DSC_####` photos (.JPG/.NEF): never sort, rename, move, copy or delete them.
 - Since Dec 23 this cloud session can attach to that folder through Remote Control (computer "Akshaj"; approve each command there).
