@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "githubProfile": "https://github.com/akshajtripathi24-ui",
   "app": "https://akshajtripathi24-ui.github.io/",
   "channel": {
@@ -288,7 +288,7 @@
         "Games"
       ],
       "what": "My small end-of-year final project for 2026: a flight simulator you fly by tilting an MPU6050, over a New York-style city.",
-      "highlights": "An ESP32-S3 reads the MPU6050 200 times a second and blends the gyroscope and accelerometer. The game is plain JavaScript with no 3D library: skyscrapers, four suspension bridges, people, taxis, boats, shadows and rings to fly through. It joins the home Wi-Fi and serves the game to up to 4 screens, or connects over the USB cable (Web Serial), with a cockpit view and full screen. Four wires, no soldering, and you can play it in your browser with the keyboard.",
+      "highlights": "An ESP32-S3 reads the MPU6050 200 times a second and blends the gyroscope and accelerometer. The game is plain JavaScript with no 3D library: skyscrapers, four suspension bridges, people, taxis, boats, shadows and rings to fly through. It joins the home Wi-Fi and serves the game to up to 4 screens, or connects over the USB cable (Web Serial), with a cockpit view and full screen. Fly in any direction (loops and rolls), with collision alerts and real crashes: towers tip over and shatter, the plane breaks apart and burns. Four wires, no soldering, and you can play it in your browser with the keyboard.",
       "github": "https://github.com/akshajtripathi24-ui/esp32-plane-sim",
       "page": "https://akshajtripathi24-ui.github.io/esp32-plane-sim/",
       "nextStep": "",
