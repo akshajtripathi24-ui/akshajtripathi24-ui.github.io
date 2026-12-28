@@ -98,8 +98,13 @@ async function poll(){ // backup: only used while the live link is down
 setTimeout(poll,1500);
 $("btnCenter").onclick=()=>{if(usbOk&&usbWriter)sendCmd("c");else if(wsOk)ws.send("c");else fetch("/center").catch(()=>{});kb.roll=0;kb.pitch=0;};
 // USB mode: Chrome/Edge read the ESP32 straight over the USB cable (no Wi-Fi needed)
-if("serial" in navigator)$("btnUSB").style.display="";
+const WEB_GAME="https://akshajtripathi24-ui.github.io/esp32-plane-sim/play.html";
+$("btnUSB").style.display="";   // shown everywhere; browsers only allow USB (Web Serial) on secure https pages in Chrome or Edge
 $("btnUSB").onclick=async()=>{
+  if(!("serial" in navigator)){
+    if(location.protocol==="http:"&&window.isSecureContext===false){show("USB only works on the website version (https). You're already connected by Wi-Fi here! Opening the website version...",4500);setTimeout(()=>window.open(WEB_GAME,"_blank"),1200);}
+    else show("USB needs Chrome or Edge on a computer. On this browser, use Wi-Fi instead.",4500);
+    return;}
   try{const port=await navigator.serial.requestPort();await port.open({baudRate:115200});usbOk=true;$("btnUSB").textContent="🔌 USB connected";try{ws&&ws.close();}catch(_){}
     usbWriter=port.writable.getWriter();const rd=port.readable.pipeThrough(new TextDecoderStream()).getReader();let buf="";
     while(true){const {value,done}=await rd.read();if(done)break;buf+=value;let i;

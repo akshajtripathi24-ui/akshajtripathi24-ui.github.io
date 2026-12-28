@@ -59,7 +59,7 @@ table.pins td b { color: var(--accent); }
     <div class="stat"><b>2</b><span>parts</span></div>
     <div class="stat"><b>4</b><span>wires, no soldering</span></div>
     <div class="stat"><b>50</b><span>updates a second to the game</span></div>
-    <div class="stat"><b>15</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>16</b><span>problems solved (build log)</span></div>
   </div>
 
   <section id="play" class="reveal">
@@ -153,6 +153,7 @@ table.pins td b { color: var(--accent); }
       <details><summary><span class="n">13</span><span class="t">The fire looked like flat orange balls</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Each flame was one solid circle, and one splash drop could fill the screen when it flew past the camera.</p><p class="fx">Every flame is now a soft glow with a hot core, blended so overlapping flames get brighter, and nothing can grow bigger than a third of the screen.</p></div></details>
       <details><summary><span class="n">14</span><span class="t">Big crashes slowed the game down</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A building crash made over 300 pieces and 400 flames, and the game dropped to about 27 frames a second.</p><p class="fx">Fewer, bigger pieces (the plane breaks into its real parts instead of every triangle), a limit on flames, and half of everything in Faster mode. It went up to about 44 frames a second in the same crash.</p></div></details>
       <details><summary><span class="n">15</span><span class="t">The tilt froze and the controller setup never finished</span><span class="chev">▶</span></summary><div class="body"><p class="pb">After re-plugging, roll and pitch stayed stuck on the same numbers while only the turning (yaw) value crept along. The board still said the sensor was OK, so the setup kept waiting for a tilt that never came.</p><p class="fx">The MPU6050 had reset itself and gone to sleep. A sleeping MPU6050 still answers, but repeats its last readings. A real one always has a little noise, so now if every number stays exactly the same for half a second, the ESP32 wakes it up and sets it up again.</p></div></details>
+      <details><summary><span class="n">16</span><span class="t">No "Connect by USB" button on the board's own page</span><span class="chev">▶</span></summary><div class="body"><p class="pb">When the game was opened from the ESP32's address on home Wi-Fi, the USB button disappeared, which looked like a bug.</p><p class="fx">Browsers only allow USB (Web Serial) on secure https pages, and the board serves plain http. That page is already connected by Wi-Fi, so it doesn't need USB. Now the button always shows: on the board's page it explains this and opens the website version, where USB works.</p></div></details>
     </div>
   </section>
 
