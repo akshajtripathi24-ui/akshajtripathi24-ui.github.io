@@ -83,7 +83,7 @@ function sendMap(){sendCmd("m"+(($("swap").checked?1:0)|($("invR").checked?2:0)|
 for(const k of ["swap","invR","invP"])$(k).addEventListener("change",()=>{if(boardMap)sendMap();});
 function connectWS(){ // one open connection: smooth, 50 updates a second
   if(location.protocol!=="http:")return; // only when the ESP32 serves the page (not from a file or a website: use USB there)
-  try{ws=new WebSocket("ws://"+(location.hostname||"192.168.4.1")+":81/");}catch(e){setTimeout(connectWS,1000);return;}
+  try{ws=new WebSocket("ws://"+(location.hostname||"192.168.50.1")+":81/");}catch(e){setTimeout(connectWS,1000);return;}
   ws.onopen=()=>{wsOk=true;};
   ws.onmessage=e=>{try{onData(JSON.parse(e.data));}catch(_){}};
   ws.onclose=()=>{wsOk=false;if(!usbOk)setTimeout(connectWS,location.protocol==="file:"?4000:700);};
