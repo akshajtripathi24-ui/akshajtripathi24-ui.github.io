@@ -59,7 +59,7 @@ table.pins td b { color: var(--accent); }
     <div class="stat"><b>2</b><span>parts</span></div>
     <div class="stat"><b>4</b><span>wires, no soldering</span></div>
     <div class="stat"><b>50</b><span>updates a second to the game</span></div>
-    <div class="stat"><b>14</b><span>problems solved (build log)</span></div>
+    <div class="stat"><b>15</b><span>problems solved (build log)</span></div>
   </div>
 
   <section id="play" class="reveal">
@@ -152,6 +152,7 @@ table.pins td b { color: var(--accent); }
       <details><summary><span class="n">12</span><span class="t">The crash camera started inside a building</span><span class="chev">▶</span></summary><div class="body"><p class="pb">After a crash in the city, the camera circled the wreck from 55 m away, which was often inside the next skyscraper.</p><p class="fx">For building crashes the camera now rises high above the crash and looks down, and it stays 7.5 s so you see the whole collapse.</p></div></details>
       <details><summary><span class="n">13</span><span class="t">The fire looked like flat orange balls</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Each flame was one solid circle, and one splash drop could fill the screen when it flew past the camera.</p><p class="fx">Every flame is now a soft glow with a hot core, blended so overlapping flames get brighter, and nothing can grow bigger than a third of the screen.</p></div></details>
       <details><summary><span class="n">14</span><span class="t">Big crashes slowed the game down</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A building crash made over 300 pieces and 400 flames, and the game dropped to about 27 frames a second.</p><p class="fx">Fewer, bigger pieces (the plane breaks into its real parts instead of every triangle), a limit on flames, and half of everything in Faster mode. It went up to about 44 frames a second in the same crash.</p></div></details>
+      <details><summary><span class="n">15</span><span class="t">The tilt froze and the controller setup never finished</span><span class="chev">▶</span></summary><div class="body"><p class="pb">After re-plugging, roll and pitch stayed stuck on the same numbers while only the turning (yaw) value crept along. The board still said the sensor was OK, so the setup kept waiting for a tilt that never came.</p><p class="fx">The MPU6050 had reset itself and gone to sleep. A sleeping MPU6050 still answers, but repeats its last readings. A real one always has a little noise, so now if every number stays exactly the same for half a second, the ESP32 wakes it up and sets it up again.</p></div></details>
     </div>
   </section>
 
