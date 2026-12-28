@@ -44,7 +44,7 @@ button:active{background:#38bdf8;color:#0b1220}
  <label><input type="checkbox" id="beeps" checked> Warning beeps</label>
  <div id="raw" style="margin-top:8px;font-size:13px;opacity:.9">Controller: waiting...</div>
  <button id="btnWiz" style="margin-top:6px;width:100%">Set up controller (2 steps)</button>
- <div style="opacity:.8;margin-top:6px;font-size:12px">Keyboard test: arrows to fly, W/S throttle.</div>
+ <div style="opacity:.8;margin-top:6px;font-size:12px">No controller? Fly with W A S D (or the arrow keys), and Q / E for throttle.</div>
 </div>
 <div class="thr"><span>Throttle</span><input type="range" id="thr" min="0" max="100" value="55"><span id="thrv">55%</span></div>
 <div class="msg" id="msg"></div>
@@ -128,8 +128,11 @@ function wizTick(dt){
   }
 }
 const keys={},kb={roll:0,pitch:0};
-addEventListener("keydown",e=>{keys[e.key]=true;if(e.key.startsWith("Arrow"))e.preventDefault();});
-addEventListener("keyup",e=>{keys[e.key]=false;});
+const WASD={w:"ArrowUp",a:"ArrowLeft",s:"ArrowDown",d:"ArrowRight"};   // W A S D fly the plane, like the arrow keys
+const keyName=e=>WASD[(e.key||"").toLowerCase()]||e.key;
+addEventListener("keydown",e=>{if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=="range")return;const k=keyName(e);keys[k]=true;if(k.startsWith("Arrow"))e.preventDefault();});
+addEventListener("keyup",e=>{keys[keyName(e)]=false;});
+addEventListener("blur",()=>{for(const k in keys)keys[k]=false;});
 $("thr").oninput=()=>{$("thrv").textContent=Math.round($("thr").value)+"%";};
 
 // ---------- the city (New York style) ----------
@@ -332,8 +335,8 @@ function controls(dt){
   if(fresh){r=sensor.roll;p=sensor.pitch;if(!boardMap){if($("swap").checked)[r,p]=[p,r];if($("invR").checked)r=-r;if($("invP").checked)p=-p;}}
   else{kb.roll+=((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*90*dt;kb.pitch+=((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*60*dt;
     if(!keys.ArrowRight&&!keys.ArrowLeft)kb.roll*=Math.pow(0.1,dt);if(!keys.ArrowUp&&!keys.ArrowDown)kb.pitch*=Math.pow(0.1,dt);r=kb.roll;p=kb.pitch;}
-  if(keys.w||keys.W){$("thr").value=Math.min(100,+$("thr").value+60*dt);$("thr").oninput();}
-  if(keys.s||keys.S){$("thr").value=Math.max(0,+$("thr").value-60*dt);$("thr").oninput();}
+  if(keys.e||keys.E){$("thr").value=Math.min(100,+$("thr").value+60*dt);$("thr").oninput();}   // E = more throttle
+  if(keys.q||keys.Q){$("thr").value=Math.max(0,+$("thr").value-60*dt);$("thr").oninput();}   // Q = less throttle
   const dz=(a,z)=>Math.abs(a)<z?0:a-Math.sign(a)*z;
   return {roll:Math.max(-60,Math.min(60,dz(r*sens,3)))/45,pitch:Math.max(-50,Math.min(50,dz(p*sens,3)))/35,rawRoll:r,rawPitch:p};}
 const onLand=(x,z)=>LAND.some(L=>x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1);
@@ -637,7 +640,7 @@ function hud(){
   $("hud").innerHTML=`<b>Speed</b> ${(plane.v*3.6).toFixed(0)} km/h<br><b>Altitude</b> ${plane.y.toFixed(0)} m<br><b>Heading</b> ${hd}°<br><b>Bank</b> ${(plane.roll/DEG).toFixed(0)}° &nbsp;<b>Pitch</b> ${(plane.pitch/DEG).toFixed(0)}°<br><b>Score</b> ${score} &nbsp;<b>Best</b> ${best}`;
   const fresh=live&&performance.now()-sensor.last<600;
   $("dot").style.background=fresh&&sensor.ok?"#4ade80":"#f87171";
-  $("stxt").textContent=fresh?(sensor.ok?`MPU6050 controller connected (${rate}/s${usbOk?', USB':wsOk?', live link':''})`:"Controller found, but the MPU6050 isn't answering: check the wires"):"No controller: using the keyboard (arrows + W/S)";
+  $("stxt").textContent=fresh?(sensor.ok?`MPU6050 controller connected (${rate}/s${usbOk?', USB':wsOk?', live link':''})`:"Controller found, but the MPU6050 isn't answering: check the wires"):"No controller: using the keyboard (W A S D or arrows, Q/E throttle)";
   if(performance.now()>msgT)$("msg").textContent="";
 }
 let lastT=performance.now(),fps=0,fc=0,ft=performance.now(),lastErr="";
