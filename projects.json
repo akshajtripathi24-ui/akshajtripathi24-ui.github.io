@@ -275,7 +275,7 @@
       "group": "finished",
       "order": 9,
       "icon": "✈️",
-      "name": "PlaneSim: ESP32 Flight Simulator",
+      "name": "PlaneSim: ESP32-S3 Flight Simulator",
       "status": "Done",
       "boards": [
         "ESP32-S3"

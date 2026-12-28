@@ -71,7 +71,7 @@ $("sens").value=S.sens||1;if(S.beeps===false)$("beeps").checked=false;$("beeps")
 function save(){localStorage.setItem("planesim",JSON.stringify({invP:$("invP").checked,invR:$("invR").checked,swap:$("swap").checked,lowgfx:$("lowgfx").checked,easy:$("easy").checked,beeps:$("beeps").checked,sens:+$("sens").value}));}
 $("btnSet").onclick=()=>{const p=$("panel");p.style.display=p.style.display==="block"?"none":"block";};
 
-// ---------- controller (the MPU6050, through the ESP32) ----------
+// ---------- controller (the MPU6050, through the ESP32-S3) ----------
 const sensor={roll:0,pitch:0,ok:false,last:0};
 let live=false,count=0,rateT=performance.now(),rate=0;
 let ws=null,wsOk=false,usbOk=false,usbWriter=null;
@@ -82,7 +82,7 @@ function sendCmd(t){if(usbOk&&usbWriter)usbWriter.write(new TextEncoder().encode
 function sendMap(){sendCmd("m"+(($("swap").checked?1:0)|($("invR").checked?2:0)|($("invP").checked?4:0)));}
 for(const k of ["swap","invR","invP"])$(k).addEventListener("change",()=>{if(boardMap)sendMap();});
 function connectWS(){ // one open connection: smooth, 50 updates a second
-  if(location.protocol!=="http:")return; // only when the ESP32 serves the page (not from a file or a website: use USB there)
+  if(location.protocol!=="http:")return; // only when the ESP32-S3 serves the page (not from a file or a website: use USB there)
   try{ws=new WebSocket("ws://"+(location.hostname||"192.168.50.1")+":81/");}catch(e){setTimeout(connectWS,1000);return;}
   ws.onopen=()=>{wsOk=true;};
   ws.onmessage=e=>{try{onData(JSON.parse(e.data));}catch(_){}};
@@ -97,7 +97,7 @@ async function poll(){ // backup: only used while the live link is down
 }
 setTimeout(poll,1500);
 $("btnCenter").onclick=()=>{if(usbOk&&usbWriter)sendCmd("c");else if(wsOk)ws.send("c");else fetch("/center").catch(()=>{});kb.roll=0;kb.pitch=0;};
-// USB mode: Chrome/Edge read the ESP32 straight over the USB cable (no Wi-Fi needed)
+// USB mode: Chrome/Edge read the ESP32-S3 straight over the USB cable (no Wi-Fi needed)
 const WEB_GAME="https://akshajtripathi24-ui.github.io/esp32-plane-sim/play.html";
 $("btnUSB").style.display="";   // shown everywhere; browsers only allow USB (Web Serial) on secure https pages in Chrome or Edge
 $("btnUSB").onclick=async()=>{
