@@ -2,6 +2,11 @@
 
 These are Akshaj's standing instructions for working on this site and on his projects. Follow them without being asked.
 
+## Ask first, every task
+Before starting **any** new task, ask Akshaj 1 to 4 short questions (with choices) about what he wants, then do it
+(Akshaj said so, Dec 29 2026, after "include the breadboard" could have meant more than one thing). Example: put the
+breadboard back in place of the wires, or as an extra option? Ask even when the request looks clear.
+
 ## Keep the projects page up to date, every time
 Whenever a project **starts**, **changes status**, hits a **milestone**, or a **bug is found or fixed**:
 1. Update `projects.json` (status, milestones, highlights, `page`, `github`, and `updated`). The main page, the "Project pages" section
