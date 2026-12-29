@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Route Rush</title>
-<meta name="rr-build" content="20261229172901">
-<meta name="rr-version" content="5.9">
+<meta name="rr-build" content="20261229180222">
+<meta name="rr-version" content="6.0">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b2a31">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -2544,7 +2544,7 @@ function stops(dt){
     if(RUN.qT<=0){
       RUN.qT=.5;
       const i=BUS.riders.findIndex(r=>r.dest===c.idx||c.terminus);
-      if(i>=0){const r=BUS.riders.splice(i,1)[0];RUN.delivered++;lostItem();const tip=Math.round(BUS.comfort/100*1.5*10)/10+giftTip();RUN.cash+=tip;RUN.tips=(RUN.tips||0)+tip;alighted(r,tip);unseatRider(r);walker(true,r.look);SFX.step()}
+      if(i>=0){const r=BUS.riders.splice(i,1)[0];RUN.delivered++;lostItem();const tip=Math.round(BUS.comfort/100*1.5*10)/10+giftTip(r);RUN.cash+=tip;RUN.tips=(RUN.tips||0)+tip;alighted(r,tip);unseatRider(r);walker(true,r.look);SFX.step()}
       else if(c.waiting.length&&BUS.riders.length<busCap()&&nextBoarder(c)){const w=nextBoarder(c);if(w.type==='wheelchair')RUN.wcBoard++;c.waiting.splice(c.waiting.indexOf(w),1);RUN.boarding=w;walker(false,null,w)}
       else if(c.waiting.length&&BUS.riders.length<busCap()&&rampWait(c)){}
       else if(!c.doneMsg&&!c.terminus&&maybeRunner(c)){}
@@ -3593,7 +3593,7 @@ function afterRun5(ok){
 // ---- hooks ----
 function step5(dt){wearStep(dt);gearStep(dt);tempStep(dt);idleStep(dt);glassStep(dt);signStep();depotStep();breakStep(dt);
   if(BUS.engOn&&!BUS.sign&&!RUN.signHint&&RUN.t>3){RUN.signHint=1;say('Set the destination sign ('+kh('Enter','More → Sign')+')','warn')}}
-function frame5(dt){flashFrame(dt);glassFrame();stepLightFrame();footFrame(dt);bobbleFrame(dt);shopperFrame(dt);rippleFrame(dt);stopButtonFrame();stopScreenFrame(dt);FLAGT.value+=dt;if(BUS.model&&BUS.model!==RUN.dirtM){RUN.dirtM=BUS.model;applyDirt()}}
+function frame5(dt){flashFrame(dt);glassFrame();stepLightFrame();footFrame(dt);lifeFrame(dt);bobbleFrame(dt);shopperFrame(dt);rippleFrame(dt);stopButtonFrame();stopScreenFrame(dt);FLAGT.value+=dt;if(BUS.model&&BUS.model!==RUN.dirtM){RUN.dirtM=BUS.model;applyDirt()}}
 $('mGu').onclick=()=>shiftM(1);$('mGd').onclick=()=>shiftM(-1);$('mCru').onclick=toggleCruise;$('mRet').onclick=cycleRet;$('mFlash').onclick=flashHead;$('mWip').onclick=cycleWip;$('mDem').onclick=toggleDemist;$('mSign').onclick=setSign;$('mRear').onclick=()=>toggleDoors(true);
 function isFrontDoor(d){if(d.front===undefined){const S=BUS.spec,z=-S.L/2+S.doors[0][0];d.front=Math.abs(d.z0-z)<S.doors[0][1]}return d.front}
 
@@ -4216,8 +4216,15 @@ function divStep(dt){
 {const ms=moreStep;moreStep=function(dt){ms(dt);if(MODE==='drive')divStep(dt)}}
 
 /* ===== versions and the update log ("What's new") ===== */
-const VERSION='5.9';
+const VERSION='6.0';
 const NEWS=[
+ {v:'6.0',d:'29 December 2026',t:'A living city',items:[
+  'Lost people with a ? over their head appear while you walk: help them find their stop for $3',
+  'Sit on any bench (E) for a moment, and press E to stand up again',
+  'Two new walk-in shops: the bakery (a pastry for +15 comfort, or a box of cakes that doubles comfort recovery for 6 minutes) and the toy shop (toy cars: +$1 tip from each child who gets off)',
+  'Groups of people stand chatting on the pavements, and kids play catch with a ball',
+  'Delivery workers in hi-vis vests carry boxes into the shops',
+  'At night, buskers play by the lamp posts: tip one $1 while you are on foot and your riders cheer up (comfort +10)']},
  {v:'5.9',d:'29 December 2026',t:'Out of the bus',items:[
   'Get out and walk: stop, put the park brake on and press Get out (G). Walk with WASD or the arrow keys (Shift to hurry), or the joystick on a phone. The route clock keeps running, so do not keep your riders waiting too long',
   'Walk back to the front door and press G to get back in',
@@ -5092,12 +5099,12 @@ AWN.forEach(m=>{const col='#'+m.color.getHexString(),[c,g]=canvas(16,128);for(le
    A few shops on each street have a glowing green door: walk up and press E to go in. Inside, walk to the
    counter to buy things. Every shop window shows a room behind the glass, and shoppers go in and out,
    carrying bags when they come out. ===== */
-const WSHOP=(()=>{const kinds={parts:['AUTO PARTS','#1d3557'],cafe:['CAFÉ','#6b3e26'],paint:['PAINT SHOP','#7d4fb0'],gifts:['NEWSAGENT','#2a9d8f']};
+const WSHOP=(()=>{const kinds={parts:['AUTO PARTS','#1d3557'],cafe:['CAFÉ','#6b3e26'],paint:['PAINT SHOP','#7d4fb0'],gifts:['NEWSAGENT','#2a9d8f'],bakery:['BAKERY','#b5651d'],toys:['TOY SHOP','#e76f51']};
   const sign={};for(const k in kinds){const[c,g]=canvas(512,85);g.fillStyle=kinds[k][1];g.fillRect(0,0,512,85);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(0,0,512,5);g.fillStyle='#fff';g.font='900 50px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(kinds[k][0],256,45);
     const t=tex(c,1);sign[k]=std({map:t,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.25,roughness:.45})}
   return {kinds,sign,glow:std({color:'#1a7a3a',emissive:'#2adf6a',emissiveIntensity:1.6,roughness:.3})}})();
 const SHOPQ=[];
-function walkinPick(){return Math.random()<.13?pick(['parts','cafe','paint','gifts']):null}
+function walkinPick(){return Math.random()<.13?pick(['parts','cafe','paint','gifts','bakery','toys']):null}
 function shopDoor(P,x,z,kind){const v=new T.Vector3(x,0,z).applyMatrix4(P);SHOPQ.push({x:v.x,s:-v.z,kind})}
 {const cd=cityDetails;cityDetails=function(L,b){cd(L,b);b.doors=SHOPQ.splice(0)}}
 
@@ -5161,8 +5168,9 @@ function footAction(a){
   if(a==='in'&&FOOT.on&&!FOOT.inShop){footOff();say('Back in the cab');return}
   if(a==='enter'&&FOOT.near){enterShop(FOOT.near);return}
   if(a==='leave'&&FOOT.inShop){leaveShop();return}
-  if(a==='shop'&&FOOT.inShop){openShopPanel(FOOT.inShop.kind)}}
-function footOff(){if(FOOT.inShop)leaveShop(true);if(FOOT.mesh){scene.remove(FOOT.mesh);disposeMesh(FOOT.mesh);FOOT.mesh=null}FOOT.on=false;FOOT.keys={};
+  if(a==='shop'&&FOOT.inShop){openShopPanel(FOOT.inShop.kind)}
+  if((a==='help'||a==='tip')&&FOOT.life)lifeAction(FOOT.life);if(a==='sit'&&FOOT.bench)sitDown(FOOT.bench);if(a==='stand'&&FOOT.sit)standUp()}
+function footOff(){if(FOOT.inShop)leaveShop(true);if(FOOT.mesh){scene.remove(FOOT.mesh);disposeMesh(FOOT.mesh);FOOT.mesh=null}FOOT.on=false;FOOT.sit=false;FOOT.keys={};
   if(BUS.model&&BUS.model.driver)BUS.model.driver.visible=true;$('touch')&&($('touch').style.visibility='');$('engBtn')&&($('engBtn').style.visibility='');$('clus')&&($('clus').style.visibility='');footUI.joy.style.display='none';footUI.panel.style.display='none';footBtn(null);snapCam=true;resetView()}
 
 // ---- walking ----
@@ -5174,6 +5182,7 @@ function footFrame(dt){
   if(MODE!=='drive'){footOff();return}
   {const eb=$('engBtn');if(eb)eb.style.visibility='hidden';const cl=$('clus');if(cl)cl.style.visibility='hidden'} // no engine button or dials while walking
   for(const k in INP)if(typeof INP[k]==='number')INP[k]=0;
+  if(FOOT.sit){footBtn('stand','Stand up  (E)');return}
   const [f,t,run]=footInput();FOOT.ry+=t*dt*2.6;const sp=f*(run?4.2:2.1);FOOT.v=sp;FOOT.t+=dt*Math.abs(sp);
   let nx=FOOT.x-Math.sin(FOOT.ry)*sp*dt,nz=FOOT.z-Math.cos(FOOT.ry)*sp*dt;
   if(FOOT.inShop){nx=clamp(nx,-3.3,3.3);nz=clamp(nz,-2.6,4.3);if(Math.abs(nx)<1.6&&nz<-2.0)nz=-2.0;FOOT.x=nx;FOOT.z=nz;
@@ -5186,7 +5195,9 @@ function footFrame(dt){
     // what's close: the bus door, or a walk-in shop door
     let near=null;for(const b of L.blocks)for(const d of b.doors||[])if(d.kind&&Math.hypot(d.x-x,d.s-s)<1.8)near=d;FOOT.near=near;
     const door=Math.hypot(x-((BUS.x||0)+hw+.9),s-((BUS.s||0)+S.L/2-1.6))<2.4;
-    footBtn(near?'enter':door?'in':null,near?'Go into '+WSHOP.kinds[near.kind][0].toLowerCase().replace(/^./,c=>c.toUpperCase())+'  (E)':'Get in  (G)')}
+    const lo=FOOT.life=lifeNear(x,s),bn=FOOT.bench=benchNear(x,s);
+    if(near)footBtn('enter','Go into '+WSHOP.kinds[near.kind][0].toLowerCase().replace(/^./,c=>c.toUpperCase())+'  (E)');else if(lo)footBtn(lo.kind==='lost'?'help':'tip',lo.kind==='lost'?'Help them find their stop  (E)':'Tip the busker $1  (E)');
+    else if(door)footBtn('in','Get in  (G)');else if(bn)footBtn('sit','Sit on the bench  (E)');else footBtn(null)}
   const m=FOOT.mesh;if(m){m.position.set(FOOT.x,Math.abs(Math.sin(FOOT.t*3.2))*.05,FOOT.z);m.rotation.set(0,FOOT.ry,Math.sin(FOOT.t*3.2)*.04*Math.sign(sp))}}
 function footCamera(dt){const yaw=FOOT.ry+CAMI.yaw,back=4.2*CAMI.zoom,up=2.1+CAMI.pitch*2;
   let cx=FOOT.x+Math.sin(yaw)*back,cz=FOOT.z+Math.cos(yaw)*back;if(FOOT.inShop){cx=clamp(cx,-3.4,3.4);cz=clamp(cz,-4.2,4.5)}
@@ -5211,7 +5222,7 @@ function shopRoom(kind){if(SHOPS3D[kind])return SHOPS3D[kind];const sc=new T.Sce
   // name sign on the back wall
   {const t=WSHOP.sign[kind].map;B.add(G.vplane,std({map:t,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.5}),mx(0,2.6,-4.93,3.2,.53,1),false)}
   // shelves along both sides, filled for the kind of shop
-  const goods={parts:['#1b1b1b','#c1121f','#e9c46a','#3a86ff','#adb5bd'],cafe:['#8d5524','#f4e1c1','#e76f51','#2a9d8f','#ffb703'],paint:['#e63946','#ffb703','#2a9d8f','#3a86ff','#8338ec','#f1faee'],gifts:['#f1faee','#e63946','#1d3557','#ffb703','#2a9d8f']}[kind];
+  const goods={parts:['#1b1b1b','#c1121f','#e9c46a','#3a86ff','#adb5bd'],cafe:['#8d5524','#f4e1c1','#e76f51','#2a9d8f','#ffb703'],paint:['#e63946','#ffb703','#2a9d8f','#3a86ff','#8338ec','#f1faee'],gifts:['#f1faee','#e63946','#1d3557','#ffb703','#2a9d8f'],bakery:['#d4a373','#faedcd','#e9c46a','#bc6c25'],toys:['#e63946','#ffb703','#3a86ff','#8338ec','#06d6a0']}[kind];
   const gm=goods.map(c=>std({color:c,roughness:.55}));
   for(const sd of [-1,1])for(let z=-3.6;z<=3.2;z+=2.2){B.box(shelf,.5,2.2,2,sd*3.7,1.1,z);for(let r=0;r<4;r++){B.box(shelf,.55,.04,2,sd*3.68,.35+r*.5,z,false);for(let i=0;i<6;i++){const h=rnd(.15,.38);
     if(kind==='parts'&&r===0)B.add(tyreGeo(),WM.tyre,mx(sd*3.55,.55,z-.8+i*.32,.2,.2,.2,0,0,Math.PI/2));
@@ -5231,6 +5242,8 @@ function shopItems(kind){const up=PROG.up||(PROG.up={}),g=PROG.gifts||(PROG.gift
   if(kind==='parts')return UPGRADES.map(u=>({n:u.n,d:u.d,c:u.c,own:!!up[u.k],buy:()=>{up[u.k]=1}}));
   if(kind==='cafe')return [{n:'Coffee',d:'Steering jerks bother riders 40% less for 3 minutes',c:3,buy:()=>{RUN.coffeeT=RUN.t+180}},{n:'Snack',d:'Comfort recovers twice as fast for 3 minutes',c:4,buy:()=>{RUN.snackT=RUN.t+180}}];
   if(kind==='paint')return [{n:'Metallic paint',d:'A deep shiny finish on this bus',c:60,own:!!(PROG.metal||{})[id],buy:()=>{(PROG.metal||(PROG.metal={}))[id]=1;RUN.dirtM=null}},{n:'Bobblehead',d:'A nodding figure on your dashboard, on every bus',c:25,own:!!PROG.bobble,buy:()=>{PROG.bobble=1}}];
+  if(kind==='bakery')return [{n:'Pastry',d:'A treat for the road: comfort +15 now',c:2,buy:()=>{BUS.comfort=Math.min(100,BUS.comfort+15)}},{n:'Box of cakes',d:'Share them round: comfort recovers twice as fast for 6 minutes',c:10,buy:()=>{RUN.snackT=Math.max(RUN.snackT||0,RUN.t)+360}}];
+  if(kind==='toys')return [{n:'5 toy cars',d:'Give one to each child who gets off: +$1 tip from their grown-up (you have '+(g.toys||0)+')',c:10,buy:()=>{g.toys=(g.toys||0)+5}}];
   return [{n:'10 newspapers',d:'Hand one to each rider who gets off: +$0.50 tip each (you have '+g.news+')',c:8,buy:()=>{g.news+=10}},{n:'5 umbrellas',d:'In the rain, riders who get off tip $1 more (you have '+g.umb+')',c:15,buy:()=>{g.umb+=5}}]}
 function openShopPanel(kind){const P=footUI.panel,items=shopItems(kind),bank=PROG.bank||0;FOOT.panel=true;
   P.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font:900 19px '+FONT+'">'+WSHOP.kinds[kind][0]+'</b><span style="color:#ffd21f;font-weight:800">Bank $'+bank.toFixed(0)+'</span></div>'+
@@ -5241,7 +5254,7 @@ function openShopPanel(kind){const P=footUI.panel,items=shopItems(kind),bank=PRO
   for(const b of P.querySelectorAll('button[data-i]'))b.onclick=()=>{const it=items[+b.dataset.i];if((PROG.bank||0)<it.c||it.own)return;PROG.bank-=it.c;it.buy();saveProg();SFX.chime();say('Bought: '+it.n);openShopPanel(kind)};
   $('shopClose').onclick=()=>{P.style.display='none';FOOT.panel=false}}
 // effects of what you bought
-function giftTip(){const g=PROG.gifts;if(!g)return 0;let t=0;if(g.news>0){g.news--;t+=.5}if(ENV.rain>0&&g.umb>0){g.umb--;t+=1}return t}
+function giftTip(r){const g=PROG.gifts;if(!g)return 0;let t=0;if(r&&r.type==='child'&&g.toys>0){g.toys--;t+=1}if(g.news>0){g.news--;t+=.5}if(ENV.rain>0&&g.umb>0){g.umb--;t+=1}return t}
 function bobbleFrame(dt){const m=BUS.model;if(!m||!PROG.bobble)return;
   if(!m.bobble){const S=m.spec,hw=S.Wd/2,mt=S.front==='coach'?1.12:S.front==='school'?1.48:1.02,g=new T.Group();g.position.set(-hw+.9,mt+.2,-S.L/2+.55);(m.secs[0]?m.secs[0].g:m.body).add(g);
     mk(G.box,M.dark,.06,.02,.06,0,0,0,g);mk(G.box,pick(MD.SHIRT),.05,.07,.04,0,.045,0,g);const h=new T.Group();h.position.y=.09;g.add(h);mk(G.sph8,pick(MD.SKIN),.035,.04,.035,0,.03,0,h);
@@ -5261,8 +5274,57 @@ function shopperFrame(dt){
   const d=pick(c),sd=Math.sign(d.x)||1,walkX=sd*(BFRONT-1.7),dir=Math.random()<.5?1:-1,out=Math.random()<.6,far=d.s+dir*rnd(18,32);
   const look=makeLook(pick(['adult','adult','student','senior','tourist']));const m=personMesh(look,'stand');
   if(out){const bag=mk(G.box,pick(BAGM),.26,.3,.12,.27,.55,.02,m);bag.castShadow=true;if(Math.random()<.4)mk(G.box,pick(BAGM),.22,.26,.1,-.27,.55,.02,m)}
+  else if(Math.random()<.3){mk(G.box,VESTM,.36,.4,.24,0,1.12,.01,m);mk(G.box,BOXM,.42,.32,.36,0,1.0,-.32,m,1)} // a delivery worker carrying a box in
   const p={L,m,x:out?d.x-sd*.2:walkX,s:out?d.s:far,sp:rnd(1.1,1.5),t:0,k:0,path:out?[[walkX,d.s+dir*1.2],[walkX,far]]:[[walkX,d.s-dir*1.2],[d.x-sd*.2,d.s],[d.x+sd*.6,d.s]]};
   m.position.set(p.x,0,-p.s);L.g.add(m);SHOPPERS.push(p)}
+
+/* ===== 6.0: more to do on foot, and a living city =====
+   On foot: lost people (a "?" over their head) ask the way: help them for a reward; sit on benches (E);
+   a bakery and a toy shop join the walk-in shops. City: groups of people chatting, kids playing with a ball,
+   delivery workers carrying boxes into the shops, and buskers at night: tip one and your riders cheer up. */
+const LIFE=[];let _lostT=6;
+const QSPR=(()=>{const[c,g]=canvas(64,64);g.fillStyle='#ffd21f';g.beginPath();g.arc(32,32,28,0,7);g.fill();g.fillStyle='#111';g.font='900 42px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('?',32,35);
+  return new T.SpriteMaterial({map:tex(c,1),depthTest:true})})();
+const GUITAR=std({color:'#a0522d',roughness:.5}),BALLM=std({color:'#e63946',roughness:.4}),BOXM=std({color:'#c8a879',roughness:.9}),VESTM=std({color:'#ffb703',emissive:'#5a3d00',emissiveIntensity:.2,roughness:.6});
+function lifeAdd(L,o){LIFE.push(Object.assign({L,t:Math.random()*10},o));return o}
+// ---- per block: chatting groups, kids with a ball, and (at night) a busker ----
+function lifeBlock(L,b){if(MODE==='menu'&&Math.random()<.5)return;const dens=dressDensity();
+  for(const sd of [-1,1]){
+    if(Math.random()<.55*dens){const s=rnd(b.s0+15,b.s1-15),x=sd*(BFRONT-2.4),n=2+(Math.random()*2|0),ms=[];
+      if(!(b.solids||[]).some(q=>Math.hypot(q[0]-x,q[1]-s)<2.2)){for(let i=0;i<n;i++){const a=i/n*6.28,m=personMesh(makeLook(pick(['adult','adult','student','senior','tourist'])),'stand');
+        m.position.set(x+Math.cos(a)*.55,0,-(s+Math.sin(a)*.55));m.rotation.y=Math.atan2(Math.cos(a),-Math.sin(a))+Math.PI;L.g.add(m);ms.push(m)}
+        (b.solids||[]).push([x,s,.9,'people']);lifeAdd(L,{kind:'group',ms,ry:ms.map(m=>m.rotation.y)})}}
+    if(Math.random()<.3*dens){const s=rnd(b.s0+18,b.s1-18),x=sd*(BFRONT-2.2);if(!(b.solids||[]).some(q=>Math.hypot(q[0]-x,q[1]-s)<3)){
+      const k1=personMesh(makeLook('child'),'stand'),k2=personMesh(makeLook('child'),'stand'),ball=mk(G.sph8,BALLM,.11,.11,.11,x,.2,-s,L.g,1);
+      k1.position.set(x,0,-(s-1.6));k2.position.set(x,0,-(s+1.6));k2.rotation.y=Math.PI;L.g.add(k1,k2);(b.solids||[]).push([x,s,1.8,'children playing']);
+      lifeAdd(L,{kind:'ball',ms:[k1,k2,ball],x,s})}}}
+  if(ENV.night>.5&&Math.random()<.35){const lp=(b.solids||[]).find(q=>q[3]==='lamp post');if(lp){const sd=Math.sign(lp[0]),x=sd*(BFRONT-1.3),s=lp[1]+1.5;
+    const m=personMesh(makeLook(pick(['adult','student'])),'stand');m.position.set(x,0,-s);m.rotation.y=sd>0?-Math.PI/2:Math.PI/2;L.g.add(m);
+    const gt=new T.Group();gt.position.set(0,1.02,-.16);m.add(gt);mk(G.box,GUITAR,.34,.42,.1,0,0,0,gt);mk(G.box,M.dark,.05,.5,.05,.22,.25,0,gt).rotation.z=-.9;
+    const hat=mk(G.cyl,M.dark,.16,.08,.16,x-sd*.6,.04,-s,L.g);(b.solids||[]).push([x,s,.5,'busker']);lifeAdd(L,{kind:'busker',ms:[m,hat],x,s,tipped:false})}}}
+{const cd=cityDetails;cityDetails=function(L,b){cd(L,b);lifeBlock(L,b)}}
+function lifeFrame(dt){
+  for(let i=LIFE.length-1;i>=0;i--){const o=LIFE[i];if(W.legs.indexOf(o.L)<0){LIFE.splice(i,1);continue}o.t+=dt;
+    if(o.kind==='group')o.ms.forEach((m,k)=>{m.rotation.y=o.ry[k]+Math.sin(o.t*1.3+k)*.12;m.position.y=Math.max(0,Math.sin(o.t*5+k*2))*(Math.sin(o.t*.7+k)>.8?.04:0)});
+    else if(o.kind==='ball'){const p=(Math.sin(o.t*1.6)+1)/2;o.ms[2].position.set(o.x,.12+Math.abs(Math.sin(o.t*3.2*Math.PI/Math.PI))*.55,-(o.s-1.3+p*2.6));o.ms[0].position.y=o.ms[1].position.y=Math.max(0,Math.sin(o.t*6))*.05}
+    else if(o.kind==='busker'){o.ms[0].children[o.ms[0].children.length-1].rotation.z=Math.sin(o.t*8)*.08;o.ms[0].position.y=Math.max(0,Math.sin(o.t*4))*.02}
+    else if(o.kind==='lost'){o.spr.position.y=2.25+Math.sin(o.t*3)*.06}}
+  // lost people appear near you while you're walking
+  if(FOOT.on&&!FOOT.inShop&&BUS.leg&&!LIFE.some(o=>o.kind==='lost')){_lostT-=dt;if(_lostT<0){_lostT=rnd(20,40);const L=BUS.leg,[fx,fs]=toL(L,FOOT.x,FOOT.z),sd=Math.sign(fx)||1,s=fs+pick([-1,1])*rnd(7,14),x=sd*(BFRONT-2.5);
+    const m=personMesh(makeLook(pick(['tourist','senior','adult'])),'stand');m.position.set(x,0,-s);m.rotation.y=Math.random()*6;L.g.add(m);const spr=new T.Sprite(QSPR);spr.scale.set(.45,.45,1);spr.position.set(0,2.25,0);m.add(spr);
+    lifeAdd(L,{kind:'lost',ms:[m],spr,x,s,want:pick(W.names||['Market Square'])})}}}
+function lifeNear(x,s){const L=BUS.leg;for(const o of LIFE)if(o.L===L&&(o.kind==='lost'||o.kind==='busker'&&!o.tipped)&&Math.hypot(o.x-x,o.s-s)<1.9)return o;return null}
+function lifeAction(o){
+  if(o.kind==='lost'){PROG.bank=(PROG.bank||0)+3;RUN.helped=(RUN.helped||0)+1;say('"'+o.want+'? Down that way, thank you so much!"  +$3','good');SFX.chime();
+    o.ms[0].remove(o.spr);o.kind='done';const L=o.L;const m=o.ms[0];LIFE.splice(LIFE.indexOf(o),1);
+    SHOPPERS.push({L,m,x:o.x,s:o.s,sp:1.3,t:0,k:0,path:[[o.x,o.s+pick([-1,1])*30]]});saveProg()}
+  else if(o.kind==='busker'){if((PROG.bank||0)<1){say('You need $1 to tip','bad');return}PROG.bank-=1;o.tipped=true;BUS.comfort=Math.min(100,BUS.comfort+10);
+    say('The busker plays your favourite song. Your riders cheer!  Comfort +10','good');[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.08,1,i*.2));saveProg()}}
+// ---- sitting on benches ----
+function benchNear(x,s){const L=BUS.leg;for(const b of L.blocks)for(const q of b.solids||[])if(q[3]==='bench'&&Math.hypot(q[0]-x,q[1]-s)<1.3)return q;return null}
+function sitDown(q){const L=BUS.leg,sd=Math.sign(q[0]);FOOT.sit=true;scene.remove(FOOT.mesh);disposeMesh(FOOT.mesh);FOOT.mesh=personMesh(FOOTLOOK,'sit');scene.add(FOOT.mesh);
+  [FOOT.x,FOOT.z]=toW(L,q[0]-sd*.1,q[1]);FOOT.ry=L.h+(sd>0?Math.PI/2:-Math.PI/2);FOOT.mesh.position.set(FOOT.x,.15,FOOT.z);FOOT.mesh.rotation.set(0,FOOT.ry,0);say('You sit down for a moment. Press E to stand up.')}
+function standUp(){FOOT.sit=false;scene.remove(FOOT.mesh);disposeMesh(FOOT.mesh);FOOT.mesh=personMesh(FOOTLOOK,'stand');scene.add(FOOT.mesh);FOOT.x-=Math.sin(FOOT.ry)*.8;FOOT.z-=Math.cos(FOOT.ry)*.8}
 
 function frame(now){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
@@ -5292,7 +5354,7 @@ $('upd').onclick=doUpdate;
 $('nUpd').onclick=()=>{au();if(UPD.latest&&UPD.latest.newer)doUpdate();else checkUpdate()};
 $('mNews').onclick=openNews;$('nBack').onclick=()=>show('sMenu');
 setInterval(checkUpdate,60000);setTimeout(checkUpdate,4000);addEventListener('focus',checkUpdate);
-window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,PROG,get MODE(){return MODE},get LV(){return LV},dbg:{FOOT,footAction,shopRoom,SHOPPERS,CAMI,applyTex,TEXQ,PB,ENV,applyFx,M,groundMat,scene,W,cam,skyU,FXM,sky,busModel,carModel,T,CITYD,DM,FXQ,FXT,REF,BCUBE,setTime:(h,w)=>setTime(h,w),setSurface:()=>setSurface(),nextCam:()=>nextCam(),PEDS,knock,R,step,busFrame,toggleKneel,spawnEmergency,UPGRADES,INP,routeChain,toL,toW,nextStop,inBay,needsStop,toggleDoors,wantTicket,TICKETS,LANES,CURB,dentAt,lvById,startEngine,toggleRamp,toggleSaloon,moreBlock,shiftM,toggleCruise,cycleRet,setSign,wear,dailyLevel,ACH,variants,setupRun,goMenu,openGarage,EV,evPick,routeEvent,cashStep,changePick,stumbleStep,cycleWip,toggleDemist,flashHead,hornDown,hornUp,rearCam:()=>RCAM,divBlock,divStep,bigMap,gpsZoom,radioToggle,lessonLevel,padStep,CABR,CIN,rankOf,chal,afterRun53,renderCareer53,medalFor,railBlock,railStep,v52Block,ruleStep52,trafficStep,addAgent,seasonBlock},get BUILD(){return BUILD},sellTicket,nextCam,setInd};
+window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,PROG,get MODE(){return MODE},get LV(){return LV},dbg:{LIFE,lostNow:()=>{_lostT=0},lifeBlock,lifeAction,benchNear,FOOT,footAction,shopRoom,SHOPPERS,CAMI,applyTex,TEXQ,PB,ENV,applyFx,M,groundMat,scene,W,cam,skyU,FXM,sky,busModel,carModel,T,CITYD,DM,FXQ,FXT,REF,BCUBE,setTime:(h,w)=>setTime(h,w),setSurface:()=>setSurface(),nextCam:()=>nextCam(),PEDS,knock,R,step,busFrame,toggleKneel,spawnEmergency,UPGRADES,INP,routeChain,toL,toW,nextStop,inBay,needsStop,toggleDoors,wantTicket,TICKETS,LANES,CURB,dentAt,lvById,startEngine,toggleRamp,toggleSaloon,moreBlock,shiftM,toggleCruise,cycleRet,setSign,wear,dailyLevel,ACH,variants,setupRun,goMenu,openGarage,EV,evPick,routeEvent,cashStep,changePick,stumbleStep,cycleWip,toggleDemist,flashHead,hornDown,hornUp,rearCam:()=>RCAM,divBlock,divStep,bigMap,gpsZoom,radioToggle,lessonLevel,padStep,CABR,CIN,rankOf,chal,afterRun53,renderCareer53,medalFor,railBlock,railStep,v52Block,ruleStep52,trafficStep,addAgent,seasonBlock},get BUILD(){return BUILD},sellTicket,nextCam,setInd};
 function boot(data){
   if(data&&data.prog)Object.assign(PROG,data.prog);
   setSound();applySettings();goMenu();
