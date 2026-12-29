@@ -25,6 +25,12 @@ stop at red lights, pull into named stops, open the doors and sell every rider t
   windscreen. A damage diagram shows which part of the bus is hurt.
 - **A real dashboard:** rev counter, speedometer with the speed limit marked, fuel or charge
   gauge, gear display, odometer and warning lamps.
+- **Graphics settings.** Textures High adds PBR textures made in code (roughness, metal, normal maps
+  and painted-in shadows on roads, buildings, the ground, the buses and inside them). Effects High adds
+  bloom, sun shafts, colour grading that follows the time of day, mirror reflections on wet roads and
+  shop windows, and the street reflected in the bus. Effects Low keeps bloom and grading; Off draws
+  straight to the screen. Phones start on Low, computers on High. Rooftop clutter, window units,
+  flower boxes and a skyline of towers are drawn with GPU instancing.
 - **Free camera** in every view (chase, driver cab, passenger seat, high): drag to look
   around, scroll or pinch to zoom, double-click or V to reset.
 - **Working mirrors** that show the road behind, **wipers** that sweep in rain and snow, and

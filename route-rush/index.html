@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Route Rush</title>
-<meta name="rr-build" content="20261214014036">
-<meta name="rr-version" content="5.5">
+<meta name="rr-build" content="20261229151222">
+<meta name="rr-version" content="5.6">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b2a31">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -497,6 +497,8 @@ body.tland #nxt{max-width:none}
       <label><span>Driver name</span><input id="sName" maxlength="16" placeholder="Your name" autocomplete="off"><em id="sBadge"></em></label>
       <label><span>Steering sensitivity</span><input id="sSteer" type="range" min="0.6" max="1.8" step="0.1"><em id="sSteerV"></em></label>
       <div class="row"><span>Graphics</span><div class="seg" id="sGfx"><button type="button" data-v="auto">Auto</button><button type="button" data-v="low">Low</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="high">High</button></div></div>
+      <div class="row"><span>Textures</span><div class="seg" id="sTex"><button type="button" data-v="high">High</button><button type="button" data-v="low">Low</button></div></div>
+      <div class="row"><span>Effects</span><div class="seg" id="sFx"><button type="button" data-v="high">High</button><button type="button" data-v="low">Low</button><button type="button" data-v="off">Off</button></div></div>
       <div class="row"><span>Gearbox</span><div class="seg" id="sGear"><button type="button" data-v="auto">Automatic</button><button type="button" data-v="manual">Manual</button></div></div>
       <label><span>Driver seat height</span><input id="sSeat" type="range" min="-0.15" max="0.3" step="0.05"><em id="sSeatV"></em></label>
       <div class="row"><span>Speed</span><div class="seg" id="sUnits"><button type="button" data-v="kmh">km/h</button><button type="button" data-v="mph">mph</button></div></div>
@@ -772,7 +774,7 @@ function facade(style){
       g.fillStyle='#efe7d6';g.beginPath();g.moveTo(x-10,y-9);g.lineTo(x+24,y-23);g.lineTo(x+58,y-9);g.fill();gh.fillStyle=hv(215);gh.beginPath();gh.moveTo(x-10,y-9);gh.lineTo(x+24,y-23);gh.lineTo(x+58,y-9);gh.fill();
       win(x,y,48,80,{frame:'#f3ecde',sill:'#e6dcc8',lintel:'#e6dcc8',tran:true})}
   }
-  return {map:tex(c,1,1),em:tex(e,1,1),nrm:nrmTex(hc,2.4)};
+  return {hc,map:tex(c,1,1),em:tex(e,1,1),nrm:nrmTex(hc,2.4)};
 }
 
 /* ---- ground textures ---- */
@@ -789,10 +791,10 @@ const roadSet=(()=>{const W=512,H=1024,[c,g]=canvas(W,H),[hc,gh]=canvas(W,H); //
   const ln=(x,w,col,dash)=>{const pw=w/13.6*W,draw=(gg,cc)=>{gg.fillStyle=cc;if(dash){for(let y=0;y<H;y+=H/2)gg.fillRect(u(x)-pw/2,y+H/8,pw,H/8)}else gg.fillRect(u(x)-pw/2,0,pw,H)};draw(g,col);draw(gh,'#a8a8a8')};
   ln(-6.45,.14,'#e8e6dc');ln(6.45,.14,'#e8e6dc');ln(-.17,.12,'#efc12f');ln(.17,.12,'#efc12f');ln(-3.4,.13,'#e8e6dc',1);ln(3.4,.13,'#e8e6dc',1);
   noise(g,W,H,9000,.5,'#43474c',2.2);
-  return {c,map:tex(c,1,1),nrm:nrmTex(hc,1.4)}})();
+  return {c,hc,map:tex(c,1,1),nrm:nrmTex(hc,1.4)}})();
 const asphSet=(()=>{const S=512,[c,g]=canvas(S,S),[hc,gh]=canvas(S,S);g.fillStyle='#41454a';g.fillRect(0,0,S,S);gh.fillStyle='#808080';gh.fillRect(0,0,S,S);
   blotch(g,S,S,20,.2,'rgb(28,30,33)',20,90);noise(g,S,S,26000,.32,'#1a1c1e',1.4);noise(g,S,S,10000,.26,'#8c8f93',1.4);noise(gh,S,S,24000,.6,'#000',1.4);noise(gh,S,S,24000,.6,'#fff',1.4);
-  return {map:tex(c,1,1),nrm:nrmTex(hc,1.4)}})();
+  return {hc,map:tex(c,1,1),nrm:nrmTex(hc,1.4)}})();
 const walkSet=(()=>{const S=256,[c,g]=canvas(S,S),[hc,gh]=canvas(S,S); // 4 m x 4 m, 1 m slabs
   g.fillStyle='#bfb9ae';g.fillRect(0,0,S,S);gh.fillStyle='#909090';gh.fillRect(0,0,S,S);
   for(let y=0;y<S;y+=64)for(let x=0;x<S;x+=64){const v=rnd(-11,11)|0;g.fillStyle='rgb('+(190+v)+','+(184+v)+','+(174+v)+')';g.fillRect(x+1,y+1,62,62)}
@@ -800,7 +802,7 @@ const walkSet=(()=>{const S=256,[c,g]=canvas(S,S),[hc,gh]=canvas(S,S); // 4 m x 
   for(let i=0;i<=S;i+=64){g.fillStyle='rgba(70,64,56,.55)';g.fillRect(i-1,0,2,S);g.fillRect(0,i-1,S,2);gh.fillStyle='#303030';gh.fillRect(i-1,0,2,S);gh.fillRect(0,i-1,S,2)}
   noise(gh,S,S,8000,.4,'#fff',1.2);
   for(let i=0;i<14;i++){g.fillStyle='rgba(40,40,40,.25)';g.beginPath();g.arc(rnd(S),rnd(S),rnd(1,2.5),0,7);g.fill()}
-  return {map:tex(c,1,1),nrm:nrmTex(hc,1.6)}})();
+  return {hc,map:tex(c,1,1),nrm:nrmTex(hc,1.6)}})();
 let snowSet=null;
 function makeSnow(){if(snowSet)return snowSet;
   const S=256,[c,g]=canvas(S,S);g.fillStyle='#f2f5f8';g.fillRect(0,0,S,S);noise(g,S,S,9000,.18,'#9fb0c2');blotch(g,S,S,20,.15,'rgb(170,185,200)',10,40);
@@ -1197,6 +1199,134 @@ function makeTree(i,bare){const r=seeded(100+i+(bare?50:0)),tp=[],lp=[],h=2.7+r(
     for(let j=0;j<P.count;j++){const v=.5+.55*(P.getY(j)-y0)/(y1-y0);C[j*3]=C[j*3+1]=C[j*3+2]=v}
     leaf.setAttribute('color',new T.BufferAttribute(C,3));out.leaf=leaf}
   return out}
+/* ---- PBR textures: Settings > Textures (High / Low) ----
+   High adds, all drawn in code the first time it is chosen (nothing is downloaded):
+   - roughness + metalness maps (one texture: green = roughness, blue = metalness, like glTF),
+   - normal maps on surfaces that had none, with the shadow in the cracks painted into the colour
+     (three r149 needs a second UV set for aoMap, which these shapes don't have),
+   - on stretched boxes, texture coordinates from the real size in metres, so a slab, a brick of gravel
+     or a floor rib keeps its size on every object (the "tri" patch below).
+   Low keeps the lighter textures from before. Phones start on Low, computers on High. */
+const TEXQ={on:false,done:false,slots:[]},TRI_ON={value:0},GRIME_ON={value:0},PB={};
+const pb=(k,f)=>PB[k]||(PB[k]=f());
+function texDefault(){return lowGPU?'low':'high'}
+function hdata(c){return c.getContext('2d').getImageData(0,0,c.width,c.height).data}
+function packORM(w,h,fn){ // fn(pixel index) -> [roughness, metalness], both 0..1
+  const[c,g]=canvas(w,h),im=g.createImageData(w,h),d=im.data;
+  for(let i=0,n=w*h;i<n;i++){const rm=fn(i),o=i*4;d[o]=255;d[o+1]=clamp(rm[0],0,1)*255;d[o+2]=clamp(rm[1],0,1)*255;d[o+3]=255}
+  g.putImageData(im,0,0);return tex(c,0,1)}
+function triplanar(m,size){ // texture coordinates from the object's size in metres (only while Textures = High)
+  m.userData.triS={value:size};
+  m.onBeforeCompile=sh=>{sh.uniforms.triS=m.userData.triS;sh.uniforms.triOn=TRI_ON;
+    sh.vertexShader='uniform float triS;\nuniform float triOn;\n'+sh.vertexShader.replace('#include <uv_vertex>',
+      '#include <uv_vertex>\n#ifdef USE_UV\nif(triOn>.5){vec3 tp=mat3(modelMatrix)*position;vec3 tn=abs(mat3(modelMatrix)*normal);vUv=(tn.y>=max(tn.x,tn.z)?tp.xz:(tn.x>=tn.z?tp.zy:tp.xy))/triS;}\n#endif')};
+  m.customProgramCacheKey=()=>'tri1';return m}
+function grime(m){ // road dirt and duller paint low down on a bus body (Textures = High); more as the bus gets dirty
+  m.userData.grime={value:.45};
+  m.onBeforeCompile=sh=>{sh.uniforms.grOn=GRIME_ON;sh.uniforms.grAmt=m.userData.grime;
+    sh.vertexShader='varying vec3 vGrP;\nvarying float vGrY;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGrP=mat3(modelMatrix)*position;vGrY=(modelMatrix*vec4(position,1.)).y;');
+    sh.fragmentShader='uniform float grOn;\nuniform float grAmt;\nvarying vec3 vGrP;\nvarying float vGrY;\n'+
+      'float grH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+
+      'float grN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(grH(i),grH(i+vec2(1.,0.)),f.x),mix(grH(i+vec2(0.,1.)),grH(i+vec2(1.,1.)),f.x),f.y);}\n'+
+      sh.fragmentShader.replace('void main() {','void main() {\nvec2 gq=vGrP.xz+vec2(vGrP.y*.7);float gk=grOn*grAmt*(1.-smoothstep(.3,1.25,vGrY+.3*grN(gq*1.6)))*(.5+.5*grN(gq*7.));')
+      .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.56,.5,.43),gk);')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.82,gk);')
+      .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-gk;\n#endif')};
+  m.customProgramCacheKey=()=>'grime1';return m}
+function pbrSlot(mat,make,tri){ // make() -> the High maps and values; the Low values are remembered the first time
+  if(tri)triplanar(mat,tri);const s={mat,make,hi:null,lo:null};TEXQ.slots.push(s);if(TEXQ.on)slotOn(s,true);return mat}
+function slotOn(s,on){
+  if(on&&!s.hi){s.hi=s.make();s.lo={};for(const k in s.hi){const v=s.mat[k];s.lo[k]=v&&v.isVector2?v.clone():v}}
+  const src=on?s.hi:s.lo;if(!src)return;for(const k in src){const v=src[k];s.mat[k]=v&&v.isVector2?v.clone():v}s.mat.needsUpdate=true}
+function applyTex(){const on=(PROG.tex||texDefault())==='high';if(TEXQ.done&&on===TEXQ.on)return;
+  TEXQ.on=on;TEXQ.done=true;for(const s of TEXQ.slots)slotOn(s,on);TRI_ON.value=GRIME_ON.value=on?1:0;pbrSurface();pbrGround()}
+function pbrSurface(){ // no puddle shine on snow
+  for(const [m,k] of [[M.road,'roadR'],[M.asph,'asphR'],[M.walk,'walkR']]){const want=TEXQ.on&&!(ENV.snow>0)?PB[k]||null:null;if(m.roughnessMap!==want){m.roughnessMap=want;m.needsUpdate=true}}}
+function pbrGround(){const snow=LV&&LV.snow,want=TEXQ.on&&!snow?pb('ground',groundSet):null;
+  groundMat.color.set(want?'#ffffff':snow?'#dfe4e8':'#4d5155');
+  if(groundMat.map!==(want&&want.map)){groundMat.map=want?want.map:null;groundMat.normalMap=want?want.nrm:null;groundMat.roughnessMap=want?want.orm:null;groundMat.roughness=want?1:.95;groundMat.needsUpdate=true}}
+{const ss=setSurface;setSurface=function(){ss();pbrSurface()}}
+{const cw=clearWorld;clearWorld=function(a){const r=cw(a);pbrGround();return r}}
+
+/* roughness for the roads and pavements: worn wheel tracks, smoother lane paint, rough cracks, and dips
+   that fill with water: in the rain they turn into mirror-like puddles (the wet road is .14 x this) */
+function dips(g,x,y,rx,ry,v){const r=Math.max(rx,ry),gr=g.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,'rgba('+v+','+v+','+v+',.95)');gr.addColorStop(.65,'rgba('+v+','+v+','+v+',.75)');gr.addColorStop(1,'rgba('+v+','+v+','+v+',0)');
+  g.save();g.translate(x,y);g.scale(rx/r,ry/r);g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore()}
+function roadRough(set,W,H,lanes){const[rc,rg]=canvas(W,H);rg.fillStyle='rgb(232,232,232)';rg.fillRect(0,0,W,H);
+  noise(rg,W,H,20000,.25,'#ffffff',1.6);noise(rg,W,H,20000,.25,'#b4b4b4',1.6);
+  if(lanes){const u=x=>(x+6.8)/13.6*W;for(const x of LANES)for(const o of [-.9,.9]){rg.fillStyle='rgba(165,165,165,.5)';rg.fillRect(u(x+o)-10,0,20,H)}
+    for(let i=0;i<10;i++){const gx=i<6?pick([u(-6.15),u(6.15)]):u(pick(LANES)+pick([-.9,.9]));dips(rg,gx+rnd(-8,8),rnd(H),rnd(10,22),rnd(26,70),rnd(120,150)|0)}}
+  else for(let i=0;i<6;i++)dips(rg,rnd(W),rnd(H),rnd(14,40),rnd(14,40),rnd(120,150)|0);
+  const rd=hdata(rc),hd=hdata(set.hc);
+  return packORM(W,H,i=>{const h=hd[i*4];let r=rd[i*4]/255;if(h<70)r=1;else if(h>160&&h<180)r=Math.min(r,.74);return [r,0]})}
+function walkRough(){const S=walkSet.hc.width,hd=hdata(walkSet.hc),[rc,rg]=canvas(S,S);rg.fillStyle='rgb(228,228,228)';rg.fillRect(0,0,S,S);
+  for(let y=0;y<S;y+=64)for(let x=0;x<S;x+=64){const v=rnd(205,245)|0;rg.fillStyle='rgb('+v+','+v+','+v+')';rg.fillRect(x+1,y+1,62,62)}
+  noise(rg,S,S,6000,.3,'#9a9a9a',1.4);for(let i=0;i<3;i++)dips(rg,rnd(S),rnd(S),rnd(10,26),rnd(10,26),140);
+  const rd=hdata(rc);return packORM(S,S,i=>[hd[i*4]<70?1:rd[i*4]/255,0])}
+/* building fronts: glass smooth and a little reflective, painted frames satin, walls matte;
+   the curtain-wall style gets metal mullions. Read from each facade's relief map. */
+function facORM(f,s){const S=f.hc.width,hd=hdata(f.hc);return packORM(S,S,i=>{const v=hd[i*4],n=Math.random()*.06;
+  if(s===2)return v<=90?[.06+n*.4,.75]:v>=200?[.3+n,.9]:[.55+n,.35];
+  return v<=60?[.05+n*.4,.3]:v>=170?[.42+n,0]:[.84+n*2,0]})}
+/* surfaces that had no texture. Colours stay near white where the game tints them (kerbs, roofs, seats). */
+function concreteSet(){const S=256,[c,g]=canvas(S,S),[hc,gh]=canvas(S,S);g.fillStyle='#ebe9e4';g.fillRect(0,0,S,S);gh.fillStyle='#808080';gh.fillRect(0,0,S,S);
+  blotch(g,S,S,16,.12,'rgb(120,115,105)',10,50);noise(g,S,S,9000,.16,'#7a766e',1.2);noise(g,S,S,4000,.14,'#ffffff',1.2);
+  noise(gh,S,S,12000,.5,'#000',1.3);noise(gh,S,S,12000,.5,'#fff',1.3);
+  for(let i=0;i<70;i++){const x=rnd(S),y=rnd(S),r=rnd(.8,2.6);g.fillStyle='rgba(60,58,52,.5)';g.beginPath();g.arc(x,y,r,0,7);g.fill();gh.fillStyle='#1c1c1c';gh.beginPath();gh.arc(x,y,r,0,7);gh.fill()}
+  for(let i=0;i<5;i++){let x=rnd(S),y=rnd(S);g.strokeStyle='rgba(70,66,60,.45)';gh.strokeStyle='#303030';g.lineWidth=gh.lineWidth=1;for(const gg of [g,gh]){gg.beginPath();gg.moveTo(x,y)}for(let k=0;k<6;k++){x+=rnd(-12,12);y+=rnd(-12,12);g.lineTo(x,y);gh.lineTo(x,y)}g.stroke();gh.stroke()}
+  const hd=hdata(hc);return {map:tex(c,1,1),nrm:nrmTex(hc,1.8),orm:packORM(S,S,i=>[.8+.18*(1-hd[i*4]/255)+rnd(-.03,.03),0])}}
+function roofSet(){const S=256,[c,g]=canvas(S,S),[hc,gh]=canvas(S,S);g.fillStyle='#d9d7d2';g.fillRect(0,0,S,S);gh.fillStyle='#808080';gh.fillRect(0,0,S,S);
+  for(let i=0;i<5200;i++){const x=rnd(S),y=rnd(S),r=rnd(.7,2),v=rnd(140,255)|0;g.fillStyle='rgb('+v+','+(v-3)+','+(v-8)+')';g.beginPath();g.arc(x,y,r,0,7);g.fill();gh.fillStyle='rgb('+(v-30)+','+(v-30)+','+(v-30)+')';gh.beginPath();gh.arc(x,y,r,0,7);gh.fill()}
+  blotch(g,S,S,10,.2,'rgb(60,62,58)',14,60);blotch(g,S,S,6,.15,'rgb(90,100,70)',10,40);
+  const hd=hdata(hc);return {map:tex(c,1,1),nrm:nrmTex(hc,2.2),orm:packORM(S,S,i=>[.9+.1*(1-hd[i*4]/255),0])}}
+function groundSet(){const S=512,[c,g]=canvas(S,S),[hc,gh]=canvas(S,S);g.fillStyle='#5b5649';g.fillRect(0,0,S,S);gh.fillStyle='#808080';gh.fillRect(0,0,S,S);
+  blotch(g,S,S,26,.35,'rgb(92,84,66)',30,110);blotch(g,S,S,22,.45,'rgb(84,104,52)',30,120);blotch(g,S,S,16,.4,'rgb(70,90,44)',20,80);
+  for(let i=0;i<26000;i++){const x=rnd(S),y=rnd(S);const grass=Math.random()<.55;
+    if(grass){const v=rnd(-14,14)|0;g.fillStyle='rgb('+(78+v)+','+(104+v)+','+(48+v)+')';g.fillRect(x,y,1,rnd(2,5));gh.fillStyle='rgb(175,175,175)';gh.fillRect(x,y,1,3)}
+    else{const v=rnd(90,165)|0;g.fillStyle='rgb('+v+','+(v-4)+','+(v-12)+')';g.fillRect(x,y,rnd(1,2.5),rnd(1,2.5));gh.fillStyle='rgb('+(v+40)+','+(v+40)+','+(v+40)+')';gh.fillRect(x,y,2,2)}}
+  noise(g,S,S,9000,.25,'#2b2820',1.4);
+  const[mc,mg]=canvas(S,S);mg.fillStyle='rgb(235,235,235)';mg.fillRect(0,0,S,S);for(let i=0;i<8;i++)dips(mg,rnd(S),rnd(S),rnd(20,60),rnd(20,60),150);
+  const md=hdata(mc);return {map:tex(c,1,1),nrm:nrmTex(hc,1.6),orm:packORM(S,S,i=>[md[i*4]/255,0])}}
+function barkSet(){const S=256,[c,g]=canvas(S,S),[hc,gh]=canvas(S,S);g.fillStyle='#e2dcd2';g.fillRect(0,0,S,S);gh.fillStyle='#909090';gh.fillRect(0,0,S,S);
+  for(let i=0;i<150;i++){let x=rnd(S),y=-10;const w=rnd(1,3);g.strokeStyle='rgba(55,40,28,'+rnd(.35,.7)+')';gh.strokeStyle='#202020';g.lineWidth=gh.lineWidth=w;g.beginPath();gh.beginPath();g.moveTo(x,y);gh.moveTo(x,y);
+    while(y<S+10){x+=rnd(-3,3);y+=rnd(6,16);g.lineTo(x,y);gh.lineTo(x,y)}g.stroke();gh.stroke()}
+  noise(g,S,S,5000,.2,'#3a2a1e',1.4);return {map:tex(c,1,1),nrm:nrmTex(hc,2.6)}}
+function grainSet(S,n,str,r0,r1){const[hc,gh]=canvas(S,S);gh.fillStyle='#808080';gh.fillRect(0,0,S,S);noise(gh,S,S,n,.5,'#000',1.2);noise(gh,S,S,n,.5,'#fff',1.2);
+  const hd=hdata(hc);return {nrm:nrmTex(hc,str),orm:packORM(S,S,i=>[r0+(r1-r0)*hd[i*4]/255,0])}}
+function brushedSet(){const S=256,[hc,gh]=canvas(S,S),[rc,rg]=canvas(S,S);gh.fillStyle='#808080';gh.fillRect(0,0,S,S);rg.fillStyle='rgb(150,150,150)';rg.fillRect(0,0,S,S);
+  for(let i=0;i<900;i++){const y=rnd(S),v=rnd(100,210)|0,l=rnd(30,S);const x=rnd(S);rg.fillStyle='rgb('+v+','+v+','+v+')';rg.fillRect(x,y,l,1);if(x+l>S)rg.fillRect(x-S,y,l,1);gh.fillStyle='rgb('+v+','+v+','+v+')';gh.fillRect(x,y,l,1);if(x+l>S)gh.fillRect(x-S,y,l,1)}
+  const rd=hdata(rc);return {nrm:nrmTex(hc,.6),orm:packORM(S,S,i=>[rd[i*4]/255,1])}}
+function floorSet(){const S=256,[c,g]=canvas(S,S),[hc,gh]=canvas(S,S); // ribbed rubber bus floor, 0.6 m a tile
+  g.fillStyle='#7c8187';g.fillRect(0,0,S,S);gh.fillStyle='#606060';gh.fillRect(0,0,S,S);
+  for(let x=0;x<S;x+=16){g.fillStyle='#959ba1';g.fillRect(x+3,0,8,S);gh.fillStyle='#d8d8d8';gh.fillRect(x+3,0,8,S);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+11,0,2,S)}
+  noise(g,S,S,7000,.3,'#3e4247',1.2);noise(g,S,S,3000,.25,'#e8eaec',1.2);blotch(g,S,S,10,.12,'rgb(40,38,34)',14,50);
+  const hd=hdata(hc);return {map:tex(c,1,1),nrm:nrmTex(hc,2),orm:packORM(S,S,i=>[hd[i*4]>150?.7:.93,0])}}
+function fabricSet(){const S=128,[c,g]=canvas(S,S),[hc,gh]=canvas(S,S); // woven seat moquette, 0.25 m a tile
+  g.fillStyle='#ffffff';g.fillRect(0,0,S,S);for(let y=0;y<S;y+=2)for(let x=0;x<S;x+=2){const up=((x>>1)+(y>>1))%2;gh.fillStyle=up?'#b0b0b0':'#505050';gh.fillRect(x,y,2,2);if(!up){g.fillStyle='rgba(0,0,0,.08)';g.fillRect(x,y,2,2)}}
+  for(let i=0;i<120;i++){g.fillStyle=pick(['#9aa0a6','#6f757b','#c9cdd1','#ffd166','#ef476f','#06d6a0']);g.globalAlpha=.5;g.fillRect(rnd(S),rnd(S),rnd(3,8),rnd(2,4))}g.globalAlpha=1;
+  return {map:tex(c,1,1),nrm:nrmTex(hc,1.2),orm:packORM(S,S,()=>[.96,0])}}
+
+{const v2=(a)=>new T.Vector2(a,a);
+  pbrSlot(M.road,()=>({roughnessMap:pb('roadR',()=>roadRough(roadSet,512,1024,true))}));
+  pbrSlot(M.asph,()=>({roughnessMap:pb('asphR',()=>roadRough(asphSet,512,512,false))}));
+  pbrSlot(M.walk,()=>({roughnessMap:pb('walkR',walkRough)}));
+  for(const f of facadeMats)pbrSlot(f.m,()=>({roughnessMap:pb('fac'+f.s,()=>facORM(FAC[f.s],f.s)),metalnessMap:PB['fac'+f.s],roughness:1,metalness:1}));
+  const conc=()=>{const s=pb('conc',concreteSet);return {map:s.map,normalMap:s.nrm,normalScale:v2(.8),roughnessMap:s.orm,roughness:1}};
+  for(const m of [M.curb,M.cornice,...M.plinth])pbrSlot(m,conc,1.5);
+  for(const m of [M.roof,M.roofLight])pbrSlot(m,()=>{const s=pb('roof',roofSet);return {map:s.map,normalMap:s.nrm,normalScale:v2(1),roughnessMap:s.orm,roughness:1}},2);
+  triplanar(groundMat,8);
+  // the ground is only ever underneath: push its depth back so it can't show through the road on screens with less depth precision
+  groundMat.polygonOffset=true;groundMat.polygonOffsetFactor=2;groundMat.polygonOffsetUnits=4;
+  pbrSlot(M.trunk,()=>{const s=pb('bark',barkSet);return {map:s.map,normalMap:s.nrm,normalScale:v2(1)}},.8);
+  for(const m of M.leaf)pbrSlot(m,()=>{const s=pb('leafN',()=>grainSet(128,3000,3,.7,.95));return {normalMap:s.nrm,normalScale:v2(.7),roughnessMap:s.orm,roughness:1}},.45);
+  pbrSlot(M.tire,()=>{const s=pb('rubber',()=>grainSet(128,4000,1.4,.82,.97));return {normalMap:s.nrm,normalScale:v2(.5),roughnessMap:s.orm,roughness:1}},.2);
+  pbrSlot(M.rim,()=>{const s=pb('brushed',brushedSet);return {normalMap:s.nrm,normalScale:v2(.3),roughnessMap:s.orm,roughness:.55,metalnessMap:s.orm,metalness:.9}},.3);
+  pbrSlot(M.floor,()=>{const s=pb('floor',floorSet);return {map:s.map,normalMap:s.nrm,normalScale:v2(.9),roughnessMap:s.orm,roughness:1}},.6);
+  for(const [m,r] of [[M.intWall,.6],[M.dash,.55]])pbrSlot(m,()=>{const s=pb('plastic',()=>grainSet(128,2500,.8,.6,1));return {normalMap:s.nrm,normalScale:v2(.35),roughnessMap:s.orm,roughness:r}},.3);
+}
+function pbrSeat(m){return pbrSlot(m,()=>{const s=pb('fabric',fabricSet);return {map:s.map,normalMap:s.nrm,normalScale:v2s(.8),roughnessMap:s.orm,roughness:1}},.25)}
+function v2s(a){return new T.Vector2(a,a)}
+
 const TREES=[0,1,2,3].map(i=>makeTree(i)),BARE=[0,1].map(i=>makeTree(i,true));
 
 function clearWorld(startStop=0){
@@ -1356,6 +1486,7 @@ function buildingAt(B,cx,cz,w,d,ry,tallMul=1,plain=false){
     }
     for(let i=0;i<=n;i++)Lb(pm,.3,pl-.2,.34,-d/2-.1,(pl-.2)/2,clamp(-w/2+sw*i,-w/2+.17,w/2-.17));
   }
+  DRESSQ.push({cx,cz,w,d,ry,h,style,pl,fl,plain});
   if(plain)return;
   if((style===3||style===0)&&Math.random()<.35){for(let f=1;f<fl;f++)for(let z=-w/2+2;z<w/2-1.5;z+=4)if(Math.random()<.6){const y=pl+f*3.5;Lb(M.cornice,1.1,.14,2.6,-d/2-.55,y+.05,z);L(G.box,M.shGlass,mx(-d/2-1.08,y+.55,z,.03,.9,2.6),false)}}
   const rn=2+(Math.random()*3|0);for(let i=0;i<rn;i++){const sx=rnd(.9,1.6),sz=rnd(.9,1.6);Lb(M.grey,sx,rnd(.7,1.1),sz,rnd(-d/2+1.5,d/2-1.5),h+.75,rnd(-w/2+1.5,w/2-1.5))}
@@ -1504,7 +1635,7 @@ const CARCOL=['#e9edf0','#b8c2c9','#a4161a','#1d4e89','#2b2f36','#6b2737','#4f7c
 const brakeMat=std({color:'#ff2a1a',emissive:'#ff2a1a',emissiveIntensity:3,roughness:.3});
 const paintMats=new Map();
 function paint(c){let m=paintMats.get(c);if(!m){m=phys({color:c,roughness:.32,metalness:.25,clearcoat:.9,clearcoatRoughness:.08});paintMats.set(c,m)}return m}
-const seatMats={};function seatMat(c){return seatMats[c]||(seatMats[c]=std({map:seatTex,color:c,roughness:.9}))}
+const seatMats={};function seatMat(c){return seatMats[c]||(seatMats[c]=pbrSeat(std({map:seatTex,color:c,roughness:.9})))}
 const SEGC={};
 function segBox(sx,sy,sz){const nx=Math.max(1,Math.min(20,Math.round(sx*3))),ny=Math.max(1,Math.min(30,Math.round(sy*3.2))),nz=Math.max(1,Math.min(60,Math.round(sz*3.2)));const k=nx+'_'+ny+'_'+nz;return SEGC[k]||(SEGC[k]=new T.BoxGeometry(1,1,1,nx,ny,nz))}
 const WHITE=new T.Color(1,1,1);
@@ -1571,7 +1702,7 @@ function carModel(kind,color){
 /* ---------- buses ---------- */
 function busModel(S,color,routeNo,routeText){
   const g=new T.Group(),body=new T.Group();g.add(body);
-  const pm=phys({color,roughness:.34,metalness:.14,clearcoat:.75,clearcoatRoughness:.1,vertexColors:true});
+  const pm=grime(phys({color,roughness:.34,metalness:.14,clearcoat:.75,clearcoatRoughness:.1,vertexColors:true}));
   const ws=phys({color:'#0e171c',roughness:.02,transparent:true,opacity:.2,depthWrite:false});ws.userData.ro=2;
   const tailM=M.tail.clone(),im=[0,1].map(()=>std({color:'#5a3a00',emissive:'#ffaa00',emissiveIntensity:0,roughness:.3})),rev=std({color:'#ddd',emissive:'#ffffff',emissiveIntensity:0});
   const led=new T.MeshBasicMaterial({map:ledTex(routeText||'NOT IN SERVICE',routeNo||''),toneMapped:false});led.userData.own=1;
@@ -2800,7 +2931,8 @@ function mirrorFrame(){
   _mt.set(_mp.x+bx*30+rx*o.s*2.2,_mp.y-1.1,_mp.z+bz*30+rz*o.s*2.2);
   MIR.cam.position.copy(_mp);MIR.cam.lookAt(_mt);
   const sa=R.shadowMap.autoUpdate,dv=m.driver&&m.driver.visible;R.shadowMap.autoUpdate=false;if(m.driver)m.driver.visible=true;rain.visible=snow.visible=false;
-  R.setRenderTarget(MIR.rt[i]);R.render(scene,MIR.cam);R.setRenderTarget(null);R.shadowMap.autoUpdate=sa;if(m.driver)m.driver.visible=dv;
+  const mv=o.m.visible;o.m.visible=false; // the mirror's own glass shows this picture: drawing it into itself was a WebGL feedback loop
+  R.setRenderTarget(MIR.rt[i]);R.render(scene,MIR.cam);R.setRenderTarget(null);R.shadowMap.autoUpdate=sa;if(m.driver)m.driver.visible=dv;o.m.visible=mv;
 }
 
 /* ---- wipers: on in rain and snow, faster in heavy rain ---- */
@@ -3233,7 +3365,7 @@ function pauseSum(){const st=nextStop(),comf=RUN.comfN?RUN.comfSum/RUN.comfN:100
 const PHOTO={on:false};
 function enterPhoto(){if(MODE!=='drive')return;PHOTO.on=true;MODE='pause';emergencyOff();for(const k in INP)if(k!=='tSteer')INP[k]=0;document.body.classList.add('photo');$('photoBar').hidden=false;toggleMore(false)}
 function exitPhoto(){if(!PHOTO.on)return;PHOTO.on=false;document.body.classList.remove('photo');$('photoBar').hidden=true;MODE='drive';cv.focus({preventScroll:true})}
-function savePhoto(){try{R.render(scene,cam);const url=cv.toDataURL('image/jpeg',.92),a=document.createElement('a');a.href=url;a.download='route-rush-'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.jpg';document.body.appendChild(a);a.click();a.remove();
+function savePhoto(){try{renderMain();const url=cv.toDataURL('image/jpeg',.92),a=document.createElement('a');a.href=url;a.download='route-rush-'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.jpg';document.body.appendChild(a);a.click();a.remove();
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');tone(2600,.06,'square',.03);tone(1300,.09,'square',.02,1,.08)}catch(e){say('Could not save the picture','bad')}}
 $('phSave').onclick=savePhoto;$('phBack').onclick=exitPhoto;$('bPhoto').onclick=enterPhoto;
 
@@ -3255,14 +3387,14 @@ function renderVer(){$('mVer').textContent='Version '+VERSION+' • '+drvName()+
 function applySettings(){
   const q=PROG.gfx||'auto',dpr=window.devicePixelRatio||1;
   R.setPixelRatio(q==='low'?Math.min(dpr,1)*.8:q==='medium'?Math.min(dpr,1.5):q==='high'?Math.min(dpr,2):Math.min(dpr,lowGPU?1.5:2));
-  sun.castShadow=q!=='low';resize();
+  sun.castShadow=q!=='low';resize();applyTex();applyFx();
   if(MODE==='drive'||MODE==='pause')buildCluster()}
 function renderSettings(){
   const D=drv();$('sName').value=D.name||'';$('sBadge').textContent='Badge '+D.badge;
   $('sSteer').value=PROG.steer||1;$('sSteerV').textContent=Math.round((PROG.steer||1)*100)+'%';
   const seg=(id,val,cur)=>{for(const b of $(id).querySelectorAll('button'))b.classList.toggle('sel',b.dataset.v===cur)};
   seg('sGear',0,PROG.manual?'manual':'auto');$('sSeat').value=PROG.seatH||0;$('sSeatV').textContent=((PROG.seatH||0)>=0?'+':'')+Math.round((PROG.seatH||0)*100)+' cm';
-  seg('sGfx',0,PROG.gfx||'auto');seg('sUnits',0,PROG.mph?'mph':'kmh');seg('sVib',0,PROG.vib===false?'off':'on');seg('sVoice',0,PROG.voice===false?'off':'on');
+  seg('sGfx',0,PROG.gfx||'auto');seg('sTex',0,PROG.tex||texDefault());seg('sFx',0,PROG.fx||fxDefault());seg('sUnits',0,PROG.mph?'mph':'kmh');seg('sVib',0,PROG.vib===false?'off':'on');seg('sVoice',0,PROG.voice===false?'off':'on');
   $('sVibRow').hidden=!navigator.vibrate;$('sFull').hidden=!document.documentElement.requestFullscreen;
   $('sFull').textContent=document.fullscreenElement?'Leave fullscreen':'Fullscreen';
 }
@@ -3271,7 +3403,7 @@ $('mSet').onclick=openSettings;$('sBack').onclick=()=>{renderVer();renderMenu();
 $('sName').oninput=e=>{drv().name=e.target.value.slice(0,16);saveProg()};
 $('sSteer').oninput=e=>{PROG.steer=+e.target.value;$('sSteerV').textContent=Math.round(PROG.steer*100)+'%';saveProg()};
 $('sSeat').oninput=e=>{PROG.seatH=+e.target.value;$('sSeatV').textContent=(PROG.seatH>=0?'+':'')+Math.round(PROG.seatH*100)+' cm';saveProg()};
-for(const [id,fn] of [['sGear',v=>{PROG.manual=v==='manual'}],['sGfx',v=>{PROG.gfx=v;applySettings()}],['sUnits',v=>{PROG.mph=v==='mph'}],['sVib',v=>{PROG.vib=v==='on';if(v==='on'&&navigator.vibrate)navigator.vibrate(40)}],['sVoice',v=>{PROG.voice=v==='on'}]])
+for(const [id,fn] of [['sGear',v=>{PROG.manual=v==='manual'}],['sGfx',v=>{PROG.gfx=v;applySettings()}],['sTex',v=>{PROG.tex=v;applyTex()}],['sFx',v=>{PROG.fx=v;applyFx()}],['sUnits',v=>{PROG.mph=v==='mph'}],['sVib',v=>{PROG.vib=v==='on';if(v==='on'&&navigator.vibrate)navigator.vibrate(40)}],['sVoice',v=>{PROG.voice=v==='on'}]])
   for(const b of $(id).querySelectorAll('button'))b.onclick=()=>{au();fn(b.dataset.v);saveProg();renderSettings()};
 function toggleFull(){const d=document;try{if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}}
 $('sFull').onclick=()=>{toggleFull();setTimeout(renderSettings,400)};
@@ -3334,7 +3466,7 @@ function wearStep(dt){const w=wear(),v=BUS.v,km=v*dt/1000;
   if(w.tyres<35&&!RUN.wTyreSaid){RUN.wTyreSaid=1;say('Tyres worn ('+Math.round(w.tyres)+'%): less grip. New tyres in the garage','bad')}}
 const _dirtC=new T.Color('#5b4a36');
 function applyDirt(){const m=BUS.model;if(!m||!m.pm)return;const pm=m.pm;if(!pm.userData.base)pm.userData.base=pm.color.clone();
-  const d=MODE==='garage'?wear(garSel).dirt:wear().dirt;pm.color.copy(pm.userData.base).lerp(_dirtC,d/100*.5);pm.clearcoat=.75*(1-d/120)}
+  const d=MODE==='garage'?wear(garSel).dirt:wear().dirt;pm.color.copy(pm.userData.base).lerp(_dirtC,d/100*.5);pm.clearcoat=.75*(1-d/120);if(pm.userData.grime)pm.userData.grime.value=.35+.65*d/100}
 function renderCare(spec){const w=wear(spec.id),bank=PROG.bank||0,row=(n,v,cost,k,lab)=>'<div class="care"><span>'+n+'</span><div class="bar"><i style="width:'+Math.round(v)+'%;background:'+(v<40?'#ff5a3c':v<70?'#ffc53d':'#2adf6a')+'"></i></div><em>'+Math.round(v)+'%</em><button type="button" data-k="'+k+'"'+(v>=99.5||bank<cost?' disabled':'')+'>'+lab+' $'+cost+'</button></div>';
   $('gCare').innerHTML='<h3 class="uph">Maintenance <span>'+w.km.toFixed(1)+' km on the clock • '+(w.shifts||0)+' shifts</span></h3>'+row('Brakes',w.brakes,40,'brakes','Service')+row('Tyres',w.tyres,60,'tyres','New tyres')+row('Clean',100-w.dirt,10,'dirt','Wash');
   for(const b of $('gCare').querySelectorAll('button'))b.onclick=()=>{const k=b.dataset.k,c={brakes:40,tyres:60,dirt:10}[k];if((PROG.bank||0)<c)return;PROG.bank-=c;if(k==='dirt'){w.dirt=0;burst(1.6,.12,1400,'bandpass')}else w[k]=100;saveProg();SFX.chime();applyDirt();renderUpgrades();renderCare(spec)}}
@@ -4073,8 +4205,18 @@ function divStep(dt){
 {const ms=moreStep;moreStep=function(dt){ms(dt);if(MODE==='drive')divStep(dt)}}
 
 /* ===== versions and the update log ("What's new") ===== */
-const VERSION='5.5';
+const VERSION='5.6';
 const NEWS=[
+ {v:'5.6',d:'29 December 2026',t:'Graphics',items:[
+  'New Textures setting (High / Low). High adds PBR textures, all made in code: shine and metal maps, bumps and painted-in shadows on roads, pavements, kerbs, roofs, building fronts, the ground, trees, tyres, wheels, and inside the bus (a ribbed rubber floor and woven seats)',
+  'Building windows are glossy and reflective and walls are matte, and dips in the road fill with water that shines in the rain',
+  'Road dirt builds up low down on the bus paint, more as the bus gets dirtier',
+  'New Effects setting (High / Low / Off). Bloom makes lights glow, and colour grading follows the time of day: fresh mornings, golden sunsets, blue nights and grey rain',
+  'Effects High also adds sun shafts when you drive toward a low sun, mirror reflections on wet roads and in the shop windows of your street, and the street reflected in the bus paint and glass',
+  'A denser city, drawn with GPU instancing: air-conditioning units, vents and satellite dishes on the roofs, window air-conditioners and flower boxes, and a skyline of taller towers with lit windows at night',
+  'Phones start on Low textures and Low effects, computers on High. You can change both in Settings',
+  'Fixed: on some screens the flat ground could show through the road',
+  'Fixed: each side mirror drew its own glass into its picture']},
  {v:'5.5',d:'14 December 2026',t:'Diversions',items:[
   'Roads on your route can be closed by an accident or emergency works, with barriers and a ROAD CLOSED sign',
   'Yellow DIVERSION signs and the GPS send you down a side street, and the route carries on from there',
@@ -4141,7 +4283,7 @@ const NEWS=[
   'Speed bumps and potholes, rush-hour crowds, and riders running for the bus',
   'Spray from the wheels on wet roads, and a moon and stars at night',
   'Radio messages from control, rider comments and lost property to hand in',
-  'Settings: driver name, steering sensitivity, graphics quality, km/h or mph, vibration, fullscreen',
+  'Settings: driver name, steering sensitivity, graphics quality, textures and effects, km/h or mph, vibration, fullscreen',
   'Photo mode (O), lifetime stats, 15 achievements and a new daily route every day',
   'Pause screen shows how your shift is going; results show a new best and your achievements']},
  {v:'4.0',d:'14 December 2026',t:'Engine, ramp, lights and reviews',items:[
@@ -4405,13 +4547,224 @@ function step(dt){
   if(BUS.cond<=0)endRun(false,'The bus is too damaged to drive and was towed back to the depot.');
   else if(BUS.fuel<=0&&BUS.v<.2)endRun(false,'Out of '+(BUS.spec.fuel==='Battery'?'charge':BUS.spec.fuel==='Hydrogen'?'hydrogen':BUS.spec.fuel==='Overhead wire'?'battery':'fuel')+'.');
 }
+/* ===== Effects: Settings > Effects (High / Low / Off) =====
+   High: bloom on lights, light shafts from the sun, colour grading that follows the time of day and the weather,
+   planar (mirror) reflections on wet roads and on the shop windows of the street you're on, and a reflection
+   of the street around you in the bus's paint and glass (a cube map, updated one side per frame, because a flat
+   mirror can't follow a curved, moving bus). Low: bloom and colour grading. Off: drawn straight to the screen
+   as before. The scene is drawn into a half-float target (with a stencil buffer only to get 24-bit depth: 16-bit made the ground flicker through the road), then bloom, shafts, tone mapping (the same ACES curve
+   as before) and grading are done here, since three r149 has no post-processing built in. */
+const FXQ={mode:'off',n:0},FXT={};
+function fxDefault(){return lowGPU?'low':'high'}
+const FXO=new T.OrthographicCamera(-1,1,1,-1,0,1),FXS=new T.Scene(),FXQUAD=new T.Mesh(new T.PlaneGeometry(2,2));FXQUAD.frustumCulled=false;FXS.add(FXQUAD);
+const FXV='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const fxMat=(frag,u)=>new T.ShaderMaterial({uniforms:u,vertexShader:FXV,fragmentShader:frag,depthTest:false,depthWrite:false});
+function fxPass(m,target){FXQUAD.material=m;R.setRenderTarget(target);R.render(FXS,FXO)}
+const fxType=R.capabilities.isWebGL2||R.extensions.has('EXT_color_buffer_half_float')?T.HalfFloatType:T.UnsignedByteType;
+const FXM={
+  bright:fxMat(`uniform sampler2D tex;uniform vec2 px;uniform float thr;varying vec2 vUv;
+void main(){vec3 c=(texture2D(tex,vUv+vec2(-px.x,-px.y)).rgb+texture2D(tex,vUv+vec2(px.x,-px.y)).rgb+texture2D(tex,vUv+vec2(-px.x,px.y)).rgb+texture2D(tex,vUv+px).rgb)*.25;
+ float l=max(c.r,max(c.g,c.b)),kn=thr*.5,s=clamp(l-thr+kn,0.,2.*kn);s=s*s/(4.*kn+1e-4);gl_FragColor=vec4(min(c*max(s,l-thr)/max(l,1e-4),vec3(40.)),1.);}`,
+    {tex:{value:null},px:{value:new T.Vector2()},thr:{value:1}}),
+  down:fxMat(`uniform sampler2D tex;uniform vec2 px;varying vec2 vUv;
+void main(){vec3 s=texture2D(tex,vUv).rgb*4.+texture2D(tex,vUv-px).rgb+texture2D(tex,vUv+px).rgb+texture2D(tex,vUv+vec2(px.x,-px.y)).rgb+texture2D(tex,vUv-vec2(px.x,-px.y)).rgb;gl_FragColor=vec4(s/8.,1.);}`,
+    {tex:{value:null},px:{value:new T.Vector2()}}),
+  up:fxMat(`uniform sampler2D tex,add;uniform vec2 px;varying vec2 vUv;
+void main(){vec3 s=texture2D(tex,vUv+vec2(-px.x*2.,0.)).rgb+texture2D(tex,vUv+vec2(0.,px.y*2.)).rgb+texture2D(tex,vUv+vec2(px.x*2.,0.)).rgb+texture2D(tex,vUv+vec2(0.,-px.y*2.)).rgb;
+ s+=(texture2D(tex,vUv+vec2(-px.x,px.y)).rgb+texture2D(tex,vUv+px).rgb+texture2D(tex,vUv+vec2(px.x,-px.y)).rgb+texture2D(tex,vUv-px).rgb)*2.;gl_FragColor=vec4(s/12.+texture2D(add,vUv).rgb,1.);}`,
+    {tex:{value:null},add:{value:null},px:{value:new T.Vector2()}}),
+  rays:fxMat(`uniform sampler2D tex;uniform vec2 sp;uniform float thr;varying vec2 vUv;
+void main(){vec2 d=(vUv-sp)*(.92/48.),uv=vUv;float w=1.;vec3 acc=vec3(0.);
+ for(int i=0;i<48;i++){uv-=d;vec3 c=texture2D(tex,clamp(uv,.001,.999)).rgb;float l=max(c.r,max(c.g,c.b));acc+=c*smoothstep(thr,thr*1.8,l)*w;w*=.962;}
+ gl_FragColor=vec4(acc/48.,1.);}`,{tex:{value:null},sp:{value:new T.Vector2(.5,.5)},thr:{value:1}}),
+  comp:fxMat(`uniform sampler2D tex,bloom,rays;uniform float bloomK,raysK,exposure,sat,contrast,vig,time;uniform vec3 raysCol,wb,lift,gain;varying vec2 vUv;
+vec3 rrFit(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}
+vec3 rrAces(vec3 c){const mat3 I=mat3(vec3(.59719,.07600,.02840),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));const mat3 O=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602));
+ c*=exposure/.6;c=I*c;c=rrFit(c);c=O*c;return clamp(c,0.,1.);}
+vec3 rrSRGB(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(vec3(.0031308),c));}
+void main(){vec3 c=texture2D(tex,vUv).rgb+texture2D(bloom,vUv).rgb*bloomK;
+ if(raysK>0.)c+=texture2D(rays,vUv).rgb*raysCol*raysK;
+ c=rrSRGB(rrAces(c*wb));
+ float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);c=clamp(c,0.,1.);c+=(c*c*(3.-2.*c)-c)*(contrast-1.)*2.*(1.-smoothstep(.45,.9,c));c=c*gain+lift*(1.-c);
+ vec2 q=vUv-.5;c*=1.-vig*dot(q,q)*2.;
+ c+=(fract(sin(dot(gl_FragCoord.xy+time,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
+ gl_FragColor=vec4(clamp(c,0.,1.),1.);}`,
+    {tex:{value:null},bloom:{value:null},rays:{value:null},bloomK:{value:.8},raysK:{value:0},exposure:{value:1},sat:{value:1},contrast:{value:1},vig:{value:.2},time:{value:0},
+     raysCol:{value:new T.Color()},wb:{value:new T.Vector3(1,1,1)},lift:{value:new T.Vector3()},gain:{value:new T.Vector3(1,1,1)}})};
+const BLACK=(()=>{const t=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);t.needsUpdate=true;return t})();
+function fxRT(w,h){return new T.WebGLRenderTarget(Math.max(1,w|0),Math.max(1,h|0),{type:fxType,depthBuffer:false})}
+function fxFree(){for(const k in FXT){const v=FXT[k];if(Array.isArray(v))v.forEach(t=>t.dispose());else if(v&&v.dispose)v.dispose();delete FXT[k]}}
+const _fxs=new T.Vector2();
+function fxTargets(){R.getDrawingBufferSize(_fxs);const w=Math.max(1,_fxs.x|0),h=Math.max(1,_fxs.y|0),key=w+'x'+h+FXQ.mode;
+  if(FXT.key===key)return FXT;fxFree();FXT.key=key;FXT.w=w;FXT.h=h;
+  FXT.main=new T.WebGLRenderTarget(w,h,{type:fxType,stencilBuffer:true,samples:R.capabilities.isWebGL2&&!lowGPU?4:0});
+  const N=FXQ.mode==='high'?5:4;FXT.down=[];FXT.up=[];let bw=w,bh=h;
+  for(let i=0;i<N;i++){bw=Math.max(1,bw>>1);bh=Math.max(1,bh>>1);FXT.down.push(fxRT(bw,bh));FXT.up.push(fxRT(bw,bh))}
+  if(FXQ.mode==='high'){FXT.rays=fxRT(w/4,h/4);FXT.road=new T.WebGLRenderTarget(Math.max(1,w>>1),Math.max(1,h>>1),{type:fxType,stencilBuffer:true});
+    FXT.shopA=new T.WebGLRenderTarget(Math.max(1,w/3|0),Math.max(1,h/3|0),{type:fxType,stencilBuffer:true});FXT.shopB=new T.WebGLRenderTarget(Math.max(1,w/3|0),Math.max(1,h/3|0),{type:fxType,stencilBuffer:true})}
+  return FXT}
+
+/* colour grading: fresh in the morning, warm gold at sunset, cool blue at night, grey and soft in rain or fog */
+const GRADE={wb:new T.Vector3(),lift:new T.Vector3(),gain:new T.Vector3(),sat:1,contrast:1,vig:.2};
+function gradeFor(){const h=ENV.hour,bump=(c,w)=>Math.max(0,1-Math.abs(h-c)/w),nk=ENV.night,over=Math.max(ENV.rain,ENV.fog*.9,ENV.snow*.7);
+  const wb=[1,1,1],lift=[0,0,0],gain=[1,1,1];let sat=1.07,con=1.05,vig=.22;
+  const mix3=(a,b,k)=>{for(let i=0;i<3;i++)a[i]+=(b[i]-a[i])*k};
+  const m=bump(7.2,2.4)*(1-nk);mix3(wb,[.98,1,1.04],m);mix3(lift,[0,.006,.014],m);sat+=.03*m;
+  const d=bump(13,3.5)*(1-nk);mix3(wb,[1.015,1,.985],d);con+=.02*d;sat+=.03*d;
+  const s=Math.max(bump(18.9,1.8),bump(6.4,.9))*(1-nk*.6);mix3(wb,[1.09,.99,.86],s);mix3(gain,[1.04,.99,.9],s);sat+=.1*s;con+=.03*s;
+  mix3(wb,[.88,.97,1.14],nk);mix3(lift,[0,.012,.04],nk);sat-=.16*nk;con+=.04*nk;vig+=.16*nk;
+  mix3(wb,[.97,1,1.03],over);sat-=.22*over;con-=.04*over;mix3(lift,[.01,.012,.016],over*.6);
+  GRADE.wb.set(...wb);GRADE.lift.set(...lift);GRADE.gain.set(...gain);GRADE.sat=sat;GRADE.contrast=con;GRADE.vig=vig;return GRADE}
+
+/* ---- planar reflections (Effects = High) ---- */
+const REF={on:{value:0},road:{value:BLACK},roadM:{value:new T.Matrix4()},roadK:{value:0},
+  shopA:{value:BLACK},shopB:{value:BLACK},shopMA:{value:new T.Matrix4()},shopMB:{value:new T.Matrix4()},shopPA:{value:new T.Vector4(0,1,0,1e6)},shopPB:{value:new T.Vector4(0,1,0,1e6)},shopOn:{value:0}};
+const MIRC={road:new T.PerspectiveCamera(),a:new T.PerspectiveCamera(),b:new T.PerspectiveCamera()};
+const _mcp=new T.Vector3(),_mvw=new T.Vector3(),_mrm=new T.Matrix4(),_mla=new T.Vector3(),_mtg=new T.Vector3(),_mup=new T.Vector3(),_mpl=new T.Plane(),_mcl=new T.Vector4(),_mq=new T.Vector4();
+function mirrorCam(src,point,normal,vc,tm){ // a camera mirrored in a plane, with the near plane on the mirror (as in three's Reflector)
+  _mcp.setFromMatrixPosition(src.matrixWorld);_mvw.subVectors(point,_mcp);if(_mvw.dot(normal)>0)return false;
+  _mvw.reflect(normal).negate().add(point);_mrm.extractRotation(src.matrixWorld);_mla.set(0,0,-1).applyMatrix4(_mrm).add(_mcp);
+  _mtg.subVectors(point,_mla);_mtg.reflect(normal).negate().add(point);
+  vc.position.copy(_mvw);_mup.set(0,1,0).applyMatrix4(_mrm).reflect(normal);vc.up.copy(_mup);vc.lookAt(_mtg);
+  vc.near=src.near;vc.far=src.far;vc.updateMatrixWorld();vc.projectionMatrix.copy(src.projectionMatrix);
+  tm.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);tm.multiply(vc.projectionMatrix);tm.multiply(vc.matrixWorldInverse);
+  _mpl.setFromNormalAndCoplanarPoint(normal,point);_mpl.applyMatrix4(vc.matrixWorldInverse);
+  _mcl.set(_mpl.normal.x,_mpl.normal.y,_mpl.normal.z,_mpl.constant);const P=vc.projectionMatrix.elements;
+  _mq.x=(Math.sign(_mcl.x)+P[8])/P[0];_mq.y=(Math.sign(_mcl.y)+P[9])/P[5];_mq.z=-1;_mq.w=(1+P[10])/P[14];
+  _mcl.multiplyScalar(2/_mcl.dot(_mq));P[2]=_mcl.x;P[6]=_mcl.y;P[10]=_mcl.z+1-.003;P[14]=_mcl.w;
+  vc.projectionMatrixInverse.copy(vc.projectionMatrix).invert();return true}
+function mirrorRender(rt,vc){ // the reflective surfaces must not read the target they're drawn into
+  const sa=R.shadowMap.autoUpdate,rv=rain.visible,sv=snow.visible,keep=[REF.road.value,REF.shopA.value,REF.shopB.value],on=[REF.on.value,REF.shopOn.value];
+  R.shadowMap.autoUpdate=false;rain.visible=snow.visible=false;REF.road.value=REF.shopA.value=REF.shopB.value=BLACK;REF.on.value=REF.shopOn.value=0;
+  R.setRenderTarget(rt);R.render(scene,vc);
+  [REF.road.value,REF.shopA.value,REF.shopB.value]=keep;[REF.on.value,REF.shopOn.value]=on;R.shadowMap.autoUpdate=sa;rain.visible=rv;snow.visible=sv}
+function refPatch(m,kind){ // kind 'road': mirror in the wet road; 'shop': mirror in the shop window glass
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,kind==='road'?{rfOn:REF.on,rfTex:REF.road,rfMat:REF.roadM,rfK:REF.roadK}:
+      {rfOn:REF.shopOn,shA:REF.shopA,shB:REF.shopB,shMA:REF.shopMA,shMB:REF.shopMB,shPA:REF.shopPA,shPB:REF.shopPB});
+    sh.vertexShader='varying vec3 vRfW;varying vec3 vRfN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRfW=(modelMatrix*vec4(transformed,1.)).xyz;vRfN=normalize(mat3(modelMatrix)*objectNormal);');
+    const head='varying vec3 vRfW;varying vec3 vRfN;uniform float rfOn;\n'+(kind==='road'?'uniform sampler2D rfTex;uniform mat4 rfMat;uniform float rfK;\n':'uniform sampler2D shA,shB;uniform mat4 shMA,shMB;uniform vec4 shPA,shPB;\n');
+    const body=kind==='road'?
+      'if(rfOn>.5&&rfK>0.){vec4 rp=rfMat*vec4(vRfW,1.);rp.xy+=normal.xy*.045*rp.w;vec3 rc=texture2DProj(rfTex,rp).rgb;vec3 vd=normalize(cameraPosition-vRfW);float fr=.04+.96*pow(1.-clamp(vd.y,0.,1.),5.);'+
+      'float wk=rfK*smoothstep(.26,.06,roughnessFactor);outgoingLight=mix(outgoingLight,rc,clamp(wk*(.3+.7*fr),0.,.92));}\n':
+      'if(rfOn>.5){float da=abs(dot(shPA.xyz,vRfW)+shPA.w),db=abs(dot(shPB.xyz,vRfW)+shPB.w);vec3 rc=vec3(0.);float k=0.;'+
+      'if(da<.35&&dot(vRfN,shPA.xyz)>.9){rc=texture2DProj(shA,shMA*vec4(vRfW,1.)).rgb;k=1.;}else if(db<.35&&dot(vRfN,shPB.xyz)>.9){rc=texture2DProj(shB,shMB*vec4(vRfW,1.)).rgb;k=1.;}'+
+      'vec3 vd=normalize(cameraPosition-vRfW);float fr=.22+.6*pow(1.-clamp(dot(vd,vRfN),0.,1.),3.);outgoingLight=mix(outgoingLight,rc,k*fr);}\n';
+    sh.fragmentShader=head+sh.fragmentShader.replace('#include <output_fragment>',body+'#include <output_fragment>')};
+  m.customProgramCacheKey=()=>'ref_'+kind;m.needsUpdate=true}
+for(const m of [M.road,M.asph,M.walk])refPatch(m,'road');refPatch(M.shop,'shop');
+
+/* the bus's paint and glass reflect the street around it (Effects = High) */
+const BCUBE={rt:new T.WebGLCubeRenderTarget(128,{type:fxType,stencilBuffer:true}),face:0,mats:[]};BCUBE.rt.texture.generateMipmaps=false;
+BCUBE.cam=new T.CubeCamera(.5,400,BCUBE.rt);
+function busCubeMats(m){return m?[m.pm,m.ws,m.acc!==M.trim?m.acc:null,M.bglass,M.wscreen].filter(Boolean):[]}
+function setBusEnv(on){const want=on&&BUS.model?BCUBE.rt.texture:null,ms=busCubeMats(BUS.model);
+  for(const m of BCUBE.mats)if(!ms.includes(m)&&m.envMap){m.envMap=null;m.needsUpdate=true}
+  for(const m of ms)if(m.envMap!==want){m.envMap=want;m.needsUpdate=true}BCUBE.mats=ms}
+function busCubeStep(){const m=BUS.model;if(!m)return;if(BCUBE.mats[0]!==m.pm)setBusEnv(true);
+  BCUBE.cam.position.set(BUS.wx,1.9,BUS.wz);BCUBE.cam.updateMatrixWorld();
+  const vis=m.g.visible,sa=R.shadowMap.autoUpdate,rv=rain.visible,sv=snow.visible;m.g.visible=false;R.shadowMap.autoUpdate=false;rain.visible=snow.visible=false;
+  const f=BCUBE.face;R.setRenderTarget(BCUBE.rt,f);R.render(scene,BCUBE.cam.children[f]);
+  m.g.visible=vis;R.shadowMap.autoUpdate=sa;rain.visible=rv;snow.visible=sv;BCUBE.face=(f+1)%6;if(BCUBE.face===0)BCUBE.rt.texture.needsPMREMUpdate=true}
+
+const _sunP=new T.Vector3(),_cf=new T.Vector3(),_rpt=new T.Vector3(),_rn=new T.Vector3();
+function reflStep(t){
+  cam.updateMatrixWorld();
+  // wet road
+  const wet=ENV.rain>0&&!(ENV.snow>0);REF.roadK.value+=((wet?1:0)-REF.roadK.value)*.05;
+  if(REF.roadK.value>.01&&mirrorCam(cam,_rpt.set(BUS.wx,0,BUS.wz),_rn.set(0,1,0),MIRC.road,REF.roadM.value)){mirrorRender(t.road,MIRC.road);REF.road.value=t.road.texture}else REF.roadK.value=wet?REF.roadK.value:0;
+  // the two rows of shop windows on the bus's street, one side each frame
+  const L=BUS.leg;REF.shopOn.value=L?1:0;
+  if(L){const sd=FXQ.n%2?1:-1,vc=sd>0?MIRC.b:MIRC.a,tm=sd>0?REF.shopMB.value:REF.shopMA.value,pl=sd>0?REF.shopPB.value:REF.shopPA.value,rt=sd>0?t.shopB:t.shopA;
+    const [px,pz]=toW(L,sd*(BFRONT-.04),BUS.s||0);_rpt.set(px,1.8,pz);_rn.set(-sd*L.co,0,sd*L.si);pl.set(_rn.x,0,_rn.z,-_rn.dot(_rpt));
+    if(mirrorCam(cam,_rpt,_rn,vc,tm)){mirrorRender(rt,vc);if(sd>0)REF.shopB.value=rt.texture;else REF.shopA.value=rt.texture}else pl.w=1e6}
+  busCubeStep();
+}
+function renderMain(){
+  const mode=FXQ.mode;FXQ.n++;
+  if(mode==='off'){R.setRenderTarget(null);R.render(scene,cam);return}
+  const t=fxTargets(),U=FXM.comp.uniforms,ex=R.toneMappingExposure,tm=R.toneMapping;
+  R.toneMapping=T.NoToneMapping; // r149 also tone-maps into render targets: keep the scene linear (HDR) here, tone-map once below
+  if(mode==='high'){REF.on.value=1;reflStep(t)}else{REF.on.value=0;REF.shopOn.value=0}
+  R.setRenderTarget(t.main);R.render(scene,cam);R.toneMapping=tm;
+  // bloom: bright parts, blurred down and back up (dual filter)
+  const B=FXM.bright.uniforms;B.tex.value=t.main.texture;B.px.value.set(.5/t.w,.5/t.h);B.thr.value=1.25/ex;fxPass(FXM.bright,t.down[0]);
+  for(let i=1;i<t.down.length;i++){const s=t.down[i-1],D=FXM.down.uniforms;D.tex.value=s.texture;D.px.value.set(1/s.width,1/s.height);fxPass(FXM.down,t.down[i])}
+  let src=t.down[t.down.length-1];
+  for(let i=t.down.length-2;i>=0;i--){const P=FXM.up.uniforms;P.tex.value=src.texture;P.add.value=t.down[i].texture;P.px.value.set(.5/src.width,.5/src.height);fxPass(FXM.up,t.up[i]);src=t.up[i]}
+  // light shafts from the sun, when it's in front of you (stronger in fog and haze)
+  U.raysK.value=0;
+  if(mode==='high'&&ENV.night<.5){cam.getWorldDirection(_cf);const sd=skyU.sunDir.value,fw=_cf.dot(sd);
+    if(fw>.05){_sunP.copy(sd).multiplyScalar(800).add(cam.position).project(cam);const off=Math.max(Math.abs(_sunP.x),Math.abs(_sunP.y)),vis=clamp((1.7-off)/1.1,0,1)*clamp(fw*3,0,1);
+      if(vis>0){const Q=FXM.rays.uniforms;Q.tex.value=t.main.texture;Q.sp.value.set(_sunP.x*.5+.5,_sunP.y*.5+.5);Q.thr.value=.8/ex;fxPass(FXM.rays,t.rays);
+        U.rays.value=t.rays.texture;U.raysCol.value.copy(skyU.sunCol.value).lerp(_c1.set('#ffffff'),.3);U.raysK.value=vis*1.1*(1-ENV.night*2)*(1+1.3*ENV.fog)*(1-.45*ENV.rain)}}}
+  if(!U.raysK.value)U.rays.value=BLACK;
+  const g=gradeFor();U.tex.value=t.main.texture;U.bloom.value=t.up[0].texture;U.bloomK.value=mode==='high'?.85:.7;U.exposure.value=ex;
+  U.wb.value.copy(g.wb);U.lift.value.copy(g.lift);U.gain.value.copy(g.gain);U.sat.value=g.sat;U.contrast.value=g.contrast;U.vig.value=g.vig;U.time.value=(FXQ.n%997)*.37;
+  fxPass(FXM.comp,null);
+}
+function applyFx(){const mode=PROG.fx||fxDefault();if(mode===FXQ.mode&&FXQ.done)return;FXQ.done=1;FXQ.mode=mode;FXT.key='';
+  if(mode!=='high'){REF.on.value=0;REF.shopOn.value=0;REF.roadK.value=0;REF.road.value=REF.shopA.value=REF.shopB.value=BLACK}
+  setBusEnv(mode==='high')}
+
+/* ===== denser city, drawn with GPU instancing (one draw for each kind of thing in a block):
+   rooftop air-conditioning units, vents and satellite dishes, window air-conditioners and flower boxes on
+   the older buildings, and a skyline of taller towers behind the street with windows drawn in the shader
+   (lit at night). Nothing is placed on the pavement, so driving and passengers are not affected. ===== */
+const DRESSQ=[];
+const DG={box:new T.BoxGeometry(1,1,1),vent:new T.CylinderGeometry(1,1,1,10),dish:new T.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI*.32),bloom:new T.IcosahedronGeometry(1,0)};
+const DM={ac:std({color:'#ffffff',roughness:.5,metalness:.35}),vent:std({color:'#9aa3a9',roughness:.35,metalness:.75}),dish:std({color:'#f0f2f3',roughness:.4,side:T.DoubleSide}),
+  wac:std({color:'#e9ebec',roughness:.55,metalness:.2}),fbox:std({color:'#ffffff',roughness:.8}),flower:std({color:'#ffffff',roughness:.85})};
+const FARU={night:{value:0}};
+const farMat=std({color:'#ffffff',roughness:.75,metalness:.1});
+farMat.onBeforeCompile=sh=>{sh.uniforms.fNight=FARU.night;
+  sh.vertexShader='varying vec3 vFL;varying vec3 vFN;varying vec2 vFS;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvFL=mat3(instanceMatrix)*(position+vec3(0.,.5,0.));vFS=instanceMatrix[3].xz;\n#else\nvFL=position;vFS=vec2(0.);\n#endif\nvFN=normal;');
+  sh.fragmentShader='uniform float fNight;varying vec3 vFL;varying vec3 vFN;varying vec2 vFS;\nfloat fH(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}\n'+
+    sh.fragmentShader.replace('void main() {','void main() {\nfloat fu=abs(vFN.x)>.5?vFL.z:vFL.x,fv=vFL.y;vec2 fc=vec2(fu/3.1,fv/3.6);vec2 ff=fract(fc);'+
+      'float fw=step(.5,1.-abs(vFN.y))*step(.16,ff.x)*step(ff.x,.84)*step(.24,ff.y)*step(ff.y,.82)*step(1.5,fv);float flit=step(.58,fH(floor(fc)+vFS*.013))*fNight;')
+    .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.14,.18),fw);if(abs(vFN.y)>.5)diffuseColor.rgb*=.55;')
+    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.1,fw);')
+    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.65,fw);')
+    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.8,.55)*fw*flit*1.6;')};
+farMat.customProgramCacheKey=()=>'far1';
+{const sn=setNightMats;setNightMats=function(nk){sn(nk);FARU.night.value=clamp((nk-.25)/.6,0,1)}}
+{const dm=disposeMesh;disposeMesh=function(o){dm(o);o.traverse(m=>{if(m.isInstancedMesh)m.dispose()})}}
+function dressDensity(){return (PROG.gfx==='low'?.4:lowGPU?.6:1)}
+const _dm=new T.Matrix4(),_dq=new T.Quaternion(),_de=new T.Euler(),_ds=new T.Vector3(),_dp=new T.Vector3(),_dc=new T.Color();
+function dressBlock(L,b){
+  const items={ac:[],vent:[],dish:[],wac:[],fbox:[],flower:[],far:[]},dens=dressDensity();
+  const put=(list,P,x,y,z,sx,sy,sz,col,ry=0,rx=0)=>{_de.set(rx,ry,0,'YXZ');_dq.setFromEuler(_de);_dm.compose(_dp.set(x,y,z),_dq,_ds.set(sx,sy,sz));list.push([P?P.clone().multiply(_dm):_dm.clone(),col])};
+  for(const q of DRESSQ.splice(0)){const P=mx(q.cx,0,q.cz,1,1,1,q.ry),top=q.h+.3,hx=q.d/2-1.6,hz=q.w/2-1.6;if(hx<.5||hz<.5)continue;
+    const n=Math.round(clamp(q.w*q.d/55,1,9)*dens);
+    for(let i=0;i<n;i++){const r=Math.random(),x=rnd(-hx,hx),z=rnd(-hz,hz);
+      if(r<.5){const sy=rnd(.75,1.05);put(items.ac,P,x,top+sy/2,z,rnd(1,1.6),sy,rnd(.9,1.3),_dc.set(pick(['#c9ccce','#b7bcc0','#d9dcde','#a9b0b5'])).getHex(),pick([0,Math.PI/2]))}
+      else if(r<.82){const h=rnd(.5,1.1);put(items.vent,P,x,top+h/2,z,rnd(.14,.28),h,rnd(.14,.28),0)}
+      else{const s=rnd(.45,.8);put(items.dish,P,x,top+s*.6,z,s,s,s,0,rnd(6.28),-rnd(.5,.9))}}
+    if(q.style!==2&&q.style!==3&&!q.plain){const cols=Math.floor((q.w-.5)/4);
+      for(let k=0;k<q.fl;k++)for(let c=0;c<cols;c++){const z=-q.w/2+(c+.5)*4,yb=q.pl+.77+3.5*k,r=Math.random();
+        if(r<.07*dens)put(items.wac,P,-q.d/2-.24,yb-.24,z,.46,.42,.62,0);
+        else if(r<.14*dens&&k<3){put(items.fbox,P,-q.d/2-.16,yb-.1,z,.3,.2,1.05,_dc.set(pick(['#8a4b32','#6b4a3a','#3d5a40','#7a7a7a'])).getHex());
+          for(let f=0;f<5;f++)put(items.flower,P,-q.d/2-.17+rnd(-.06,.06),yb+.06+rnd(0,.08),z-.42+f*.21,.11,.1,.11,_dc.set(pick(['#e63946','#ffb703','#f4a6c1','#ffffff','#8338ec','#fb8500'])).lerp(_c2.set('#3f7a35'),Math.random()<.3?.8:0).getHex(),rnd(6.28))}}}}
+  // skyline: taller towers behind the street, kept away from the junctions at each end of the block
+  const s0=b.s0+36,s1=b.s1-36,tall=(LV.tall&&LV.tall[1])||30;
+  if(s1-s0>16&&L.kind!=='side'&&tall>=14)for(const sd of [-1,1]){let s=s0;
+    while(s<s1-8){const w=Math.min(rnd(14,26),s1-s),dd=rnd(14,30),h=Math.max(24,tall*rnd(1.15,2.5)),x=sd*(BFRONT+22+dd/2+rnd(0,46));
+      if(Math.random()<.8*dens)put(items.far,null,x,h/2,-(s+w/2),dd,h,w,_dc.set(pick(['#c9c4bb','#a9b4bd','#8f9aa6','#d8d2c6','#b5a796','#7d8a96','#e2ddd3'])).getHex());
+      s+=w+rnd(4,14)}}
+  const mk1=(geo,mat,list,shadow)=>{if(!list.length)return;const im=new T.InstancedMesh(geo,mat,list.length);
+    list.forEach(([m4,col],i)=>{im.setMatrixAt(i,m4);if(col)im.setColorAt(i,_dc.setHex(col))});
+    if(im.instanceColor)im.instanceColor.needsUpdate=true;im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;im.castShadow=!!shadow;im.receiveShadow=true;add(L,b,im)};
+  mk1(DG.box,DM.ac,items.ac,!lowGPU);mk1(DG.vent,DM.vent,items.vent);mk1(DG.dish,DM.dish,items.dish);mk1(DG.box,DM.wac,items.wac);
+  mk1(DG.box,DM.fbox,items.fbox);mk1(DG.bloom,DM.flower,items.flower);mk1(DG.box,farMat,items.far);
+}
+{const mb=moreBlock;moreBlock=function(L,b){mb(L,b);dressBlock(L,b)}}
+
 function frame(now){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
   if(MODE==='drive')step(dt);
   else if(MODE==='menu'||MODE==='garage'){RUN.t+=dt;updateLights(RUN.t);updateTraffic(dt,RUN.t);RUN.genT=(RUN.genT||0)-dt;if(RUN.genT<=0){RUN.genT=.5;genAll(1);spawnTraffic(false)}}
   if(BUS.model){busFrame(dt);cameraFrame(dt)}
   extrasFrame(dt);moreFrame(dt);weatherFrame(dt,now/1000);audioFrame();if(MODE==='drive'){hud(dt);moreHud(dt)}
-  R.render(scene,cam);rearCamRender();
+  renderMain();rearCamRender();
   requestAnimationFrame(frame);
 }
 /* save on the way out */
@@ -4433,7 +4786,7 @@ $('upd').onclick=doUpdate;
 $('nUpd').onclick=()=>{au();if(UPD.latest&&UPD.latest.newer)doUpdate();else checkUpdate()};
 $('mNews').onclick=openNews;$('nBack').onclick=()=>show('sMenu');
 setInterval(checkUpdate,60000);setTimeout(checkUpdate,4000);addEventListener('focus',checkUpdate);
-window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,PROG,get MODE(){return MODE},get LV(){return LV},dbg:{CAMI,PEDS,knock,R,step,busFrame,toggleKneel,spawnEmergency,UPGRADES,INP,routeChain,toL,toW,nextStop,inBay,needsStop,toggleDoors,wantTicket,TICKETS,LANES,CURB,dentAt,lvById,startEngine,toggleRamp,toggleSaloon,moreBlock,shiftM,toggleCruise,cycleRet,setSign,wear,dailyLevel,ACH,variants,setupRun,goMenu,openGarage,EV,evPick,routeEvent,cashStep,changePick,stumbleStep,cycleWip,toggleDemist,flashHead,hornDown,hornUp,rearCam:()=>RCAM,divBlock,divStep,bigMap,gpsZoom,radioToggle,lessonLevel,padStep,CABR,CIN,rankOf,chal,afterRun53,renderCareer53,medalFor,railBlock,railStep,v52Block,ruleStep52,trafficStep,addAgent,seasonBlock},get BUILD(){return BUILD},sellTicket,nextCam,setInd};
+window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,PROG,get MODE(){return MODE},get LV(){return LV},dbg:{CAMI,applyTex,TEXQ,PB,ENV,applyFx,M,groundMat,scene,W,cam,skyU,FXM,sky,FXQ,FXT,REF,BCUBE,setTime:(h,w)=>setTime(h,w),setSurface:()=>setSurface(),nextCam:()=>nextCam(),PEDS,knock,R,step,busFrame,toggleKneel,spawnEmergency,UPGRADES,INP,routeChain,toL,toW,nextStop,inBay,needsStop,toggleDoors,wantTicket,TICKETS,LANES,CURB,dentAt,lvById,startEngine,toggleRamp,toggleSaloon,moreBlock,shiftM,toggleCruise,cycleRet,setSign,wear,dailyLevel,ACH,variants,setupRun,goMenu,openGarage,EV,evPick,routeEvent,cashStep,changePick,stumbleStep,cycleWip,toggleDemist,flashHead,hornDown,hornUp,rearCam:()=>RCAM,divBlock,divStep,bigMap,gpsZoom,radioToggle,lessonLevel,padStep,CABR,CIN,rankOf,chal,afterRun53,renderCareer53,medalFor,railBlock,railStep,v52Block,ruleStep52,trafficStep,addAgent,seasonBlock},get BUILD(){return BUILD},sellTicket,nextCam,setInd};
 function boot(data){
   if(data&&data.prog)Object.assign(PROG,data.prog);
   setSound();applySettings();goMenu();
