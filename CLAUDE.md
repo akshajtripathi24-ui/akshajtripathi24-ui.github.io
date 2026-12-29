@@ -72,7 +72,8 @@ When Akshaj puts a new video in Google Drive (like "Robotics Decoded Ep. 10"), e
 7. **Check, then deliver:** `check_sync.py` must say OK, and the first and last words must be there (transcribe the output's
    first and last minute). Then send the MP4 (H.264, AAC), the `.srt`, and a list of what was cut. The Drive connector can't
    upload files this big, so send them in the chat. Never change the original in Drive.
-The scripts are in `tools/video/` (see its README).
+The scripts are in `tools/video/` (see its README). **For recordings on his PC, follow the `edit-video` skill**
+(`.claude/skills/edit-video/SKILL.md`, also installed on his PC): the full step-by-step used for the PlaneSim video.
 
 ## How Akshaj backs up videos (his computer: `E:\Akshaj\Akshaj Robotics Channel`)
 Mapped Dec 2026 by a read-only look at the folder. Match this whenever you deliver a finished video, Short, thumbnail or info doc.
