@@ -39,6 +39,10 @@ stop at red lights, pull into named stops, open the doors and sell every rider t
 - **More details:** adverts, stickers, CCTV and a card reader inside the bus; stop buttons that light
   up; timetables, route plates and counting-down arrival screens at stops; drivers, plates and door
   handles on traffic; balconies, fire escapes, drainpipes, sills, striped awnings and waving flags.
+- **On foot and shops.** Park with the park brake and press G to get out and walk (WASD, arrows or a
+  phone joystick). Shop windows show 3D rooms behind the glass, and shoppers come and go with bags.
+  Walk-in shops with green doors sell upgrades (auto parts), coffee and snacks (café), metallic paint
+  and a dashboard bobblehead (paint shop), and newspapers and umbrellas for riders (newsagent).
 - **Free camera** in every view (chase, driver cab, passenger seat, high): drag to look
   around, scroll or pinch to zoom, double-click or V to reset.
 - **Working mirrors** that show the road behind, **wipers** that sweep in rain and snow, and

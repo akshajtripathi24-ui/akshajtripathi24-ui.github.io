@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Route Rush</title>
-<meta name="rr-build" content="20261229171601">
-<meta name="rr-version" content="5.8">
+<meta name="rr-build" content="20261229172901">
+<meta name="rr-version" content="5.9">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b2a31">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1484,7 +1484,9 @@ function buildingAt(B,cx,cz,w,d,ry,tallMul=1,plain=false){
       L(G.vplane,M.shop,mx(-d/2-.04,1.85,z,sw-.6,2.95,1,-Math.PI/2),false,shopUV(Math.random()*8|0));
       Lb(M.chrome,.04,.3,.025,-d/2-.075,1.7,z+.273*(sw-.6),false); // the shop door's handle, where the door is in the window picture
       Lb(pm,.12,.32,sw-.5,-d/2-.06,.16,z,false);
-      L(G.vplane,M.sign,mx(-d/2-.07,3.8,z,sw-.7,.62,1,-Math.PI/2),false,signUV(Math.random()*SHOPS.length|0));
+      {const wk=walkinPick();if(wk){L(G.vplane,WSHOP.sign[wk],mx(-d/2-.07,3.8,z,sw-.7,.62,1,-Math.PI/2),false);const z0=z+.23*(sw-.6),z1=z+.48*(sw-.6); // a walk-in shop: its own sign and a glowing green door frame
+        Lb(WSHOP.glow,.06,2.76,.08,-d/2-.08,1.76,z0,false);Lb(WSHOP.glow,.06,2.76,.08,-d/2-.08,1.76,z1,false);Lb(WSHOP.glow,.06,.08,z1-z0+.08,-d/2-.08,3.14,(z0+z1)/2,false)}
+       else L(G.vplane,M.sign,mx(-d/2-.07,3.8,z,sw-.7,.62,1,-Math.PI/2),false,signUV(Math.random()*SHOPS.length|0));shopDoor(P,-d/2-.3,z+.35*(sw-.6),wk)}
       if(Math.random()<.5)Lb(pick(AWN),1.7,.05,sw-.5,-d/2-.85,3.25,z,true,.3);
     }
     for(let i=0;i<=n;i++)Lb(pm,.3,pl-.2,.34,-d/2-.1,(pl-.2)/2,clamp(-w/2+sw*i,-w/2+.17,w/2-.17));
@@ -2387,7 +2389,7 @@ function physics(dt){
   kerbs(dt);
   collide(dt);
   const jl=Math.max(0,Math.abs(BUS.lat)-2.4),jo=Math.max(0,-BUS.lon-3.2)+Math.max(0,BUS.lon-2.4);
-  BUS.comfort=clamp(BUS.comfort-(jl*7+jo*5)*dt*(1-.35*((PROG.up||{}).seats|0))+(jl+jo===0?1.2*dt:0),0,100);
+  BUS.comfort=clamp(BUS.comfort-(jl*7*(RUN.coffeeT>RUN.t?.6:1)+jo*5)*dt*(1-.35*((PROG.up||{}).seats|0))+(jl+jo===0?1.2*dt*(RUN.snackT>RUN.t?2:1):0),0,100); // coffee: steering jerks count less; snack: comfort recovers faster
   RUN.comfSum+=BUS.comfort*dt;RUN.comfN+=dt;
   BUS.cond=Math.max(0,BUS.cond);
 }
@@ -2542,7 +2544,7 @@ function stops(dt){
     if(RUN.qT<=0){
       RUN.qT=.5;
       const i=BUS.riders.findIndex(r=>r.dest===c.idx||c.terminus);
-      if(i>=0){const r=BUS.riders.splice(i,1)[0];RUN.delivered++;lostItem();const tip=Math.round(BUS.comfort/100*1.5*10)/10;RUN.cash+=tip;RUN.tips=(RUN.tips||0)+tip;alighted(r,tip);unseatRider(r);walker(true,r.look);SFX.step()}
+      if(i>=0){const r=BUS.riders.splice(i,1)[0];RUN.delivered++;lostItem();const tip=Math.round(BUS.comfort/100*1.5*10)/10+giftTip();RUN.cash+=tip;RUN.tips=(RUN.tips||0)+tip;alighted(r,tip);unseatRider(r);walker(true,r.look);SFX.step()}
       else if(c.waiting.length&&BUS.riders.length<busCap()&&nextBoarder(c)){const w=nextBoarder(c);if(w.type==='wheelchair')RUN.wcBoard++;c.waiting.splice(c.waiting.indexOf(w),1);RUN.boarding=w;walker(false,null,w)}
       else if(c.waiting.length&&BUS.riders.length<busCap()&&rampWait(c)){}
       else if(!c.doneMsg&&!c.terminus&&maybeRunner(c)){}
@@ -3474,7 +3476,8 @@ function wearStep(dt){const w=wear(),v=BUS.v,km=v*dt/1000;
 const _dirtC=new T.Color('#5b4a36');
 function applyDirt(){const m=BUS.model;if(!m||!m.pm)return;const pm=m.pm;if(!pm.userData.base)pm.userData.base=pm.color.clone();
   const d=MODE==='garage'?wear(garSel).dirt:wear().dirt;pm.color.copy(pm.userData.base).lerp(_dirtC,d/100*.5);pm.clearcoat=.75*(1-d/120);if(pm.userData.grime)pm.userData.grime.value=.35+.65*d/100;
-  if(m.tyreM){const w2=MODE==='garage'?wear(garSel):wear(),k=clamp(1-(w2.tyres==null?100:w2.tyres)/100,0,1);m.tyreM.color.setRGB(1+k*.6,1+k*.6,1+k*.62);m.tyreM.normalScale.set(1-k*.8,1-k*.8);m.tyreM.roughness=.86-k*.28}}
+  if(m.tyreM){const w2=MODE==='garage'?wear(garSel):wear(),k=clamp(1-(w2.tyres==null?100:w2.tyres)/100,0,1);m.tyreM.color.setRGB(1+k*.6,1+k*.6,1+k*.62);m.tyreM.normalScale.set(1-k*.8,1-k*.8);m.tyreM.roughness=.86-k*.28}
+  {const id=MODE==='garage'?garSel:BUS.spec&&BUS.spec.id;if((PROG.metal||{})[id]){pm.metalness=.6;pm.clearcoat=Math.max(pm.clearcoat,.95);pm.clearcoatRoughness=.03}else{pm.metalness=.14;pm.clearcoatRoughness=.1}}}
 function renderCare(spec){const w=wear(spec.id),bank=PROG.bank||0,row=(n,v,cost,k,lab)=>'<div class="care"><span>'+n+'</span><div class="bar"><i style="width:'+Math.round(v)+'%;background:'+(v<40?'#ff5a3c':v<70?'#ffc53d':'#2adf6a')+'"></i></div><em>'+Math.round(v)+'%</em><button type="button" data-k="'+k+'"'+(v>=99.5||bank<cost?' disabled':'')+'>'+lab+' $'+cost+'</button></div>';
   $('gCare').innerHTML='<h3 class="uph">Maintenance <span>'+w.km.toFixed(1)+' km on the clock • '+(w.shifts||0)+' shifts</span></h3>'+row('Brakes',w.brakes,40,'brakes','Service')+row('Tyres',w.tyres,60,'tyres','New tyres')+row('Clean',100-w.dirt,10,'dirt','Wash');
   for(const b of $('gCare').querySelectorAll('button'))b.onclick=()=>{const k=b.dataset.k,c={brakes:40,tyres:60,dirt:10}[k];if((PROG.bank||0)<c)return;PROG.bank-=c;if(k==='dirt'){w.dirt=0;burst(1.6,.12,1400,'bandpass')}else w[k]=100;saveProg();SFX.chime();applyDirt();renderUpgrades();renderCare(spec)}}
@@ -3590,7 +3593,7 @@ function afterRun5(ok){
 // ---- hooks ----
 function step5(dt){wearStep(dt);gearStep(dt);tempStep(dt);idleStep(dt);glassStep(dt);signStep();depotStep();breakStep(dt);
   if(BUS.engOn&&!BUS.sign&&!RUN.signHint&&RUN.t>3){RUN.signHint=1;say('Set the destination sign ('+kh('Enter','More → Sign')+')','warn')}}
-function frame5(dt){flashFrame(dt);glassFrame();stepLightFrame();rippleFrame(dt);stopButtonFrame();stopScreenFrame(dt);FLAGT.value+=dt;if(BUS.model&&BUS.model!==RUN.dirtM){RUN.dirtM=BUS.model;applyDirt()}}
+function frame5(dt){flashFrame(dt);glassFrame();stepLightFrame();footFrame(dt);bobbleFrame(dt);shopperFrame(dt);rippleFrame(dt);stopButtonFrame();stopScreenFrame(dt);FLAGT.value+=dt;if(BUS.model&&BUS.model!==RUN.dirtM){RUN.dirtM=BUS.model;applyDirt()}}
 $('mGu').onclick=()=>shiftM(1);$('mGd').onclick=()=>shiftM(-1);$('mCru').onclick=toggleCruise;$('mRet').onclick=cycleRet;$('mFlash').onclick=flashHead;$('mWip').onclick=cycleWip;$('mDem').onclick=toggleDemist;$('mSign').onclick=setSign;$('mRear').onclick=()=>toggleDoors(true);
 function isFrontDoor(d){if(d.front===undefined){const S=BUS.spec,z=-S.L/2+S.doors[0][0];d.front=Math.abs(d.z0-z)<S.doors[0][1]}return d.front}
 
@@ -4213,8 +4216,16 @@ function divStep(dt){
 {const ms=moreStep;moreStep=function(dt){ms(dt);if(MODE==='drive')divStep(dt)}}
 
 /* ===== versions and the update log ("What's new") ===== */
-const VERSION='5.8';
+const VERSION='5.9';
 const NEWS=[
+ {v:'5.9',d:'29 December 2026',t:'Out of the bus',items:[
+  'Get out and walk: stop, put the park brake on and press Get out (G). Walk with WASD or the arrow keys (Shift to hurry), or the joystick on a phone. The route clock keeps running, so do not keep your riders waiting too long',
+  'Walk back to the front door and press G to get back in',
+  'Every shop window now shows a room behind the glass, with shelves of products, a floor and lights, seen in 3D as you go past',
+  'A few shops on each street have a glowing green door and their own sign: walk up and press E to go in, then walk to the counter to buy',
+  'Auto parts sells the garage upgrades. The café sells coffee (steering jerks bother riders less for 3 minutes) and snacks (comfort recovers twice as fast for 3 minutes)',
+  'The paint shop sells metallic paint for your bus and a bobblehead that nods on your dashboard. The newsagent sells newspapers (+$0.50 tip from each rider who gets off) and umbrellas (+$1 tip in the rain)',
+  'Shoppers go in and out of the shops, carrying bags when they come out']},
  {v:'5.8',d:'29 December 2026',t:'More details',items:[
   'Inside the bus: adverts along the ceiling, a route map at the back, a yellow stand-behind-the-line marking, a wheelchair-space sticker, a priority seat sign, CCTV domes, a fire extinguisher, a card reader and buttons on the driver\'s dashboard',
   'The stop buttons on the poles light up when someone has pressed for the next stop',
@@ -4707,11 +4718,12 @@ function reflStep(t){
 }
 function renderMain(){
   const mode=FXQ.mode;FXQ.n++;
-  if(mode==='off'){R.setRenderTarget(null);R.render(scene,cam);return}
+  const SC=FOOT.inShop?FOOT.inShop.room.sc:scene;
+  if(mode==='off'){R.setRenderTarget(null);R.render(SC,cam);return}
   const t=fxTargets(),U=FXM.comp.uniforms,ex=R.toneMappingExposure,tm=R.toneMapping;
   R.toneMapping=T.NoToneMapping; // r149 also tone-maps into render targets: keep the scene linear (HDR) here, tone-map once below
-  if(mode==='high'){REF.on.value=1;reflStep(t)}else{REF.on.value=0;REF.shopOn.value=0}
-  R.setRenderTarget(t.main);R.render(scene,cam);R.toneMapping=tm;
+  if(mode==='high'&&!FOOT.inShop){REF.on.value=1;reflStep(t)}else{REF.on.value=0;REF.shopOn.value=0}
+  R.setRenderTarget(t.main);R.render(SC,cam);R.toneMapping=tm;
   // bloom: bright parts, blurred down and back up (dual filter)
   const B=FXM.bright.uniforms;B.tex.value=t.main.texture;B.px.value.set(.5/t.w,.5/t.h);B.thr.value=1.25/ex;fxPass(FXM.bright,t.down[0]);
   for(let i=1;i<t.down.length;i++){const s=t.down[i-1],D=FXM.down.uniforms;D.tex.value=s.texture;D.px.value.set(1/s.width,1/s.height);fxPass(FXM.down,t.down[i])}
@@ -4719,7 +4731,7 @@ function renderMain(){
   for(let i=t.down.length-2;i>=0;i--){const P=FXM.up.uniforms;P.tex.value=src.texture;P.add.value=t.down[i].texture;P.px.value.set(.5/src.width,.5/src.height);fxPass(FXM.up,t.up[i]);src=t.up[i]}
   // light shafts from the sun, when it's in front of you (stronger in fog and haze)
   U.raysK.value=0;
-  if(mode==='high'&&ENV.night<.5){cam.getWorldDirection(_cf);const sd=skyU.sunDir.value,fw=_cf.dot(sd);
+  if(mode==='high'&&ENV.night<.5&&!FOOT.inShop){cam.getWorldDirection(_cf);const sd=skyU.sunDir.value,fw=_cf.dot(sd);
     if(fw>.05){_sunP.copy(sd).multiplyScalar(800).add(cam.position).project(cam);const off=Math.max(Math.abs(_sunP.x),Math.abs(_sunP.y)),vis=clamp((1.7-off)/1.1,0,1)*clamp(fw*3,0,1);
       if(vis>0){const Q=FXM.rays.uniforms;Q.tex.value=t.main.texture;Q.sp.value.set(_sunP.x*.5+.5,_sunP.y*.5+.5);Q.thr.value=.8/ex;fxPass(FXM.rays,t.rays);
         U.rays.value=t.rays.texture;U.raysCol.value.copy(skyU.sunCol.value).lerp(_c1.set('#ffffff'),.3);U.raysK.value=vis*1.1*(1-ENV.night*2)*(1+1.3*ENV.fog)*(1-.45*ENV.rain)}}}
@@ -5074,6 +5086,184 @@ AWN.forEach(m=>{const col='#'+m.color.getHexString(),[c,g]=canvas(16,128);for(le
   B.add(G.sph,M.lampHead,mx(x-sd*1.9,7.5,z,.36,.08,.16),false)}}
 {const tr=tree;tree=function(B,x,s,bare){tr(B,x,s,bare);B.add(G.torus,M.dark,mx(x,.62,-s,.34,.34,.34,0,Math.PI/2),true);for(let k=0;k<4;k++){const a=k*Math.PI/2+.78;B.add(G.cyl8,M.dark,mx(x+Math.cos(a)*.34,.39,-s+Math.sin(a)*.34,.018,.46,.018))}}}
 
+/* ===== On foot and shops (5.9) =====
+   Park (park brake on, stopped) and press Get out (G). Walk with WASD / arrows (Shift to hurry) or the
+   joystick on phones; the camera follows from behind and can be dragged. The route clock keeps running.
+   A few shops on each street have a glowing green door: walk up and press E to go in. Inside, walk to the
+   counter to buy things. Every shop window shows a room behind the glass, and shoppers go in and out,
+   carrying bags when they come out. ===== */
+const WSHOP=(()=>{const kinds={parts:['AUTO PARTS','#1d3557'],cafe:['CAFÉ','#6b3e26'],paint:['PAINT SHOP','#7d4fb0'],gifts:['NEWSAGENT','#2a9d8f']};
+  const sign={};for(const k in kinds){const[c,g]=canvas(512,85);g.fillStyle=kinds[k][1];g.fillRect(0,0,512,85);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(0,0,512,5);g.fillStyle='#fff';g.font='900 50px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(kinds[k][0],256,45);
+    const t=tex(c,1);sign[k]=std({map:t,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.25,roughness:.45})}
+  return {kinds,sign,glow:std({color:'#1a7a3a',emissive:'#2adf6a',emissiveIntensity:1.6,roughness:.3})}})();
+const SHOPQ=[];
+function walkinPick(){return Math.random()<.13?pick(['parts','cafe','paint','gifts']):null}
+function shopDoor(P,x,z,kind){const v=new T.Vector3(x,0,z).applyMatrix4(P);SHOPQ.push({x:v.x,s:-v.z,kind})}
+{const cd=cityDetails;cityDetails=function(L,b){cd(L,b);b.doors=SHOPQ.splice(0)}}
+
+/* 3D rooms behind every shop window (interior mapping: the window picture becomes the back wall,
+   with side walls, shelves of products, a floor and a lit ceiling seen in perspective) */
+{const ob=M.shop.onBeforeCompile;M.shop.onBeforeCompile=sh=>{ob(sh);
+  sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`
+vec2 cuv=vec2(fract(vUv.x*4.),fract(vUv.y*2.)),icell=floor(vec2(vUv.x*4.,vUv.y*2.));
+vec4 sampledDiffuseColor=texture2D(map,vUv);vec3 intE=vec3(1.);
+#ifdef USE_EMISSIVEMAP
+intE=texture2D(emissiveMap,vUv).rgb;
+#endif
+if(cuv.x<.71&&cuv.y>.04&&cuv.y<.95){
+ vec3 iN=normalize(vRfN),dp1=dFdx(vRfW),dp2=dFdy(vRfW);vec2 du1=dFdx(vUv),du2=dFdy(vUv);vec3 q2=cross(dp2,iN),q1=cross(iN,dp1);
+ vec3 iT=normalize(q2*du1.x+q1*du2.x),iB=normalize(q2*du1.y+q1*du2.y),iV=normalize(vRfW-cameraPosition);
+ vec3 dn=vec3(dot(iV,iT)/3.4,dot(iV,iB)/2.7,max(-dot(iV,iN),.02)/3.2),ip=vec3(cuv.x/.71,(cuv.y-.04)/.91,0.);
+ vec3 tt=vec3(((dn.x>0.?1.:0.)-ip.x)/dn.x,((dn.y>0.?1.:0.)-ip.y)/dn.y,1./dn.z);float it=min(min(tt.x,tt.y),tt.z);vec3 ih=ip+dn*it;vec3 ic;
+ if(it==tt.z){vec2 bu=(icell+vec2(ih.x*.71,.04+ih.y*.91))/vec2(4.,2.);ic=texture2D(map,bu).rgb;
+  #ifdef USE_EMISSIVEMAP
+  intE=texture2D(emissiveMap,bu).rgb;
+  #endif
+ }else if(it==tt.x){float sy=fract(ih.y*4.);ic=mix(vec3(.5,.46,.4),vec3(.24,.2,.17),step(.9,sy));
+  float pr=step(.25,sy)*step(sy,.86)*step(.12,fract(ih.z*6.))*step(fract(ih.z*6.),.88);
+  vec3 pc=.3+.45*cos(6.2831*(vec3(0.,.33,.67)+floor(ih.z*6.)*.37+floor(ih.y*4.)*.19+icell.x*.13+icell.y*.29));ic=mix(ic,pc,pr*.9)*(.5+.5*ih.z);intE=ic*.9;}
+ else if(ih.y<.5){ic=mix(vec3(.42,.4,.36),vec3(.26,.24,.22),mod(floor(ih.x*6.)+floor(ih.z*5.),2.));intE=ic*.6;}
+ else{ic=vec3(.78,.77,.72)*(.6+.4*step(.55,fract(ih.x*3.+.2)));intE=vec3(1.)*(.5+.5*step(.55,fract(ih.x*3.+.2)));}
+ sampledDiffuseColor=vec4(ic,1.);}
+diffuseColor*=sampledDiffuseColor;`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=intE;');};
+  M.shop.customProgramCacheKey=()=>'ref_shop_int';M.shop.needsUpdate=true}
+
+const FOOT={on:false,inShop:null,x:0,z:0,ry:0,v:0,keys:{},joy:{x:0,y:0},mesh:null,t:0,panel:false,near:null};
+const FOOTLOOK=(()=>{const L=makeLook('adult');L.shirt='#dfe7ef';L.pants='#2b2d42';L.acc=[];return L})();
+// ---- buttons, the shop panel and the phone joystick ----
+const footUI=(()=>{const st=(e,css)=>{e.style.cssText=css;return e};
+  const btn=st(document.createElement('button'),'position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:30;padding:12px 20px;border-radius:14px;border:0;background:#ffd21f;color:#111;font:800 17px '+FONT+';box-shadow:0 6px 18px rgba(0,0,0,.35);display:none;cursor:pointer');
+  btn.type='button';document.body.appendChild(btn);
+  const panel=st(document.createElement('div'),'position:fixed;right:16px;top:90px;z-index:31;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 140px);overflow:auto;background:rgba(14,20,28,.94);color:#fff;border-radius:16px;padding:16px;font:500 15px '+FONT+';display:none;box-shadow:0 10px 30px rgba(0,0,0,.45)');
+  document.body.appendChild(panel);
+  const joy=st(document.createElement('div'),'position:fixed;left:24px;bottom:24px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);z-index:30;display:none;touch-action:none');
+  const knob=st(document.createElement('div'),'position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,210,31,.85)');joy.appendChild(knob);document.body.appendChild(joy);
+  let jid=null;const move=e=>{const r=joy.getBoundingClientRect(),dx=clamp((e.clientX-r.left-65)/55,-1,1),dy=clamp((e.clientY-r.top-65)/55,-1,1);FOOT.joy.x=dx;FOOT.joy.y=-dy;knob.style.left=(40+dx*40)+'px';knob.style.top=(40+dy*40)+'px'};
+  joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);move(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)move(e)});
+  const up=()=>{jid=null;FOOT.joy.x=FOOT.joy.y=0;knob.style.left=knob.style.top='40px'};joy.addEventListener('pointerup',up);joy.addEventListener('pointercancel',up);
+  btn.onclick=()=>{au();footAction(btn.dataset.a)};
+  return {btn,panel,joy}})();
+function footBtn(a,label){const b=footUI.btn;if(!a){b.style.display='none';b.dataset.a='';return}if(b.dataset.a!==a){b.dataset.a=a;b.textContent=label}b.style.display='block'}
+addEventListener('keydown',e=>{
+  if(MODE!=='drive')return;const k=e.code;
+  if(k==='KeyG'&&!FOOT.inShop){if(FOOT.on)footAction('in');else if(canGetOut())footAction('out');else return;e.preventDefault();e.stopImmediatePropagation();return}
+  if(!FOOT.on)return;
+  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','KeyE','Space'].includes(k)){
+    if(k==='KeyE'&&!e.repeat&&footUI.btn.dataset.a)footAction(footUI.btn.dataset.a);FOOT.keys[k]=1;e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('keyup',e=>{if(FOOT.on&&FOOT.keys[e.code]){FOOT.keys[e.code]=0;e.stopImmediatePropagation()}},true);
+function canGetOut(){return MODE==='drive'&&!FOOT.on&&BUS.model&&BUS.pbrake&&Math.abs(BUS.v)<.3&&BUS.leg}
+function footAction(a){
+  if(a==='out'&&canGetOut()){const S=BUS.spec,L=BUS.leg,hw=S.Wd/2;FOOT.on=true;FOOT.inShop=null;
+    const [wx,wz]=toW(L,(BUS.x||0)+hw+1.5,(BUS.s||0)+S.L/2-1.6);FOOT.x=wx;FOOT.z=wz;FOOT.ry=BUS.ry; // facing along the bus, so the camera starts beside it, not inside it
+    FOOT.mesh=personMesh(FOOTLOOK,'stand');scene.add(FOOT.mesh);if(BUS.model.driver)BUS.model.driver.visible=false;
+    for(const k in INP)if(typeof INP[k]==='number')INP[k]=0;$('touch')&&($('touch').style.visibility='hidden');footUI.joy.style.display=isTouch?'block':'none';
+    resetView();say('You got out. Walk to a shop with a green door, or back to the bus door to get in (G).');return}
+  if(a==='in'&&FOOT.on&&!FOOT.inShop){footOff();say('Back in the cab');return}
+  if(a==='enter'&&FOOT.near){enterShop(FOOT.near);return}
+  if(a==='leave'&&FOOT.inShop){leaveShop();return}
+  if(a==='shop'&&FOOT.inShop){openShopPanel(FOOT.inShop.kind)}}
+function footOff(){if(FOOT.inShop)leaveShop(true);if(FOOT.mesh){scene.remove(FOOT.mesh);disposeMesh(FOOT.mesh);FOOT.mesh=null}FOOT.on=false;FOOT.keys={};
+  if(BUS.model&&BUS.model.driver)BUS.model.driver.visible=true;$('touch')&&($('touch').style.visibility='');$('engBtn')&&($('engBtn').style.visibility='');$('clus')&&($('clus').style.visibility='');footUI.joy.style.display='none';footUI.panel.style.display='none';footBtn(null);snapCam=true;resetView()}
+
+// ---- walking ----
+const _fv=new T.Vector3();
+function footInput(){const K=FOOT.keys;let f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),t=(K.KeyA||K.ArrowLeft?1:0)-(K.KeyD||K.ArrowRight?1:0);
+  if(Math.abs(FOOT.joy.y)>.15)f=FOOT.joy.y;if(Math.abs(FOOT.joy.x)>.15)t=-FOOT.joy.x;return [clamp(f,-1,1),clamp(t,-1,1),K.ShiftLeft||K.ShiftRight]}
+function footFrame(dt){
+  if(!FOOT.on){footBtn(canGetOut()?'out':null,'Get out  (G)');return}
+  if(MODE!=='drive'){footOff();return}
+  {const eb=$('engBtn');if(eb)eb.style.visibility='hidden';const cl=$('clus');if(cl)cl.style.visibility='hidden'} // no engine button or dials while walking
+  for(const k in INP)if(typeof INP[k]==='number')INP[k]=0;
+  const [f,t,run]=footInput();FOOT.ry+=t*dt*2.6;const sp=f*(run?4.2:2.1);FOOT.v=sp;FOOT.t+=dt*Math.abs(sp);
+  let nx=FOOT.x-Math.sin(FOOT.ry)*sp*dt,nz=FOOT.z-Math.cos(FOOT.ry)*sp*dt;
+  if(FOOT.inShop){nx=clamp(nx,-3.3,3.3);nz=clamp(nz,-2.6,4.3);if(Math.abs(nx)<1.6&&nz<-2.0)nz=-2.0;FOOT.x=nx;FOOT.z=nz;
+    const atDoor=nz>3.7&&Math.abs(nx)<1,atCounter=nz<-1.6&&Math.abs(nx)<1.8;
+    footBtn(atDoor?'leave':atCounter?'shop':null,atDoor?'Leave the shop  (E)':'Buy something  (E)');if(!atCounter&&FOOT.panel){footUI.panel.style.display='none';FOOT.panel=false}}
+  else{const L=BUS.leg,S=BUS.spec,hw=S.Wd/2,q=toL(L,nx,nz);let x=clamp(q[0],-(BFRONT-.35),BFRONT-.35),s=clamp(q[1],(BUS.s||0)-90,(BUS.s||0)+90);
+    for(const b of L.blocks)for(const o of b.solids||[]){const dx=x-o[0],ds=s-o[1],r=o[2]+.28,d=Math.hypot(dx,ds);if(d<r&&d>1e-4){x=o[0]+dx/d*r;s=o[1]+ds/d*r}}
+    const bx=x-(BUS.x||0),bs=s-(BUS.s||0),ex=hw+.3-Math.abs(bx),es=S.L/2+.3-Math.abs(bs);if(ex>0&&es>0){if(ex<es)x+=Math.sign(bx||1)*ex;else s+=Math.sign(bs||1)*es}
+    [FOOT.x,FOOT.z]=toW(L,x,s);
+    // what's close: the bus door, or a walk-in shop door
+    let near=null;for(const b of L.blocks)for(const d of b.doors||[])if(d.kind&&Math.hypot(d.x-x,d.s-s)<1.8)near=d;FOOT.near=near;
+    const door=Math.hypot(x-((BUS.x||0)+hw+.9),s-((BUS.s||0)+S.L/2-1.6))<2.4;
+    footBtn(near?'enter':door?'in':null,near?'Go into '+WSHOP.kinds[near.kind][0].toLowerCase().replace(/^./,c=>c.toUpperCase())+'  (E)':'Get in  (G)')}
+  const m=FOOT.mesh;if(m){m.position.set(FOOT.x,Math.abs(Math.sin(FOOT.t*3.2))*.05,FOOT.z);m.rotation.set(0,FOOT.ry,Math.sin(FOOT.t*3.2)*.04*Math.sign(sp))}}
+function footCamera(dt){const yaw=FOOT.ry+CAMI.yaw,back=4.2*CAMI.zoom,up=2.1+CAMI.pitch*2;
+  let cx=FOOT.x+Math.sin(yaw)*back,cz=FOOT.z+Math.cos(yaw)*back;if(FOOT.inShop){cx=clamp(cx,-3.4,3.4);cz=clamp(cz,-4.2,4.5)}
+  cam.position.set(cx,Math.max(.6,up),cz);cam.lookAt(FOOT.x,1.45,FOOT.z);if(!FOOT.inShop)sky.position.copy(cam.position)}
+{const cf=cameraFrame;cameraFrame=function(dt){cf(dt);if(FOOT.on)footCamera(dt)}}
+{const rc=rearCamRender;rearCamRender=function(){if(!FOOT.on)rc()}}
+
+// ---- inside a shop: one room per kind, built the first time ----
+const SHOPS3D={};
+function shopRoom(kind){if(SHOPS3D[kind])return SHOPS3D[kind];const sc=new T.Scene(),B=new Batch(),[name,col]=WSHOP.kinds[kind];sc.background=new T.Color('#1b1e22');
+  sc.add(new T.HemisphereLight('#fff6e8','#4a4036',.9));for(const z of [-2,2]){const pl=new T.PointLight('#fff1dc',1.2,14);pl.position.set(0,2.9,z);sc.add(pl)}
+  const wall=std({color:'#ece6da',roughness:.85}),floor=std({map:(()=>{const[c,g]=canvas(128,128);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=(x+y)%2?'#c9c3b8':'#8f897f';g.fillRect(x*16,y*16,16,16)}const t=tex(c,1,1);t.repeat.set(4,5);return t})(),roughness:.5}),
+    accent=std({color:col,roughness:.6}),wood=M.wood,shelf=std({color:'#6b5544',roughness:.7});
+  B.box(floor,8,.05,10,0,-.025,0,false);B.box(wall,8,.1,10,0,3.25,0,false);for(const x of [-4,4])B.box(wall,.1,3.3,10,x,1.6,0,false);B.box(wall,8,3.3,.1,0,1.6,-5,false);
+  for(const x of [-2.6,2.6])B.box(wall,2.8,3.3,.1,x,1.6,5,false);B.box(wall,2.4,.9,.1,0,2.85,5,false);
+  B.box(WSHOP.glow,.08,2.4,.08,-1.2,1.2,4.95,false);B.box(WSHOP.glow,.08,2.4,.08,1.2,1.2,4.95,false);B.box(WSHOP.glow,2.4,.08,.08,0,2.4,4.95,false);
+  B.box(std({color:'#9fc7e8',emissive:'#9fc7e8',emissiveIntensity:.6,roughness:.1}),2.3,2.35,.02,0,1.18,5.02,false);
+  for(const x of [-1.5,1.5])B.box(std({color:'#ffffff',emissive:'#fff6e0',emissiveIntensity:1.2}),.5,.03,3.5,x,3.18,0,false);
+  // counter with a till, and the shopkeeper behind it
+  B.box(accent,3.6,1,.8,0,.5,-2.7);B.box(wood,3.7,.06,.9,0,1.03,-2.7);B.box(M.dark,.45,.25,.35,.9,1.2,-2.7);B.box(M.lcd,.3,.16,.02,.9,1.38,-2.6,false,-.4);
+  const sk=personMesh(makeLook('adult'),'stand');sk.position.set(-.4,0,-3.4);sk.rotation.y=Math.PI;sc.add(sk);
+  // name sign on the back wall
+  {const t=WSHOP.sign[kind].map;B.add(G.vplane,std({map:t,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.5}),mx(0,2.6,-4.93,3.2,.53,1),false)}
+  // shelves along both sides, filled for the kind of shop
+  const goods={parts:['#1b1b1b','#c1121f','#e9c46a','#3a86ff','#adb5bd'],cafe:['#8d5524','#f4e1c1','#e76f51','#2a9d8f','#ffb703'],paint:['#e63946','#ffb703','#2a9d8f','#3a86ff','#8338ec','#f1faee'],gifts:['#f1faee','#e63946','#1d3557','#ffb703','#2a9d8f']}[kind];
+  const gm=goods.map(c=>std({color:c,roughness:.55}));
+  for(const sd of [-1,1])for(let z=-3.6;z<=3.2;z+=2.2){B.box(shelf,.5,2.2,2,sd*3.7,1.1,z);for(let r=0;r<4;r++){B.box(shelf,.55,.04,2,sd*3.68,.35+r*.5,z,false);for(let i=0;i<6;i++){const h=rnd(.15,.38);
+    if(kind==='parts'&&r===0)B.add(tyreGeo(),WM.tyre,mx(sd*3.55,.55,z-.8+i*.32,.2,.2,.2,0,0,Math.PI/2));
+    else if(kind==='paint')B.add(G.cyl,pick(gm),mx(sd*3.55,.37+r*.5+.12,z-.8+i*.32,.1,.24,.1));
+    else B.box(pick(gm),.22,h,.2,sd*3.55,.37+r*.5+h/2,z-.8+i*.32)}}}
+  if(kind==='cafe')for(const [x,z] of [[-1.6,1.2],[1.6,1.2],[-1.6,3],[1.6,3]]){B.add(G.cyl,wood,mx(x,.74,z,.45,.04,.45));B.add(G.cyl8,M.dark,mx(x,.37,z,.04,.74,.04));for(const e of [-.6,.6])B.box(accent,.4,.45,.4,x+e,.22,z)}
+  if(kind==='gifts'){for(let i=0;i<5;i++)B.box(std({color:'#f1faee',roughness:.9}),.5,.05,.35,-1.6,.78+i*.06,1);B.add(G.cyl8,M.dark,mx(1.6,.6,1,.3,1.2,.3));for(let i=0;i<6;i++)B.add(G.cone,pick(gm),mx(1.6+Math.cos(i)*.25,1.3,1+Math.sin(i)*.25,.12,.5,.12,0,.2))}
+  B.flush(sc);sc.traverse(o=>{if(o.isMesh)o.receiveShadow=o.castShadow=false});
+  return SHOPS3D[kind]={sc,kind}}
+function enterShop(d){const r=shopRoom(d.kind);FOOT.inShop={kind:d.kind,door:d,room:r};if(FOOT.mesh){scene.remove(FOOT.mesh);r.sc.add(FOOT.mesh)}
+  FOOT.x=0;FOOT.z=3.8;FOOT.ry=0;resetView();say('Welcome to the '+WSHOP.kinds[d.kind][0].toLowerCase()+'! Walk to the counter to buy something.');SFX.chime()}
+function leaveShop(silent){const S=FOOT.inShop;if(!S)return;if(FOOT.mesh){S.room.sc.remove(FOOT.mesh);scene.add(FOOT.mesh)}FOOT.inShop=null;FOOT.panel=false;footUI.panel.style.display='none';
+  const L=BUS.leg,d=S.door,sd=Math.sign(d.x)||1;[FOOT.x,FOOT.z]=toW(L,d.x-sd*1.2,d.s);FOOT.ry=L.h+(sd>0?Math.PI/2:-Math.PI/2);resetView()}
+
+// ---- what the shops sell ----
+function shopItems(kind){const up=PROG.up||(PROG.up={}),g=PROG.gifts||(PROG.gifts={news:0,umb:0}),id=BUS.spec&&BUS.spec.id;
+  if(kind==='parts')return UPGRADES.map(u=>({n:u.n,d:u.d,c:u.c,own:!!up[u.k],buy:()=>{up[u.k]=1}}));
+  if(kind==='cafe')return [{n:'Coffee',d:'Steering jerks bother riders 40% less for 3 minutes',c:3,buy:()=>{RUN.coffeeT=RUN.t+180}},{n:'Snack',d:'Comfort recovers twice as fast for 3 minutes',c:4,buy:()=>{RUN.snackT=RUN.t+180}}];
+  if(kind==='paint')return [{n:'Metallic paint',d:'A deep shiny finish on this bus',c:60,own:!!(PROG.metal||{})[id],buy:()=>{(PROG.metal||(PROG.metal={}))[id]=1;RUN.dirtM=null}},{n:'Bobblehead',d:'A nodding figure on your dashboard, on every bus',c:25,own:!!PROG.bobble,buy:()=>{PROG.bobble=1}}];
+  return [{n:'10 newspapers',d:'Hand one to each rider who gets off: +$0.50 tip each (you have '+g.news+')',c:8,buy:()=>{g.news+=10}},{n:'5 umbrellas',d:'In the rain, riders who get off tip $1 more (you have '+g.umb+')',c:15,buy:()=>{g.umb+=5}}]}
+function openShopPanel(kind){const P=footUI.panel,items=shopItems(kind),bank=PROG.bank||0;FOOT.panel=true;
+  P.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font:900 19px '+FONT+'">'+WSHOP.kinds[kind][0]+'</b><span style="color:#ffd21f;font-weight:800">Bank $'+bank.toFixed(0)+'</span></div>'+
+    items.map((it,i)=>'<div style="background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;gap:10px;align-items:center"><div style="flex:1"><b>'+it.n+'</b><div style="opacity:.75;font-size:13px;margin-top:2px">'+it.d+'</div></div>'+
+      (it.own?'<span style="color:#2adf6a;font-weight:800">Owned ✓</span>':'<button type="button" data-i="'+i+'" style="border:0;border-radius:10px;padding:8px 12px;font:800 15px '+FONT+';background:'+(bank>=it.c?'#ffd21f':'#555')+';color:#111;cursor:pointer"'+(bank<it.c?' disabled':'')+'>$'+it.c+'</button>')+'</div>').join('')+
+    '<button type="button" id="shopClose" style="margin-top:6px;width:100%;border:0;border-radius:10px;padding:9px;background:#2b3440;color:#fff;font:700 15px '+FONT+'">Close</button>';
+  P.style.display='block';
+  for(const b of P.querySelectorAll('button[data-i]'))b.onclick=()=>{const it=items[+b.dataset.i];if((PROG.bank||0)<it.c||it.own)return;PROG.bank-=it.c;it.buy();saveProg();SFX.chime();say('Bought: '+it.n);openShopPanel(kind)};
+  $('shopClose').onclick=()=>{P.style.display='none';FOOT.panel=false}}
+// effects of what you bought
+function giftTip(){const g=PROG.gifts;if(!g)return 0;let t=0;if(g.news>0){g.news--;t+=.5}if(ENV.rain>0&&g.umb>0){g.umb--;t+=1}return t}
+function bobbleFrame(dt){const m=BUS.model;if(!m||!PROG.bobble)return;
+  if(!m.bobble){const S=m.spec,hw=S.Wd/2,mt=S.front==='coach'?1.12:S.front==='school'?1.48:1.02,g=new T.Group();g.position.set(-hw+.9,mt+.2,-S.L/2+.55);(m.secs[0]?m.secs[0].g:m.body).add(g);
+    mk(G.box,M.dark,.06,.02,.06,0,0,0,g);mk(G.box,pick(MD.SHIRT),.05,.07,.04,0,.045,0,g);const h=new T.Group();h.position.y=.09;g.add(h);mk(G.sph8,pick(MD.SKIN),.035,.04,.035,0,.03,0,h);
+    for(const e of [-.012,.012])mk(G.sph8,M.dark,.005,.005,.004,e,.035,-.032,h);m.bobble={h,a:0,v:0,b:0,bv:0}}
+  const B2=m.bobble,acc=(BUS.v-(B2.pv||0))/Math.max(dt,1e-3);B2.pv=BUS.v;
+  B2.v+=(-B2.a*70-B2.v*3.5-(BUS.steer||0)*8)*dt;B2.a+=B2.v*dt;B2.bv+=(-B2.b*70-B2.bv*3.5+clamp(acc,-6,6)*1.2)*dt;B2.b+=B2.bv*dt;B2.h.rotation.set(clamp(B2.b,-.6,.6),0,clamp(B2.a,-.6,.6))}
+
+// ---- shoppers going in and out, with bags when they come out ----
+const SHOPPERS=[],BAGM=['#c8a879','#ffffff','#e63946','#1d6fb8','#2a9d8f'].map(c=>std({color:c,roughness:.85}));let _shopT=0;
+function shopperFrame(dt){
+  for(let i=SHOPPERS.length-1;i>=0;i--){const p=SHOPPERS[i];if(W.legs.indexOf(p.L)<0){SHOPPERS.splice(i,1);continue}
+    const tg=p.path[p.k];const dx=tg[0]-p.x,ds=tg[1]-p.s,d=Math.hypot(dx,ds);
+    if(d<.15){p.k++;if(p.k>=p.path.length){p.L.g.remove(p.m);disposeMesh(p.m);SHOPPERS.splice(i,1)}continue}
+    const st=Math.min(d,p.sp*dt);p.x+=dx/d*st;p.s+=ds/d*st;p.t+=st;p.m.position.set(p.x,Math.abs(Math.sin(p.t*3.4))*.04,-p.s);p.m.rotation.y=Math.atan2(-dx,ds)}
+  _shopT-=dt;if(_shopT>0||MODE==='menu'||!BUS.leg||SHOPPERS.length>=Math.round(9*dressDensity()))return;_shopT=rnd(.8,2.2);
+  const L=BUS.leg,c=[];for(const b of L.blocks)for(const d of b.doors||[])if(Math.abs(d.s-(BUS.s||0))<75)c.push(d);if(!c.length)return;
+  const d=pick(c),sd=Math.sign(d.x)||1,walkX=sd*(BFRONT-1.7),dir=Math.random()<.5?1:-1,out=Math.random()<.6,far=d.s+dir*rnd(18,32);
+  const look=makeLook(pick(['adult','adult','student','senior','tourist']));const m=personMesh(look,'stand');
+  if(out){const bag=mk(G.box,pick(BAGM),.26,.3,.12,.27,.55,.02,m);bag.castShadow=true;if(Math.random()<.4)mk(G.box,pick(BAGM),.22,.26,.1,-.27,.55,.02,m)}
+  const p={L,m,x:out?d.x-sd*.2:walkX,s:out?d.s:far,sp:rnd(1.1,1.5),t:0,k:0,path:out?[[walkX,d.s+dir*1.2],[walkX,far]]:[[walkX,d.s-dir*1.2],[d.x-sd*.2,d.s],[d.x+sd*.6,d.s]]};
+  m.position.set(p.x,0,-p.s);L.g.add(m);SHOPPERS.push(p)}
+
 function frame(now){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
   if(MODE==='drive')step(dt);
@@ -5102,7 +5292,7 @@ $('upd').onclick=doUpdate;
 $('nUpd').onclick=()=>{au();if(UPD.latest&&UPD.latest.newer)doUpdate();else checkUpdate()};
 $('mNews').onclick=openNews;$('nBack').onclick=()=>show('sMenu');
 setInterval(checkUpdate,60000);setTimeout(checkUpdate,4000);addEventListener('focus',checkUpdate);
-window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,PROG,get MODE(){return MODE},get LV(){return LV},dbg:{CAMI,applyTex,TEXQ,PB,ENV,applyFx,M,groundMat,scene,W,cam,skyU,FXM,sky,busModel,carModel,T,CITYD,DM,FXQ,FXT,REF,BCUBE,setTime:(h,w)=>setTime(h,w),setSurface:()=>setSurface(),nextCam:()=>nextCam(),PEDS,knock,R,step,busFrame,toggleKneel,spawnEmergency,UPGRADES,INP,routeChain,toL,toW,nextStop,inBay,needsStop,toggleDoors,wantTicket,TICKETS,LANES,CURB,dentAt,lvById,startEngine,toggleRamp,toggleSaloon,moreBlock,shiftM,toggleCruise,cycleRet,setSign,wear,dailyLevel,ACH,variants,setupRun,goMenu,openGarage,EV,evPick,routeEvent,cashStep,changePick,stumbleStep,cycleWip,toggleDemist,flashHead,hornDown,hornUp,rearCam:()=>RCAM,divBlock,divStep,bigMap,gpsZoom,radioToggle,lessonLevel,padStep,CABR,CIN,rankOf,chal,afterRun53,renderCareer53,medalFor,railBlock,railStep,v52Block,ruleStep52,trafficStep,addAgent,seasonBlock},get BUILD(){return BUILD},sellTicket,nextCam,setInd};
+window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,PROG,get MODE(){return MODE},get LV(){return LV},dbg:{FOOT,footAction,shopRoom,SHOPPERS,CAMI,applyTex,TEXQ,PB,ENV,applyFx,M,groundMat,scene,W,cam,skyU,FXM,sky,busModel,carModel,T,CITYD,DM,FXQ,FXT,REF,BCUBE,setTime:(h,w)=>setTime(h,w),setSurface:()=>setSurface(),nextCam:()=>nextCam(),PEDS,knock,R,step,busFrame,toggleKneel,spawnEmergency,UPGRADES,INP,routeChain,toL,toW,nextStop,inBay,needsStop,toggleDoors,wantTicket,TICKETS,LANES,CURB,dentAt,lvById,startEngine,toggleRamp,toggleSaloon,moreBlock,shiftM,toggleCruise,cycleRet,setSign,wear,dailyLevel,ACH,variants,setupRun,goMenu,openGarage,EV,evPick,routeEvent,cashStep,changePick,stumbleStep,cycleWip,toggleDemist,flashHead,hornDown,hornUp,rearCam:()=>RCAM,divBlock,divStep,bigMap,gpsZoom,radioToggle,lessonLevel,padStep,CABR,CIN,rankOf,chal,afterRun53,renderCareer53,medalFor,railBlock,railStep,v52Block,ruleStep52,trafficStep,addAgent,seasonBlock},get BUILD(){return BUILD},sellTicket,nextCam,setInd};
 function boot(data){
   if(data&&data.prog)Object.assign(PROG,data.prog);
   setSound();applySettings();goMenu();
