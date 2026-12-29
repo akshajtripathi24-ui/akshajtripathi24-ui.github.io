@@ -45,6 +45,10 @@ stop at red lights, pull into named stops, open the doors and sell every rider t
   and a dashboard bobblehead (paint shop), and newspapers and umbrellas for riders (newsagent).
 - **A living city.** Lost people to help for a reward, benches to sit on, a bakery and a toy shop,
   chatting groups, kids playing catch, delivery workers with boxes, and buskers to tip at night.
+- **Depot and missions.** Walk round your own depot (wash bay, fuel pump with spare cans, workshop,
+  staff room with trophies). Missions pop up on routes: school trips, wedding parties, football
+  crowds and roadside breakdowns. Everyone on the street walks with moving legs and arms; on foot,
+  Space jumps and B dances.
 - **Free camera** in every view (chase, driver cab, passenger seat, high): drag to look
   around, scroll or pinch to zoom, double-click or V to reset.
 - **Working mirrors** that show the road behind, **wipers** that sweep in rain and snow, and

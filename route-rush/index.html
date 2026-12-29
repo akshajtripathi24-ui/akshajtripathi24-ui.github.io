@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Route Rush</title>
-<meta name="rr-build" content="20261229182913">
-<meta name="rr-version" content="6.1">
+<meta name="rr-build" content="20261229183626">
+<meta name="rr-version" content="6.2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b2a31">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -3595,7 +3595,7 @@ function afterRun5(ok){
 // ---- hooks ----
 function step5(dt){wearStep(dt);gearStep(dt);tempStep(dt);idleStep(dt);glassStep(dt);signStep();depotStep();breakStep(dt);
   if(BUS.engOn&&!BUS.sign&&!RUN.signHint&&RUN.t>3){RUN.signHint=1;say('Set the destination sign ('+kh('Enter','More → Sign')+')','warn')}}
-function frame5(dt){flashFrame(dt);glassFrame();stepLightFrame();footFrame(dt);lifeFrame(dt);animFrame(dt);bobbleFrame(dt);shopperFrame(dt);rippleFrame(dt);stopButtonFrame();stopScreenFrame(dt);FLAGT.value+=dt;if(BUS.model&&BUS.model!==RUN.dirtM){RUN.dirtM=BUS.model;applyDirt()}}
+function frame5(dt){flashFrame(dt);glassFrame();stepLightFrame();footFrame(dt);missionFrame(dt);lifeFrame(dt);animFrame(dt);bobbleFrame(dt);shopperFrame(dt);rippleFrame(dt);stopButtonFrame();stopScreenFrame(dt);FLAGT.value+=dt;if(BUS.model&&BUS.model!==RUN.dirtM){RUN.dirtM=BUS.model;applyDirt()}}
 $('mGu').onclick=()=>shiftM(1);$('mGd').onclick=()=>shiftM(-1);$('mCru').onclick=toggleCruise;$('mRet').onclick=cycleRet;$('mFlash').onclick=flashHead;$('mWip').onclick=cycleWip;$('mDem').onclick=toggleDemist;$('mSign').onclick=setSign;$('mRear').onclick=()=>toggleDoors(true);
 function isFrontDoor(d){if(d.front===undefined){const S=BUS.spec,z=-S.L/2+S.doors[0][0];d.front=Math.abs(d.z0-z)<S.doors[0][1]}return d.front}
 
@@ -4218,8 +4218,14 @@ function divStep(dt){
 {const ms=moreStep;moreStep=function(dt){ms(dt);if(MODE==='drive')divStep(dt)}}
 
 /* ===== versions and the update log ("What's new") ===== */
-const VERSION='6.1';
+const VERSION='6.2';
 const NEWS=[
+ {v:'6.2',d:'29 December 2026',t:'Your depot and missions',items:[
+  'Your own depot: press Depot on the menu or after a shift and walk round the yard, with your bus parked in its bay',
+  'Wash bay: brushes spin and your bus comes out clean ($10). Fuel pump: spare fuel cans that put 25% back in the tank if you run dry on a route ($12, up to 3)',
+  'Workshop: service the brakes and fit new tyres. Staff room: a gold cup on the shelf for every achievement, and all your trophies and stars',
+  'Missions pop up on your routes: a school trip ($25), a wedding party ($35, halved if comfort drops below 70%) or a football crowd ($25) waiting at the next stop. Press Y to accept or N to skip',
+  'Sometimes the bus breaks down and limps at 20 km/h: stop, get out and fix the engine at the back for $15']},
  {v:'6.1',d:'29 December 2026',t:'People that really walk',items:[
   'Everyone on the street now walks properly: legs step and arms swing, faster when they hurry, and people standing still breathe gently',
   'Your driver stretches after getting out, reaches for shop doors, waves when helping someone (and they wave back), and climbs the bus step to get back in',
@@ -4596,7 +4602,7 @@ function step(dt){
     if(RUN.t>RUN.nextWeather){RUN.nextWeather=RUN.t+rnd(150,260);const r=ENV.rain?0:rnd(.5,1);setTime(ENV.hour,{rain:r,fog:r&&Math.random()<.3?.4:0,snow:0});setSurface();say(r?'Rain is coming down':'The rain has stopped')}}
   RUN.saveT-=dt;if(RUN.saveT<=0){RUN.saveT=10;saveCk()}
   if(BUS.cond<=0)endRun(false,'The bus is too damaged to drive and was towed back to the depot.');
-  else if(BUS.fuel<=0&&BUS.v<.2)endRun(false,'Out of '+(BUS.spec.fuel==='Battery'?'charge':BUS.spec.fuel==='Hydrogen'?'hydrogen':BUS.spec.fuel==='Overhead wire'?'battery':'fuel')+'.');
+  else if(BUS.fuel<=0&&BUS.v<.2&&!useFuelCan())endRun(false,'Out of '+(BUS.spec.fuel==='Battery'?'charge':BUS.spec.fuel==='Hydrogen'?'hydrogen':BUS.spec.fuel==='Overhead wire'?'battery':'fuel')+'.');
 }
 /* ===== Effects: Settings > Effects (High / Low / Off) =====
    High: bloom on lights, light shafts from the sun, colour grading that follows the time of day and the weather,
@@ -5106,7 +5112,7 @@ AWN.forEach(m=>{const col='#'+m.color.getHexString(),[c,g]=canvas(16,128);for(le
    A few shops on each street have a glowing green door: walk up and press E to go in. Inside, walk to the
    counter to buy things. Every shop window shows a room behind the glass, and shoppers go in and out,
    carrying bags when they come out. ===== */
-const WSHOP=(()=>{const kinds={parts:['AUTO PARTS','#1d3557'],cafe:['CAFÉ','#6b3e26'],paint:['PAINT SHOP','#7d4fb0'],gifts:['NEWSAGENT','#2a9d8f'],bakery:['BAKERY','#b5651d'],toys:['TOY SHOP','#e76f51']};
+const WSHOP=(()=>{const kinds={parts:['AUTO PARTS','#1d3557'],cafe:['CAFÉ','#6b3e26'],paint:['PAINT SHOP','#7d4fb0'],gifts:['NEWSAGENT','#2a9d8f'],bakery:['BAKERY','#b5651d'],toys:['TOY SHOP','#e76f51'],fuel:['FUEL PUMP','#e63946'],workshop:['WORKSHOP','#2b2d42'],staff:['STAFF ROOM','#2a9d8f']};
   const sign={};for(const k in kinds){const[c,g]=canvas(512,85);g.fillStyle=kinds[k][1];g.fillRect(0,0,512,85);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(0,0,512,5);g.fillStyle='#fff';g.font='900 50px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(kinds[k][0],256,45);
     const t=tex(c,1);sign[k]=std({map:t,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.25,roughness:.45})}
   return {kinds,sign,glow:std({color:'#1a7a3a',emissive:'#2adf6a',emissiveIntensity:1.6,roughness:.3})}})();
@@ -5159,7 +5165,7 @@ const footUI=(()=>{const st=(e,css)=>{e.style.cssText=css;return e};
   return {btn,panel,joy}})();
 function footBtn(a,label){const b=footUI.btn;if(!a){b.style.display='none';b.dataset.a='';return}if(b.dataset.a!==a){b.dataset.a=a;b.textContent=label}b.style.display='block'}
 addEventListener('keydown',e=>{
-  if(MODE!=='drive')return;const k=e.code;
+  if(MODE!=='drive'&&MODE!=='depot')return;const k=e.code;
   if(k==='KeyG'&&!FOOT.inShop){if(FOOT.on){if(FOOT.atDoor)footAction('in');else say('Walk back to the bus door first')}else if(canGetOut())footAction('out');else return;e.preventDefault();e.stopImmediatePropagation();return}
   if(!FOOT.on)return;
   if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','KeyE','Space','KeyB'].includes(k)){
@@ -5176,6 +5182,8 @@ function footAction(a){
   if(a==='enter'&&FOOT.near&&!FOOT.busy){const d=FOOT.near;FOOT.busy=true;animAct(FOOT.mesh,'reach',.5);setTimeout(()=>{FOOT.busy=false;if(FOOT.on&&!FOOT.inShop)enterShop(d)},420);return}
   if(a==='leave'&&FOOT.inShop){leaveShop();return}
   if(a==='shop'&&FOOT.inShop){openShopPanel(FOOT.inShop.kind)}
+  if(a&&a.startsWith('zone:')&&FOOT.inShop&&FOOT.inShop.room.zones){const z=FOOT.inShop.room.zones[+a.slice(5)];if(z)z.act();return}
+  if(a==='fix')fixEngine();
   if((a==='help'||a==='tip')&&FOOT.life)lifeAction(FOOT.life);if(a==='sit'&&FOOT.bench)sitDown(FOOT.bench);if(a==='stand'&&FOOT.sit)standUp()}
 function footOff(){if(FOOT.inShop)leaveShop(true);if(FOOT.mesh){scene.remove(FOOT.mesh);disposeMesh(FOOT.mesh);FOOT.mesh=null}FOOT.on=false;FOOT.sit=false;FOOT.climb=0;FOOT.busy=false;FOOT.jy=0;FOOT.keys={};
   if(BUS.model&&BUS.model.driver)BUS.model.driver.visible=true;$('touch')&&($('touch').style.visibility='');$('engBtn')&&($('engBtn').style.visibility='');$('clus')&&($('clus').style.visibility='');footUI.joy.style.display='none';footUI.panel.style.display='none';footBtn(null);snapCam=true;resetView()}
@@ -5186,7 +5194,7 @@ function footInput(){const K=FOOT.keys;let f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.
   if(Math.abs(FOOT.joy.y)>.15)f=FOOT.joy.y;if(Math.abs(FOOT.joy.x)>.15)t=-FOOT.joy.x;return [clamp(f,-1,1),clamp(t,-1,1),K.ShiftLeft||K.ShiftRight]}
 function footFrame(dt){
   if(!FOOT.on){footBtn(canGetOut()?'out':null,'Get out  (G)');return}
-  if(MODE!=='drive'){footOff();return}
+  if(MODE!=='drive'&&MODE!=='depot'){footOff();return}
   {const eb=$('engBtn');if(eb)eb.style.visibility='hidden';const cl=$('clus');if(cl)cl.style.visibility='hidden'} // no engine button or dials while walking
   for(const k in INP)if(typeof INP[k]==='number')INP[k]=0;
   if(FOOT.climb>0){FOOT.climb-=dt;const S=BUS.spec,[dx,dz]=toW(BUS.leg,(BUS.x||0)+S.Wd/2+.2,(BUS.s||0)+S.L/2-1.6);FOOT.x+=(dx-FOOT.x)*Math.min(1,dt*6);FOOT.z+=(dz-FOOT.z)*Math.min(1,dt*6);
@@ -5196,7 +5204,8 @@ function footFrame(dt){
   if(FOOT.keys.Space&&!FOOT.jy){FOOT.vy=3.6;tone(260,.08,'sine',.04,1.6)}FOOT.vy=(FOOT.vy||0)-9.8*dt;FOOT.jy=Math.max(0,(FOOT.jy||0)+FOOT.vy*dt);if(!FOOT.jy)FOOT.vy=0;
   if(f&&FOOT.mesh&&FOOT.mesh.userData.act)FOOT.mesh.userData.act.dance=0;FOOT.ry+=t*dt*2.6;const sp=f*(run?4.2:2.1);FOOT.v=sp;FOOT.t+=dt*Math.abs(sp);
   let nx=FOOT.x-Math.sin(FOOT.ry)*sp*dt,nz=FOOT.z-Math.cos(FOOT.ry)*sp*dt;
-  if(FOOT.inShop){nx=clamp(nx,-3.3,3.3);nz=clamp(nz,-2.6,4.3);if(Math.abs(nx)<1.6&&nz<-2.0)nz=-2.0;FOOT.x=nx;FOOT.z=nz;
+  if(FOOT.inShop&&FOOT.inShop.room.zones)roomWalk(nx,nz,dt);
+  else if(FOOT.inShop){nx=clamp(nx,-3.3,3.3);nz=clamp(nz,-2.6,4.3);if(Math.abs(nx)<1.6&&nz<-2.0)nz=-2.0;FOOT.x=nx;FOOT.z=nz;
     const atDoor=nz>3.7&&Math.abs(nx)<1,atCounter=nz<-1.6&&Math.abs(nx)<1.8;
     footBtn(atDoor?'leave':atCounter?'shop':null,atDoor?'Leave the shop  (E)':'Buy something  (E)');if(!atCounter&&FOOT.panel){footUI.panel.style.display='none';FOOT.panel=false}}
   else{const L=BUS.leg,S=BUS.spec,hw=S.Wd/2,q=toL(L,nx,nz);let x=clamp(q[0],-(BFRONT-.35),BFRONT-.35),s=clamp(q[1],(BUS.s||0)-90,(BUS.s||0)+90);
@@ -5207,11 +5216,11 @@ function footFrame(dt){
     let near=null;for(const b of L.blocks)for(const d of b.doors||[])if(d.kind&&Math.hypot(d.x-x,d.s-s)<1.8)near=d;FOOT.near=near;
     const door=Math.hypot(x-((BUS.x||0)+hw+.9),s-((BUS.s||0)+S.L/2-1.6))<2.4;
     FOOT.atDoor=door;const lo=FOOT.life=lifeNear(x,s),bn=FOOT.bench=benchNear(x,s);
-    if(near)footBtn('enter','Go into '+WSHOP.kinds[near.kind][0].toLowerCase().replace(/^./,c=>c.toUpperCase())+'  (E)');else if(lo)footBtn(lo.kind==='lost'?'help':'tip',lo.kind==='lost'?'Help them find their stop  (E)':'Tip the busker $1  (E)');
+    if(fixEngineNear(x,s))footBtn('fix','Fix the engine  (E)');else if(near)footBtn('enter','Go into '+WSHOP.kinds[near.kind][0].toLowerCase().replace(/^./,c=>c.toUpperCase())+'  (E)');else if(lo)footBtn(lo.kind==='lost'?'help':'tip',lo.kind==='lost'?'Help them find their stop  (E)':'Tip the busker $1  (E)');
     else if(door)footBtn('in','Get in  (G)');else if(bn)footBtn('sit','Sit on the bench  (E)');else footBtn(null)}
   const m=FOOT.mesh;if(m){m.position.set(FOOT.x,(FOOT.jy||0)+Math.abs(Math.sin(FOOT.t*3.2))*.02,FOOT.z);m.rotation.set(0,FOOT.ry,0)}}
 function footCamera(dt){const yaw=FOOT.ry+CAMI.yaw,back=4.2*CAMI.zoom,up=2.1+CAMI.pitch*2;
-  let cx=FOOT.x+Math.sin(yaw)*back,cz=FOOT.z+Math.cos(yaw)*back;if(FOOT.inShop){cx=clamp(cx,-3.4,3.4);cz=clamp(cz,-4.2,4.5)}
+  let cx=FOOT.x+Math.sin(yaw)*back,cz=FOOT.z+Math.cos(yaw)*back;if(FOOT.inShop){const bd=FOOT.inShop.room.cb||[-3.4,3.4,-4.2,4.5];cx=clamp(cx,bd[0],bd[1]);cz=clamp(cz,bd[2],bd[3])}
   cam.position.set(cx,Math.max(.6,up),cz);cam.lookAt(FOOT.x,1.45,FOOT.z);if(!FOOT.inShop)sky.position.copy(cam.position)}
 {const cf=cameraFrame;cameraFrame=function(dt){cf(dt);if(FOOT.on)footCamera(dt)}}
 {const rc=rearCamRender;rearCamRender=function(){if(!FOOT.on)rc()}}
@@ -5253,13 +5262,16 @@ function shopItems(kind){const up=PROG.up||(PROG.up={}),g=PROG.gifts||(PROG.gift
   if(kind==='parts')return UPGRADES.map(u=>({n:u.n,d:u.d,c:u.c,own:!!up[u.k],buy:()=>{up[u.k]=1}}));
   if(kind==='cafe')return [{n:'Coffee',d:'Steering jerks bother riders 40% less for 3 minutes',c:3,buy:()=>{RUN.coffeeT=RUN.t+180}},{n:'Snack',d:'Comfort recovers twice as fast for 3 minutes',c:4,buy:()=>{RUN.snackT=RUN.t+180}}];
   if(kind==='paint')return [{n:'Metallic paint',d:'A deep shiny finish on this bus',c:60,own:!!(PROG.metal||{})[id],buy:()=>{(PROG.metal||(PROG.metal={}))[id]=1;RUN.dirtM=null}},{n:'Bobblehead',d:'A nodding figure on your dashboard, on every bus',c:25,own:!!PROG.bobble,buy:()=>{PROG.bobble=1}}];
+  if(kind==='fuel')return [{n:'Spare fuel can',d:'If you run out on a route it puts 25% back in the tank, once (you have '+(PROG.fuelCan||0)+', up to 3)',c:12,own:(PROG.fuelCan||0)>=3,buy:()=>{PROG.fuelCan=(PROG.fuelCan||0)+1}}];
+  if(kind==='workshop'){const w=wear((BUSES.find(x=>x.id===PROG.bus)||BUSES[0]).id);return [{n:'Service the brakes',d:'Brakes at '+Math.round(w.brakes)+'%',c:40,info:w.brakes>=99.5?'Done ✓':null,buy:()=>{w.brakes=100}},{n:'New tyres',d:'Tyres at '+Math.round(w.tyres)+'%',c:60,info:w.tyres>=99.5?'Done ✓':null,buy:()=>{w.tyres=100}}]}
+  if(kind==='staff'){const A=PROG.ach||{},st=Object.values(PROG.stars||{}).reduce((a,b)=>a+(+b||0),0);return [{n:'Stars earned',d:'Across all levels',info:'★ '+st},{n:'Trophies',d:'One gold cup on the shelf for each',info:Object.keys(A).length+' / '+ACH.length}].concat(ACH.map(a=>({n:a.n,d:a.d,info:A[a.k]?'🏆':'—'})))}
   if(kind==='bakery')return [{n:'Pastry',d:'A treat for the road: comfort +15 now',c:2,buy:()=>{BUS.comfort=Math.min(100,BUS.comfort+15)}},{n:'Box of cakes',d:'Share them round: comfort recovers twice as fast for 6 minutes',c:10,buy:()=>{RUN.snackT=Math.max(RUN.snackT||0,RUN.t)+360}}];
   if(kind==='toys')return [{n:'5 toy cars',d:'Give one to each child who gets off: +$1 tip from their grown-up (you have '+(g.toys||0)+')',c:10,buy:()=>{g.toys=(g.toys||0)+5}}];
   return [{n:'10 newspapers',d:'Hand one to each rider who gets off: +$0.50 tip each (you have '+g.news+')',c:8,buy:()=>{g.news+=10}},{n:'5 umbrellas',d:'In the rain, riders who get off tip $1 more (you have '+g.umb+')',c:15,buy:()=>{g.umb+=5}}]}
 function openShopPanel(kind){const P=footUI.panel,items=shopItems(kind),bank=PROG.bank||0;FOOT.panel=true;
   P.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font:900 19px '+FONT+'">'+WSHOP.kinds[kind][0]+'</b><span style="color:#ffd21f;font-weight:800">Bank $'+bank.toFixed(0)+'</span></div>'+
     items.map((it,i)=>'<div style="background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;gap:10px;align-items:center"><div style="flex:1"><b>'+it.n+'</b><div style="opacity:.75;font-size:13px;margin-top:2px">'+it.d+'</div></div>'+
-      (it.own?'<span style="color:#2adf6a;font-weight:800">Owned ✓</span>':'<button type="button" data-i="'+i+'" style="border:0;border-radius:10px;padding:8px 12px;font:800 15px '+FONT+';background:'+(bank>=it.c?'#ffd21f':'#555')+';color:#111;cursor:pointer"'+(bank<it.c?' disabled':'')+'>$'+it.c+'</button>')+'</div>').join('')+
+      (it.info?'<span style="color:#ffd21f;font-weight:800;white-space:nowrap">'+it.info+'</span>':it.own?'<span style="color:#2adf6a;font-weight:800">Owned ✓</span>':'<button type="button" data-i="'+i+'" style="border:0;border-radius:10px;padding:8px 12px;font:800 15px '+FONT+';background:'+(bank>=it.c?'#ffd21f':'#555')+';color:#111;cursor:pointer"'+(bank<it.c?' disabled':'')+'>$'+it.c+'</button>')+'</div>').join('')+
     '<button type="button" id="shopClose" style="margin-top:6px;width:100%;border:0;border-radius:10px;padding:9px;background:#2b3440;color:#fff;font:700 15px '+FONT+'">Close</button>';
   P.style.display='block';
   for(const b of P.querySelectorAll('button[data-i]'))b.onclick=()=>{const it=items[+b.dataset.i];if((PROG.bank||0)<it.c||it.own)return;PROG.bank-=it.c;it.buy();saveProg();SFX.chime();say('Bought: '+it.n);openShopPanel(kind)};
@@ -5365,8 +5377,107 @@ function animFrame(dt){if(!dt)return;
     if(m===(FOOT.mesh)&&FOOT.on)sp=Math.abs(FOOT.v)*(FOOT.inShop?1:1);
     const run=sp>3;u.uAmp.value+=(clamp(sp*.3,0,run?.95:.62)-u.uAmp.value)*Math.min(1,dt*8);
     const before=Math.floor(u.uPh.value/Math.PI);u.uPh.value+=dt*clamp(sp,0,6)*(run?2.6:3.1);u.uT.value+=dt;
-    if(m===FOOT.mesh&&sp>.3&&Math.floor(u.uPh.value/Math.PI)!==before&&MODE==='drive')tone(ENV.rain>0?180:105,.035,ENV.rain>0?'sine':'square',.018);
+    if(m===FOOT.mesh&&sp>.3&&Math.floor(u.uPh.value/Math.PI)!==before&&(MODE==='drive'||MODE==='depot'))tone(ENV.rain>0&&MODE==='drive'?180:105,.035,ENV.rain>0?'sine':'square',.018);
     const A=m.userData.act;for(const [k,un] of [['wave','uWave'],['reach','uReach'],['stretch','uStr'],['dance','uDance']]){const on=A[k]>0;if(on)A[k]-=dt;u[un].value+=((on?1:0)-u[un].value)*Math.min(1,dt*6)}}}
+
+/* ===== 6.2: your own depot, and missions on the road =====
+   Depot (Depot button on the menu, or after a shift): walk round the yard with your bus parked inside.
+   Wash bay, fuel pump (spare fuel cans that save a shift if you run dry), workshop (brakes and tyres),
+   staff room (a trophy for every achievement). Missions pop up during routes: a school trip, a wedding
+   party or a football crowd waiting at the next stop for a bonus, or a breakdown you fix at the roadside. */
+const DEPOT={sc:null,zones:[],cb:[-13.6,13.6,-10.8,11.6],brush:[],washT:0,bus:null};
+function buildDepot(){
+  if(!DEPOT.sc){const sc=new T.Scene(),B=new Batch();sc.background=new T.Color('#a9c8e0');sc.fog=new T.Fog('#a9c8e0',40,120);
+    sc.add(new T.HemisphereLight('#e6f1ff','#5a5246',.85));const sun=new T.DirectionalLight('#fff3df',1.4);sun.position.set(8,14,6);sc.add(sun);
+    const conc=pb('conc',concreteSet),fl=std({map:conc.map,normalMap:conc.nrm,roughness:.9,color:'#7d7a74'});
+    B.box(fl,30,.1,26,0,-.05,0,false);const wall=std({color:'#8d969c',roughness:.7,metalness:.3}),yel=std({color:'#ffd21f',roughness:.6}),blue=std({color:'#1d6fb8',roughness:.4});
+    B.box(wall,30,4,.3,0,2,-11.5);for(const x of [-14.5,14.5])B.box(wall,.3,4,23,x,2,0);for(const x of [-9,9])B.box(wall,11,2.6,.3,x,1.3,11.5);
+    for(let x=-13;x<=13;x+=2)B.box(M.trim,.06,4,.06,x,2,-11.3,false);
+    for(const x of [-6,-2,2,6,10])B.box(yel,.12,.01,8,x,.006,-1,false);
+    {const t=labelTex('ROUTE RUSH DEPOT',512,80,'#1d3557','#ffffff','900 46px '+FONT);B.add(G.vplane,std({map:t,roughness:.5}),mx(0,3.2,-11.3,6,.95,1),false)}
+    // wash bay with two brushes
+    for(const x of [3.6,8.4]){B.box(blue,.3,4,.3,x,2,1.5);B.box(blue,.3,4,.3,x,2,-3.5)}B.box(blue,5.1,.35,5.3,6,4.1,-1);
+    {const t=labelTex('WASH BAY',256,64,'#1d6fb8','#ffffff','900 34px '+FONT);B.add(G.vplane,std({map:t}),mx(6,4.1,1.66,2.4,.6,1),false)}
+    for(const x of [4.3,7.7]){const br=new T.Mesh(new T.CylinderGeometry(.42,.42,3.3,14),std({color:'#3a86ff',roughness:.95}));br.position.set(x,1.85,-1);sc.add(br);DEPOT.brush.push(br)}
+    // fuel pump
+    B.box(std({color:'#e63946',roughness:.5}),.9,1.9,.6,11.6,.95,6);B.box(M.lcd,.5,.3,.02,11.6,1.5,5.69,false);B.box(M.dark,.12,.6,.12,11.15,1.1,5.7,false);
+    {const t=labelTex('FUEL',128,48,'#e63946','#ffffff','900 30px '+FONT);B.add(G.vplane,std({map:t}),mx(11.6,2.1,5.69,.85,.32,1,Math.PI),false)}
+    // workshop: bench, tyre stack, lift posts
+    B.box(M.wood,3,.9,.8,-11,.45,-9.4);B.box(M.dark,3,.05,.8,-11,.92,-9.4);for(let i=0;i<5;i++)B.add(tyreGeo(),WM.tyre,mx(-7.6,.16+i*.3,-9.6,.3,.5,.5,0,0,Math.PI/2));
+    for(const x of [-12.8,-9.2])B.box(yel,.25,3,.25,x,1.5,-5.4);B.box(yel,3.85,.2,.3,-11,3,-5.4);
+    {const t=labelTex('WORKSHOP',256,64,'#2b2d42','#ffd21f','900 34px '+FONT);B.add(G.vplane,std({map:t}),mx(-11,3.4,-11.33,2.4,.6,1),false)}
+    // staff room corner: lockers, a table, a trophy shelf
+    for(let i=0;i<5;i++)B.box(std({color:'#6c757d',roughness:.4,metalness:.5}),.55,1.9,.5,6.6+i*.6,.95,-11);
+    B.add(G.cyl,M.wood,mx(10,.75,-7,.8,.05,.8));B.add(G.cyl8,M.dark,mx(10,.37,-7,.06,.74,.06));B.box(M.wood,3,.06,.4,11.4,1.8,-11.15);
+    {const t=labelTex('STAFF ROOM',256,64,'#2a9d8f','#ffffff','900 34px '+FONT);B.add(G.vplane,std({map:t}),mx(10,3.4,-11.33,2.4,.6,1),false)}
+    B.flush(sc);DEPOT.sc=sc;DEPOT.room={sc,zones:DEPOT.zones,cb:DEPOT.cb};DEPOT.cups=new T.Group();sc.add(DEPOT.cups);
+    DEPOT.zones.push({x:6,z:3.2,r:1.6,l:()=>'Wash the bus  $10  (E)',act:depotWash},{x:11.6,z:7.2,r:1.6,l:()=>'Spare fuel can  $12  (E)',act:()=>openShopPanel('fuel')},
+      {x:-11,z:-7.6,r:2,l:()=>'Workshop  (E)',act:()=>openShopPanel('workshop')},{x:10,z:-8.6,r:2,l:()=>'Staff room trophies  (E)',act:()=>openShopPanel('staff')},
+      {x:0,z:10,r:1.8,l:()=>'Leave the depot  (E)',act:depotExit})}
+  // your bus, parked in the bay, and a cup for each achievement
+  if(DEPOT.bus){DEPOT.sc.remove(DEPOT.bus.g);disposeMesh(DEPOT.bus.g)}
+  const S=BUSES.find(x=>x.id===PROG.bus)||BUSES[0],col=(PROG.paints||{})[S.id]||S.paint||'#f2b705',m=busModel(S,col,'','DEPOT');m.g.position.set(-3,0,-1);DEPOT.sc.add(m.g);DEPOT.bus=m;
+  const d=wear(S.id).dirt;m.pm.color.lerp(_dirtC,d/100*.5);if((PROG.metal||{})[S.id]){m.pm.metalness=.6;m.pm.clearcoat=1}
+  DEPOT.cups.clear();const n=Object.keys(PROG.ach||{}).length,gold=std({color:'#ffd21f',roughness:.2,metalness:.9});
+  for(let i=0;i<Math.min(n,12);i++){const g=new T.Group();g.position.set(10.1+(i%6)*.4,1.83+(i>5?-.9:0),-11.15);mk(G.cyl,gold,.06,.04,.06,0,.02,0,g);mk(G.cyl8,gold,.02,.12,.02,0,.1,0,g);mk(G.cone,gold,.09,.14,.09,0,.24,0,g).rotation.x=Math.PI;DEPOT.cups.add(g)}}
+function goDepot(){if(FOOT.on)return;buildDepot();MODE='depot';show(null);FOOT.on=true;FOOT.inShop={kind:'depot',room:DEPOT.room};
+  FOOT.mesh=personMesh(FOOTLOOK,'stand');DEPOT.sc.add(FOOT.mesh);FOOT.x=0;FOOT.z=8;FOOT.ry=0;FOOT.jy=0;footUI.joy.style.display=isTouch?'block':'none';resetView();
+  say('Your depot: wash the bus, buy a spare fuel can, fix it in the workshop, or see your trophies.')}
+function depotExit(){if(FOOT.mesh){DEPOT.sc.remove(FOOT.mesh);disposeMesh(FOOT.mesh);FOOT.mesh=null}FOOT.on=false;FOOT.inShop=null;FOOT.panel=false;footUI.panel.style.display='none';footUI.joy.style.display='none';footBtn(null);MODE='menu';goMenu()}
+function depotWash(){const id=(BUSES.find(x=>x.id===PROG.bus)||BUSES[0]).id,w=wear(id);if(w.dirt<1){say('The bus is already clean');return}if((PROG.bank||0)<10){say('You need $10 for the wash','bad');return}
+  PROG.bank-=10;w.dirt=0;saveProg();DEPOT.washT=3;burst&&burst(1.6,.12,1400,'bandpass');say('Brushes on! Your bus is sparkling clean.','good')}
+function roomWalk(nx,nz,dt){const R=FOOT.inShop.room,cb=R.cb;FOOT.x=clamp(nx,cb[0]+.6,cb[1]-.6);FOOT.z=clamp(nz,cb[2]+.4,cb[3]-1.2);
+  if(DEPOT.bus&&R===DEPOT.room){const bx=FOOT.x+3,bz=FOOT.z+1,S=DEPOT.bus.spec,ex=S.Wd/2+.35-Math.abs(bx),ez=S.L/2+.35-Math.abs(bz);if(ex>0&&ez>0){if(ex<ez)FOOT.x+=Math.sign(bx||1)*ex;else FOOT.z+=Math.sign(bz||1)*ez}}
+  const zi=R.zones.findIndex(z=>Math.hypot(z.x-FOOT.x,z.z-FOOT.z)<z.r);footBtn(zi<0?null:'zone:'+zi,zi<0?'':R.zones[zi].l());if(zi<0&&FOOT.panel){footUI.panel.style.display='none';FOOT.panel=false}
+  if(DEPOT.washT>0){DEPOT.washT-=dt;for(const b of DEPOT.brush)b.rotation.y+=dt*12;if(DEPOT.washT<=0&&DEPOT.bus){const S=DEPOT.bus.spec;DEPOT.bus.pm.color.set((PROG.paints||{})[S.id]||S.paint||'#f2b705')}}}
+function useFuelCan(){if(!(PROG.fuelCan>0))return false;PROG.fuelCan--;BUS.fuel=25;saveProg();say('You used your spare fuel can: 25% in the tank','good');return true}
+
+/* ---- missions ---- */
+const MIS={cur:null,offer:null,next:rnd(80,140),id:0};
+const misUI=(()=>{const c=document.createElement('div');c.style.cssText='position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:32;width:min(420px,calc(100vw - 24px));background:rgba(14,20,28,.95);color:#fff;border-radius:16px;padding:14px 16px;font:500 15px '+FONT+';display:none;box-shadow:0 10px 30px rgba(0,0,0,.45);border:2px solid #ffd21f';
+  document.body.appendChild(c);const st=document.createElement('div');st.style.cssText='position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:29;background:rgba(255,210,31,.95);color:#111;border-radius:12px;padding:6px 12px;font:800 14px '+FONT+';display:none;white-space:nowrap';document.body.appendChild(st);return {c,st}})();
+const MKINDS={school:{t:'🎒 School trip',r:25,n:10,d:(a,b)=>'A class and their teacher are waiting at '+a+'. Take all of them to '+b+'.'},
+  wedding:{t:'💐 Wedding party',r:35,n:6,d:(a,b)=>'A wedding party is waiting at '+a+' for the ride to '+b+'. Keep it smooth: the bonus halves if comfort drops below 70%.'},
+  football:{t:'⚽ Football crowd',r:25,n:10,d:(a,b)=>'Fans in red are waiting at '+a+' to get to '+b+' for kick-off.'},
+  breakdown:{t:'🔧 Breakdown!',r:15,d:()=>'The engine warning light is on and the bus is limping at 20 km/h. Stop somewhere safe, put the park brake on, get out and fix it at the back of the bus.'}};
+function misTarget(){return (W.stops||[]).find(s=>s.state==='ahead'&&!s.terminus&&s.L&&W.legs.includes(s.L)&&(s.L!==BUS.leg||s.s>(BUS.s||0)+70)&&s.L.blocks.some(b=>s.s>=b.s0-1&&s.s<=b.s1+1))}
+function offerMission(){const kind=Math.random()<.22?'breakdown':pick(['school','wedding','football']),K=MKINDS[kind];
+  if(kind==='breakdown'){MIS.cur={kind,id:++MIS.id};misCard(K.t,K.d(),'Fix it for $'+K.r,false);MIS.offer=null;SFX.buzz&&SFX.buzz();setTimeout(()=>{if(MIS.cur&&MIS.cur.kind==='breakdown'&&!MIS.offer)misUI.c.style.display='none'},7000);return}
+  const st=misTarget();if(!st)return;const last=LV.cycle?st.idx+2:LV.stops-1,dest=Math.min(st.idx+2,last);if(dest<=st.idx)return;
+  const dn=(W.stops.find(s=>s.idx===dest)||{}).name||W.names[dest%W.names.length];
+  MIS.offer={kind,st,dest,dn,t:16};misCard(K.t,K.d(st.name,dn),'Bonus $'+K.r,true)}
+function misCard(title,desc,rew,ask){const c=misUI.c;c.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font:900 18px '+FONT+'">'+title+'</b><span style="color:#ffd21f;font-weight:900">'+rew+'</span></div><div style="margin:8px 0 10px;opacity:.9">'+desc+'</div>'+
+  (ask?'<div style="display:flex;gap:8px"><button type="button" id="misY" style="flex:1;border:0;border-radius:10px;padding:9px;background:#2adf6a;color:#111;font:800 15px '+FONT+'">Accept (Y)</button><button type="button" id="misN" style="flex:1;border:0;border-radius:10px;padding:9px;background:#2b3440;color:#fff;font:700 15px '+FONT+'">Skip (N)</button></div>':'');
+  c.style.display='block';if(ask){$('misY').onclick=()=>misAnswer(true);$('misN').onclick=()=>misAnswer(false)}}
+function misAnswer(yes){const o=MIS.offer;MIS.offer=null;misUI.c.style.display='none';if(!o)return;if(!yes){say('Maybe next time');return}
+  const K=MKINDS[o.kind],st=o.st,L=st.L,b=L.blocks.find(bb=>st.s>=bb.s0-1&&st.s<=bb.s1+1),id=++MIS.id;if(!b)return;
+  for(let i=0;i<K.n;i++){let lk;if(o.kind==='school'){lk=makeLook(i?'child':'adult');if(!i)lk.acc.push('lanyard')}else if(o.kind==='wedding'){lk=makeLook('adult');lk.acc.push('suit');if(i===0){lk.shirt='#ffffff';lk.pants='#ffffff';lk.hs='long'}}else{lk=makeLook(pick(['adult','student']));lk.shirt='#c1121f'}
+    lk.mission=id;const m=personMesh(lk,'stand');m.position.set(8.25+(i%2)*.65,.16,-(st.s+9+i*.5));m.rotation.y=Math.PI/2;add(L,b,m);st.waiting.push({dest:o.dest,type:lk.type||'adult',look:lk,fig:m,group:true})}
+  MIS.cur={kind:o.kind,id,st,dest:o.dest,dn:o.dn,n:K.n,got:0,minC:100};say(K.t+' accepted: pick them up at '+st.name,'good');SFX.chime()}
+function misDone(ok,why){const c=MIS.cur;if(!c)return;MIS.cur=null;misUI.st.style.display='none';
+  if(!ok){say('Mission failed: '+why,'bad');return}let r=MKINDS[c.kind].r;if(c.kind==='wedding'&&c.minC<70){r=Math.round(r/2);why+=' (comfort dipped, half bonus)'}
+  RUN.cash+=r;RUN.missions=(RUN.missions||0)+1;say('Mission complete! '+why+'  +$'+r,'good');SFX.chime();[523,659,784].forEach((f,i)=>tone(f,.2,'triangle',.09,1,i*.15))}
+function missionFrame(dt){
+  if(MODE!=='drive'){if(MIS.offer||MIS.cur){MIS.offer=null;MIS.cur=null;misUI.c.style.display='none';misUI.st.style.display='none'}return}
+  if(MIS.offer){MIS.offer.t-=dt;if(MIS.offer.t<=0)misAnswer(false);return}
+  const c=MIS.cur;
+  if(c){if(c.kind==='breakdown'){misUI.st.textContent='🔧 Engine fault: stop, get out and fix it at the back';misUI.st.style.display='block';return}
+    const on=BUS.riders.filter(r=>r.look&&r.look.mission===c.id).length;if(on&&c.kind==='wedding')c.minC=Math.min(c.minC,BUS.comfort);
+    misUI.st.textContent=MKINDS[c.kind].t+': '+(on?on+' on board → '+c.dn:c.got?c.got+'/'+c.n+' delivered':'pick up at '+c.st.name);misUI.st.style.display='block';
+    if(c.st.state!=='ahead'&&!on&&!c.got&&!c.st.waiting.some(w=>w.look&&w.look.mission===c.id))misDone(false,'the group was left behind');return}
+  if(LV.lesson)return;MIS.next-=dt;if(MIS.next<=0){MIS.next=rnd(150,260);offerMission()}}
+addEventListener('keydown',e=>{if(MODE==='drive'&&MIS.offer&&(e.code==='KeyY'||e.code==='KeyN')){misAnswer(e.code==='KeyY');e.preventDefault()}});
+{const al=alighted;alighted=function(r,tip){const out=al(r,tip);const c=MIS.cur;if(c&&r&&r.look&&r.look.mission===c.id){c.got++;if(c.got>=c.n)misDone(true,'Everyone got to '+c.dn)}return out}}
+{const sr=setupRun;setupRun=function(...a){const out=sr(...a);MIS.cur=null;MIS.offer=null;MIS.next=rnd(80,140);misUI.c.style.display='none';misUI.st.style.display='none';return out}}
+function breakdownLimp(){if(MIS.cur&&MIS.cur.kind==='breakdown'&&MODE==='drive'&&BUS.v>5.6)BUS.v=5.6}
+function fixEngineNear(x,s){if(!(MIS.cur&&MIS.cur.kind==='breakdown'))return false;const S=BUS.spec;return Math.hypot(x-(BUS.x||0),s-((BUS.s||0)-S.L/2-.9))<1.9}
+function fixEngine(){if(FOOT.busy)return;FOOT.busy=true;animAct(FOOT.mesh,'reach',1.6);say('Fixing the engine…');[0,400,800,1200].forEach(t=>setTimeout(()=>tone(320+Math.random()*200,.05,'square',.04),t));
+  setTimeout(()=>{FOOT.busy=false;if(MIS.cur&&MIS.cur.kind==='breakdown')misDone(true,'The engine runs again')},1700)}
+
+// menu and results buttons
+{const g=$('mGarage');if(g){const b=document.createElement('button');b.id='mDepot';b.type='button';b.textContent='Depot';g.after(b);b.onclick=()=>{au();goDepot()}}
+ const rm=$('rMenu');if(rm){const b=document.createElement('button');b.id='rDepot';b.type='button';b.textContent='Depot';rm.before(b);b.onclick=()=>{au();goMenu();setTimeout(goDepot,50)}}}
+{const st0=step;step=function(dt){st0(dt);breakdownLimp()}}
 
 function frame(now){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
@@ -5396,7 +5507,7 @@ $('upd').onclick=doUpdate;
 $('nUpd').onclick=()=>{au();if(UPD.latest&&UPD.latest.newer)doUpdate();else checkUpdate()};
 $('mNews').onclick=openNews;$('nBack').onclick=()=>show('sMenu');
 setInterval(checkUpdate,60000);setTimeout(checkUpdate,4000);addEventListener('focus',checkUpdate);
-window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,PROG,get MODE(){return MODE},get LV(){return LV},dbg:{ANIM,animAct,LIFE,lostNow:()=>{_lostT=0},lifeBlock,lifeAction,benchNear,FOOT,footAction,shopRoom,SHOPPERS,CAMI,applyTex,TEXQ,PB,ENV,applyFx,M,groundMat,scene,W,cam,skyU,FXM,sky,busModel,carModel,T,CITYD,DM,FXQ,FXT,REF,BCUBE,setTime:(h,w)=>setTime(h,w),setSurface:()=>setSurface(),nextCam:()=>nextCam(),PEDS,knock,R,step,busFrame,toggleKneel,spawnEmergency,UPGRADES,INP,routeChain,toL,toW,nextStop,inBay,needsStop,toggleDoors,wantTicket,TICKETS,LANES,CURB,dentAt,lvById,startEngine,toggleRamp,toggleSaloon,moreBlock,shiftM,toggleCruise,cycleRet,setSign,wear,dailyLevel,ACH,variants,setupRun,goMenu,openGarage,EV,evPick,routeEvent,cashStep,changePick,stumbleStep,cycleWip,toggleDemist,flashHead,hornDown,hornUp,rearCam:()=>RCAM,divBlock,divStep,bigMap,gpsZoom,radioToggle,lessonLevel,padStep,CABR,CIN,rankOf,chal,afterRun53,renderCareer53,medalFor,railBlock,railStep,v52Block,ruleStep52,trafficStep,addAgent,seasonBlock},get BUILD(){return BUILD},sellTicket,nextCam,setInd};
+window.RR={RUN,BUS,W,saveCk,checkUpdate,endRun,startLevel,LEVELS,ENDLESS,BUSES,PROG,get MODE(){return MODE},get LV(){return LV},dbg:{MIS,offerMission,misAnswer,goDepot,depotExit,DEPOT,ANIM,animAct,LIFE,lostNow:()=>{_lostT=0},lifeBlock,lifeAction,benchNear,FOOT,footAction,shopRoom,SHOPPERS,CAMI,applyTex,TEXQ,PB,ENV,applyFx,M,groundMat,scene,W,cam,skyU,FXM,sky,busModel,carModel,T,CITYD,DM,FXQ,FXT,REF,BCUBE,setTime:(h,w)=>setTime(h,w),setSurface:()=>setSurface(),nextCam:()=>nextCam(),PEDS,knock,R,step,busFrame,toggleKneel,spawnEmergency,UPGRADES,INP,routeChain,toL,toW,nextStop,inBay,needsStop,toggleDoors,wantTicket,TICKETS,LANES,CURB,dentAt,lvById,startEngine,toggleRamp,toggleSaloon,moreBlock,shiftM,toggleCruise,cycleRet,setSign,wear,dailyLevel,ACH,variants,setupRun,goMenu,openGarage,EV,evPick,routeEvent,cashStep,changePick,stumbleStep,cycleWip,toggleDemist,flashHead,hornDown,hornUp,rearCam:()=>RCAM,divBlock,divStep,bigMap,gpsZoom,radioToggle,lessonLevel,padStep,CABR,CIN,rankOf,chal,afterRun53,renderCareer53,medalFor,railBlock,railStep,v52Block,ruleStep52,trafficStep,addAgent,seasonBlock},get BUILD(){return BUILD},sellTicket,nextCam,setInd};
 function boot(data){
   if(data&&data.prog)Object.assign(PROG,data.prog);
   setSound();applySettings();goMenu();
