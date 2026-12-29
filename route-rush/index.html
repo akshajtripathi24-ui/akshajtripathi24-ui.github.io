@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Route Rush</title>
-<meta name="rr-build" content="20261229164028">
-<meta name="rr-version" content="5.7">
+<meta name="rr-build" content="20261229171601">
+<meta name="rr-version" content="5.8">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b2a31">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1012,6 +1012,7 @@ function personGeo(L,pose){
     for(const s of [-1,1]){A(PG.arm,L.shirt,s*.225,1.13,0,1,1,1,0,0,s*.07);A(PG.hand,L.skin,s*.25,.8,0)}
   }
   A(PG.neck,L.skin,0,hy-.13,zt);A(PG.head,L.skin,0,hy,zt,1,1.12,1.05);
+  for(const ex of [-.036,.036])A(G.sph8,'#1b1b1b',ex,hy+.018,zt-.1,.014,.016,.01);A(G.sph8,L.skin,0,hy-.012,zt-.112,.017,.022,.02); // eyes and a nose
   if(L.hs!=='bald'){A(PG.hair,L.hair,0,hy+.02,zt+.012,1.04,1.05,1.06);if(L.hs==='long')A(G.box,L.hair,0,hy-.12,zt+.08,.2,.28,.08);if(L.hs==='bun')A(G.sph8,L.hair,0,hy+.06,zt+.12,.06,.06,.06)}
   const a=L.acc;
   if(wc){const F='#2b2f36',Ty='#111317';for(const s of [-1,1]){A(G.cyl,Ty,s*.31,.3,.08,.3,.035,.3,0,0,Math.PI/2);A(G.cyl,'#9aa3a8',s*.34,.3,.08,.25,.01,.25,0,0,Math.PI/2);A(G.cyl,Ty,s*.2,.07,-.42,.07,.03,.07,0,0,Math.PI/2);A(G.box,F,s*.22,.62,.05,.03,.03,.5);A(G.box,F,s*.22,.7,.27,.03,.45,.03)}
@@ -1665,14 +1666,14 @@ function carTemplate(kind){
     B.add(B.temp(extrudeSide(s,w,.05)),P,mx(0,0,0));
     B.add(B.temp(extrudeSide(cabinProfile(-len/2+.6,-len/2+1.25,-len/2+1.95,-len/2+1.95,1.32,2.05),w+.02,0)),M.cglass,mx(0,0,0));
     B.box(M.trim,w+.04,.22,len-.2,0,.42,0);B.box(M.white,.5,.12,.02,0,.62,len/2+.01,0,false);
-    wheel(-len/2+1.05,.36,w/2-.12);wheel(len/2-1.1,.36,w/2-.12);lights(-len/2,len/2,.88,w/2);
+    wheel(-len/2+1.05,.36,w/2-.12);wheel(len/2-1.1,.36,w/2-.12);lights(-len/2,len/2,.88,w/2);carDetails(B,kind,len,w,.32,null);
   }else if(kind==='truck'){
     len=7.6;w=2.35;h=3.2;
     B.add(rbox(w,2.1,1.9,.12),P,mx(0,1.5,-len/2+.95));
     B.box(M.cglass,w-.15,.8,.04,0,2.02,-len/2-.01,0,false);for(const sd of [-1,1])B.box(M.cglass,.04,.6,.8,sd*(w/2+.005),2,-len/2+.7,0,false);
     B.add(rbox(w+.1,2.75,5.4,.06),M.white,mx(0,1.95,len/2-2.7));B.box(M.trim,w,.16,6.4,0,.6,.4);
     B.box(M.trim,w-.4,.5,.06,0,.95,-len/2-.01,0,false);
-    wheel(-len/2+1.15,.48,w/2-.16);wheel(len/2-1.5,.48,w/2-.16);wheel(len/2-2.6,.48,w/2-.16);lights(-len/2,len/2,.8,w/2,.4);
+    wheel(-len/2+1.15,.48,w/2-.16);wheel(len/2-1.5,.48,w/2-.16);wheel(len/2-2.6,.48,w/2-.16);lights(-len/2,len/2,.8,w/2,.4);carDetails(B,kind,len,w,.36,null);
   }else{
     const D={sedan:[4.55,1.82,.26,.98,.82,.36,1.44],hatch:[4.05,1.78,.26,.98,.84,.35,1.48],suv:[4.75,1.92,.38,1.18,1.02,.42,1.78],taxi:[4.6,1.82,.26,.98,.82,.36,1.44],pickup:[5.3,1.95,.42,1.18,1.06,.44,1.85]}[kind];
     let y0,belt,hood,ar,roof;[len,w,y0,belt,hood,ar,roof]=D;h=roof;
@@ -1688,6 +1689,7 @@ function carTemplate(kind){
     for(const sd of [-1,1])B.box(M.trim,.1,.08,.16,sd*(w/2+.04),belt+.06,a+.15);
     wheel(zf,.34,w/2-.12);wheel(zr,.34,w/2-.12);lights(-len/2,len/2,hood-.18,w/2);
     if(kind==='taxi'){B.add(rbox(.7,.2,.3,.05),M.white,mx(0,roof+.08,.1));B.box(M.trim,.72,.04,.32,0,roof-.01,.1)}
+    carDetails(B,kind,len,w,y0,belt,hood,a,b,d);
   }
   const g=new T.Group(),inner=new T.Group();g.add(inner);
   const map=B.flush(inner,null,false);
@@ -1849,7 +1851,7 @@ function sec(model,parent,z0,z1,isFront,isRear,doors,axles){
   if(S.seats==='airport')for(const z of [z0+3.2,z0+7.6])IB.add(rbox(.7,1.1,1.3,.05),M.metal,mx(-hw+.45,fl+.55,z),false);
   layoutSeats(model,parent,IB,z0,z1,fl,isFront,isRear,doors,axles,0);
   if(two)layoutSeats(model,parent,IB,z0,z1,fl2,false,isRear,[],[],1);
-  secDetails(model,parent,EB,IB,{z0,z1,isFront,isRear,doors,axles,doorTop,archTop,nose});
+  {const _c={z0,z1,isFront,isRear,doors,axles,doorTop,archTop,nose};secDetails(model,parent,EB,IB,_c);secInterior(model,parent,EB,IB,_c)}
   const em=EB.flush(parent,null),im2=IB.flush(parent,null);for(const m of im2.values())m.castShadow=false;
   model.secs.push({g:parent,paint:em.get(pm),ws:em.get(model.ws),z0,z1});
 }
@@ -3588,7 +3590,7 @@ function afterRun5(ok){
 // ---- hooks ----
 function step5(dt){wearStep(dt);gearStep(dt);tempStep(dt);idleStep(dt);glassStep(dt);signStep();depotStep();breakStep(dt);
   if(BUS.engOn&&!BUS.sign&&!RUN.signHint&&RUN.t>3){RUN.signHint=1;say('Set the destination sign ('+kh('Enter','More → Sign')+')','warn')}}
-function frame5(dt){flashFrame(dt);glassFrame();stepLightFrame();rippleFrame(dt);if(BUS.model&&BUS.model!==RUN.dirtM){RUN.dirtM=BUS.model;applyDirt()}}
+function frame5(dt){flashFrame(dt);glassFrame();stepLightFrame();rippleFrame(dt);stopButtonFrame();stopScreenFrame(dt);FLAGT.value+=dt;if(BUS.model&&BUS.model!==RUN.dirtM){RUN.dirtM=BUS.model;applyDirt()}}
 $('mGu').onclick=()=>shiftM(1);$('mGd').onclick=()=>shiftM(-1);$('mCru').onclick=toggleCruise;$('mRet').onclick=cycleRet;$('mFlash').onclick=flashHead;$('mWip').onclick=cycleWip;$('mDem').onclick=toggleDemist;$('mSign').onclick=setSign;$('mRear').onclick=()=>toggleDoors(true);
 function isFrontDoor(d){if(d.front===undefined){const S=BUS.spec,z=-S.L/2+S.doors[0][0];d.front=Math.abs(d.z0-z)<S.doors[0][1]}return d.front}
 
@@ -4211,8 +4213,15 @@ function divStep(dt){
 {const ms=moreStep;moreStep=function(dt){ms(dt);if(MODE==='drive')divStep(dt)}}
 
 /* ===== versions and the update log ("What's new") ===== */
-const VERSION='5.7';
+const VERSION='5.8';
 const NEWS=[
+ {v:'5.8',d:'29 December 2026',t:'More details',items:[
+  'Inside the bus: adverts along the ceiling, a route map at the back, a yellow stand-behind-the-line marking, a wheelchair-space sticker, a priority seat sign, CCTV domes, a fire extinguisher, a card reader and buttons on the driver\'s dashboard',
+  'The stop buttons on the poles light up when someone has pressed for the next stop',
+  'Bus stops: a timetable in every shelter, route numbers under the stop sign, and an arrival screen that counts down as you come',
+  'Traffic: door seams and handles, wipers, number plates and exhaust pipes on the cars, and a driver in every moving car (parked cars stay empty)',
+  'Buildings: balconies, fire escapes, drainpipes, window sills, rooftop railings, striped shop awnings and flags that wave in the wind',
+  'Polish: faces on people, collars, base plates and glass bowls on the lamp posts, and guards round the street trees']},
  {v:'5.7',d:'29 December 2026',t:'Small details',items:[
   'New wheels on every bus and car: rounded tyres with tread you can see turning and lettering on the sidewalls, rims with real holes (steel on buses, five-spoke alloys on cars), wheel nuts, a chrome hub cap, and brake discs and calipers behind',
   'Rubber trim round the wheel arches and mud flaps behind the wheels. Worn tyres look worn, and new tyres from the garage look new',
@@ -4748,9 +4757,10 @@ farMat.customProgramCacheKey=()=>'far1';
 function dressDensity(){return (PROG.gfx==='low'?.4:lowGPU?.6:1)}
 const _dm=new T.Matrix4(),_dq=new T.Quaternion(),_de=new T.Euler(),_ds=new T.Vector3(),_dp=new T.Vector3(),_dc=new T.Color();
 function dressBlock(L,b){
-  const items={ac:[],vent:[],dish:[],wac:[],fbox:[],flower:[],far:[]},dens=dressDensity();
+  const items={ac:[],vent:[],dish:[],wac:[],fbox:[],flower:[],far:[],pipe:[],sill:[],slab:[],rail:[],iron:[],fpole:[],flag:[]},dens=dressDensity();
   const put=(list,P,x,y,z,sx,sy,sz,col,ry=0,rx=0)=>{_de.set(rx,ry,0,'YXZ');_dq.setFromEuler(_de);_dm.compose(_dp.set(x,y,z),_dq,_ds.set(sx,sy,sz));list.push([P?P.clone().multiply(_dm):_dm.clone(),col])};
   for(const q of DRESSQ.splice(0)){const P=mx(q.cx,0,q.cz,1,1,1,q.ry),top=q.h+.3,hx=q.d/2-1.6,hz=q.w/2-1.6;if(hx<.5||hz<.5)continue;
+    bldExtras(q,P,put,items,dens);
     const n=Math.round(clamp(q.w*q.d/55,1,9)*dens);
     for(let i=0;i<n;i++){const r=Math.random(),x=rnd(-hx,hx),z=rnd(-hz,hz);
       if(r<.5){const sy=rnd(.75,1.05);put(items.ac,P,x,top+sy/2,z,rnd(1,1.6),sy,rnd(.9,1.3),_dc.set(pick(['#c9ccce','#b7bcc0','#d9dcde','#a9b0b5'])).getHex(),pick([0,Math.PI/2]))}
@@ -4772,6 +4782,7 @@ function dressBlock(L,b){
     if(im.instanceColor)im.instanceColor.needsUpdate=true;im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;im.castShadow=!!shadow;im.receiveShadow=true;add(L,b,im)};
   mk1(DG.box,DM.ac,items.ac,!lowGPU);mk1(DG.vent,DM.vent,items.vent);mk1(DG.dish,DM.dish,items.dish);mk1(DG.box,DM.wac,items.wac);
   mk1(DG.box,DM.fbox,items.fbox);mk1(DG.bloom,DM.flower,items.flower);mk1(DG.box,farMat,items.far);
+  mk1(DG.vent,MD.pipe,items.pipe);mk1(DG.box,MD.sill,items.sill);mk1(DG.box,MD.sill,items.slab,true);mk1(G.vplane,MD.rail,items.rail);mk1(DG.box,MD.iron,items.iron,true);mk1(DG.vent,M.pole,items.fpole);mk1(FLAGGEO,flagMat,items.flag);
 }
 {const mb=moreBlock;moreBlock=function(L,b){mb(L,b);dressBlock(L,b)}}
 
@@ -4956,6 +4967,112 @@ function rippleFrame(dt){const on=ENV.rain>0&&!(ENV.snow>0)&&MODE!=='menu';RIP.m
   for(let i=0;i<RIP.n;i++){const q=RIP.p[i];q.t+=dt*1.6;if(q.t>1){q.t=0;const a=Math.random()*6.28,r=3+Math.random()*24;q.x=cam.position.x+Math.cos(a)*r;q.z=cam.position.z+Math.sin(a)*r;q.y=Math.random()<.5?.012:.17}
     const s=.04+q.t*.26;_dm.compose(_dp.set(q.x,q.y,q.z),_dq.set(0,0,0,1),_ds.set(s,1,s));RIP.m.setMatrixAt(i,_dm);RIP.m.setColorAt(i,_dc.setScalar((1-q.t)*ENV.rain))}
   RIP.m.instanceMatrix.needsUpdate=true;if(RIP.m.instanceColor)RIP.m.instanceColor.needsUpdate=true}
+
+/* ===== More details (5.8): inside the bus, bus stops, traffic, buildings, and polish ===== */
+const MD=(()=>{
+  // one sticker sheet: the route strip, the yellow-line notice, the wheelchair space and the priority seat sign
+  const W=1024,H=256,[c,g]=canvas(W,H);g.fillStyle='#ffffff';g.fillRect(0,0,W,64);g.fillStyle='#1d3557';g.fillRect(0,0,W,6);g.fillStyle='#e63946';g.fillRect(40,30,W-80,5);
+  const stops=['Depot','Market Sq','Library','Riverside','City Hall','Museum','Station Rd','Hospital','Park Lane','Cathedral'];
+  stops.forEach((n,i)=>{const x=40+i*(W-80)/9;g.fillStyle='#fff';g.beginPath();g.arc(x,32,8,0,7);g.fill();g.lineWidth=3;g.strokeStyle='#e63946';g.stroke();g.fillStyle='#1d3557';g.font='700 13px '+FONT;g.textAlign='center';g.fillText(n,x,58)});
+  g.fillStyle='#111';g.fillRect(0,64,512,64);g.fillStyle='#ffd21f';g.font='900 22px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('PLEASE STAND BEHIND THE LINE',256,97);
+  g.fillStyle='#1d6fb8';g.fillRect(512,64,128,128);g.fillStyle='#fff';g.beginPath();g.arc(578,90,10,0,7);g.fill();g.lineWidth=9;g.strokeStyle='#fff';g.beginPath();g.moveTo(578,102);g.lineTo(578,140);g.lineTo(606,140);g.lineTo(614,166);g.stroke();g.beginPath();g.arc(572,152,22,.4,4.6);g.stroke();
+  g.fillStyle='#1d3557';g.fillRect(640,64,256,96);g.fillStyle='#fff';g.font='900 24px '+FONT;g.fillText('PRIORITY SEAT',768,96);g.font='600 13px '+FONT;g.fillText('Please give up this seat',768,124);g.fillText('to someone who needs it',768,142);
+  const sheet=std({map:tex(c,1),roughness:.6,polygonOffset:true,polygonOffsetFactor:-2,side:T.DoubleSide});
+  const uv=(x,y,w,h)=>[x/W,1-(y+h)/H,(x+w)/W,1-y/H];
+  // timetable poster and route-number plate for the stops
+  const tt=(()=>{const[c2,g2]=canvas(256,384);g2.fillStyle='#f7f7f2';g2.fillRect(0,0,256,384);g2.fillStyle='#1d3557';g2.fillRect(0,0,256,54);g2.fillStyle='#fff';g2.font='900 22px '+FONT;g2.textAlign='center';g2.fillText('TIMETABLE',128,36);
+    g2.fillStyle='#1d3557';g2.font='700 13px '+FONT;g2.textAlign='left';for(let r=0;r<14;r++){const y=78+r*21;g2.fillText(String(6+r).padStart(2,'0'),14,y);for(let k=0;k<4;k++)g2.fillText(String((k*15+(r*7)%15)).padStart(2,'0'),62+k*46,y);g2.fillStyle='rgba(0,0,0,.08)';g2.fillRect(8,y+5,240,1);g2.fillStyle='#1d3557'}
+    return std({map:tex(c2,1),roughness:.5,side:T.DoubleSide})})();
+  const chips=(()=>{const[c2,g2]=canvas(256,96);g2.fillStyle='#ffffff';g2.fillRect(0,0,256,96);g2.font='900 34px '+FONT;g2.textAlign='center';g2.textBaseline='middle';
+    [['10','#e63946'],['22','#1d6fb8'],['47','#2a9d8f'],['N5','#222']].forEach(([t,col],i)=>{g2.fillStyle=col;g2.fillRect(8+i*62,14,56,68);g2.fillStyle='#fff';g2.fillText(t,36+i*62,50)});return std({map:tex(c2,1),roughness:.5,side:T.DoubleSide})})();
+  // balcony / fire-escape railing: bars with see-through gaps
+  const rail=(()=>{const[c2,g2]=canvas(128,64);g2.clearRect(0,0,128,64);g2.fillStyle='#2a2d31';g2.fillRect(0,0,128,6);g2.fillRect(0,58,128,6);for(let x=0;x<128;x+=10)g2.fillRect(x,0,3,64);
+    return std({map:tex(c2,1,1),alphaTest:.5,side:T.DoubleSide,roughness:.5,metalness:.6})})();
+  const BTN=['#e63946','#2a9d8f','#ffd21f','#1d6fb8','#dddddd','#2b2d42'].map(col=>std({color:col,emissive:col,emissiveIntensity:.15,roughness:.4}));
+  const SKIN=SKINS.map(col=>std({color:col,roughness:.8})),SHIRT=SHIRTS.slice(0,10).map(col=>std({color:col,roughness:.85}));
+  return {sheet,uv,tt,chips,rail,BTN,SKIN,SHIRT,iron:std({color:'#2b2e32',roughness:.55,metalness:.6}),pipe:std({color:'#5d6166',roughness:.5,metalness:.5}),sill:std({color:'#e9e3d6',roughness:.8}),
+    red:std({color:'#c1121f',roughness:.4,metalness:.2}),cam:std({color:'#121315',roughness:.15,metalness:.5}),reader:std({color:'#ffd21f',roughness:.5}),line:std({color:'#ffd21f',roughness:.6,polygonOffset:true,polygonOffsetFactor:-2})}})();
+const STOPSCR=[],FLAGT={value:0};
+
+/* inside the bus */
+function secInterior(model,parent,EB,IB,c){
+  const S=model.spec,{Wd,fl}=S,hw=Wd/2,two=S.decks===2,{z0,z1,isFront,isRear}=c,len=z1-z0;
+  const decks=[[fl,two?fl2Of(S)-.12:S.wt+.08]];if(two&&!S.open)decks.push([fl2Of(S),S.H-.42+.06]);
+  for(const [fy,cy] of decks){
+    for(const sd of [-1,1])for(let z=z0+(isFront?3.1:.9);z<z1-1.1;z+=1.5)IB.add(G.vplane,M.adLit,mx(sd*(hw-.26),cy-.15,z,.64,.21,1,sd>0?-Math.PI/2:Math.PI/2,.35),false,null,adUV(Math.random()*4|0));
+    for(const z of [z0+len*.3,z0+len*.72])IB.add(G.sph8,MD.cam,mx(0,cy-.03,z,.07,.05,.07),false)}
+  if(isRear&&!(two&&S.open))IB.add(G.vplane,MD.sheet,mx(0,decks[0][1]-.27,z1-.22,Wd-.7,.24,1,Math.PI),false,null,MD.uv(0,0,1024,64));
+  if(isFront){const zf=z0,mt=S.front==='coach'?1.12:S.front==='school'?1.48:1.02,dx=-hw+.64;
+    IB.add(G.plane,MD.line,mx(0,fl+.004,zf+2.15,Wd-.6,1,.06),false);IB.add(G.plane,MD.sheet,mx(0,fl+.005,zf+2.3,1.1,1,.14,Math.PI),false,null,MD.uv(0,64,512,64));
+    IB.add(G.plane,MD.sheet,mx(hw-.62,fl+.005,zf+len*.5,.55,1,.55),false,null,MD.uv(512,64,128,128));
+    IB.add(G.vplane,MD.sheet,mx(-hw+.12,fl+1.4,zf+3.2,.4,.15,1,Math.PI/2),false,null,MD.uv(640,64,256,96));
+    IB.add(G.cyl,MD.red,mx(-hw+.22,fl+.25,zf+2.05,.06,.38,.06),false);IB.add(G.cyl8,M.dark,mx(-hw+.22,fl+.47,zf+2.05,.02,.06,.02),false);
+    IB.box(MD.reader,.13,.17,.07,hw-.42,fl+1.15,zf+1.4,0,false);IB.box(M.lcd,.08,.05,.01,hw-.42,fl+1.19,zf+1.36,0,false);
+    for(let r=0;r<2;r++)for(let k=0;k<5;k++)IB.box(MD.BTN[(r*5+k)%MD.BTN.length],.045,.022,.035,dx-.2+k*.1,mt+.18,zf+.53+r*.07,0,false)}
+}
+// the stop buttons light up once someone has pressed for the next stop
+function stopButtonFrame(){const lit=(W.stops||[]).some(s=>s.req&&s.state!=='served');const want=lit?2.4:.3;M.stopBtn.emissiveIntensity+=(want-M.stopBtn.emissiveIntensity)*.2}
+
+/* bus stops: a timetable in the shelter, route numbers under the sign, and an arrival screen that counts down */
+{const ms=makeStop;makeStop=function(B,L,b,s0){const st=ms(B,L,b,s0),zc=-(st.s+8);
+  B.add(G.vplane,MD.tt,mx(11.0,1.45,zc+1.1,.5,.75,1,-Math.PI/2),false);
+  B.add(G.vplane,MD.chips,mx(7.45,2.08,-(st.s+st.len-1),.62,.23,1),false);
+  if(!st.terminus){const[c,g]=canvas(256,64),tx=tex(c,1),m=new T.Mesh(G.vplane,new T.MeshBasicMaterial({map:tx,toneMapped:false,side:T.DoubleSide}));m.material.userData.own=1;
+    m.position.set(9.62,2.28,zc);m.scale.set(.78,.2,1);m.rotation.y=-Math.PI/2;add(L,b,m);
+    const box=mk(G.box,M.dark,.08,.26,.84,9.66,2.28,zc,null);add(L,b,box);STOPSCR.push({st,g,tx,last:''})}
+  return st}}
+let _scrT=0;
+function stopScreenFrame(dt){_scrT-=dt;if(_scrT>0)return;_scrT=.5;
+  for(let i=STOPSCR.length-1;i>=0;i--){const S=STOPSCR[i],st=S.st;if(!st.L||W.legs.indexOf(st.L)<0||st.state==='served'){STOPSCR.splice(i,1);continue}
+    let txt='';const L=BUS.leg;
+    if(L===st.L){const d=st.s-(BUS.s||0);if(d<-5)continue;const sec=d/Math.max(4,BUS.v||0);txt=d<25?'Due':sec<60?'1 min':Math.round(sec/60)+' min'}else txt=(st.idx-(W.stops.findIndex(s=>s.state!=='served'))+1)*2+' min';
+    if(txt===S.last)continue;S.last=txt;const g=S.g;g.fillStyle='#050505';g.fillRect(0,0,256,64);g.fillStyle='#ffb020';g.shadowColor='#ff9000';g.shadowBlur=6;g.font='800 26px '+FONT;g.textBaseline='middle';
+    g.textAlign='left';g.fillText(String(LV.route||10),10,34);g.font='700 20px '+FONT;g.fillText('City Ctr',56,34);g.textAlign='right';g.font='800 26px '+FONT;g.fillText(txt,248,34);g.shadowBlur=0;S.tx.needsUpdate=true}}
+
+/* traffic: door seams and handles, wipers, number plates, exhausts, and a driver in every moving car */
+const CARPLATE=(()=>{const[c,g]=canvas(512,128);for(let i=0;i<8;i++){const x=(i%4)*128,y=(i>>2)*64;g.fillStyle=i%2?'#ffd21f':'#f4f4f0';g.fillRect(x+2,y+2,124,60);g.strokeStyle='#111';g.lineWidth=3;g.strokeRect(x+4,y+4,120,56);
+  g.fillStyle='#111';g.font='900 26px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(pick(PLATEW)+pick(PLATEW)+(10+Math.random()*89|0)+' '+pick(PLATEW)+pick(PLATEW)+pick(PLATEW),x+64,y+34)}
+  return {m:std({map:tex(c,1),roughness:.35}),uv:i=>{const x=(i%4)*128,y=(i>>2)*64;return [x/512,1-(y+64)/128,(x+128)/512,1-y/128]}}})();
+function carDetails(B,kind,len,w,y0,belt,hood,a,b,d){
+  const pi=Math.random()*8|0;
+  B.add(G.vplane,CARPLATE.m,mx(0,y0+.34,len/2+.045,.5,.11,1),false,null,CARPLATE.uv(pi));B.add(G.vplane,CARPLATE.m,mx(0,y0+.22,-len/2-.075,.5,.11,1,Math.PI),false,null,CARPLATE.uv((pi+1)%8));
+  B.add(G.cyl,M.metal,mx(-w/2+.4,y0+.08,len/2-.05,.035,.24,.035,0,Math.PI/2),false);
+  if(belt==null)return;
+  for(const sd of [-1,1]){const x=sd*(w/2+.003),mid=(a+d)/2+.1;
+    for(const z of [a+.05,mid,d-.02])if(kind!=='pickup'||z<.4)B.box(WM.seam,.006,belt-y0-.12,.012,x,(belt+y0)/2,z,0,false);
+    for(const z of [mid-.22,d-.25])if(kind!=='pickup'||z<.4)B.box(M.chrome,.025,.035,.16,sd*(w/2+.012),belt-.1,z,0,false)}
+  for(const k of [-1,1])B.box(M.dark,.48,.012,.02,k*.26,belt+.03,a+.06,0,false,0,k*.08)}
+{const aa=addAgent;addAgent=function(...args){const A=aa(...args);if(A&&!A.parked&&!A.stat&&A.m&&A.m.inner)addDriver(A);return A}}
+function addDriver(A){const k=A.kind,len=A.len,w=A.w,S={sedan:[1.2,2.1],hatch:[1.2,1.95],taxi:[1.2,2.1],suv:[1.42,2.15],pickup:[1.42,2.15],van:[1.5,1.55],truck:[2.15,.95]}[k];if(!S)return;
+  const x=-w/2+.5,z=-len/2+S[1],y=S[0],g=A.m.inner;mk(G.sph8,pick(MD.SKIN),.1,.12,.11,x,y,z,g);mk(G.sph8,pick(MD.SHIRT),.2,.2,.16,x,y-.3,z+.03,g)}
+
+/* buildings: balconies, fire escapes, drainpipes, window sills, rooftop railings and waving flags */
+const FLAGGEO=new T.PlaneGeometry(1,1,10,2).translate(.5,0,0);
+const flagMat=(()=>{const[c,g]=canvas(128,80);g.fillStyle='#ffffff';g.fillRect(0,0,128,80);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,0,128,16);g.fillRect(0,64,128,16);g.beginPath();g.arc(64,40,13,0,7);g.fill();
+  const m=std({map:tex(c,1),side:T.DoubleSide,roughness:.8});
+  m.onBeforeCompile=sh=>{sh.uniforms.fT=FLAGT;sh.vertexShader='uniform float fT;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nfloat fph=0.;\n#ifdef USE_INSTANCING\nfph=instanceMatrix[3].x*.7+instanceMatrix[3].z*.3;\n#endif\nfloat fw=uv.x;transformed.z+=sin(fT*4.2+uv.x*5.5+fph)*.13*fw+sin(fT*7.1+uv.x*9.+fph)*.04*fw;transformed.y-=fw*fw*.06;')};
+  m.customProgramCacheKey=()=>'flag1';return m})();
+function bldExtras(q,P,put,it,dens){
+  const old=q.style!==2&&q.style!==3,cols=Math.floor((q.w-.5)/4);
+  for(const z of [-q.w/2+.18,q.w/2-.18])if(Math.random()<.6)put(it.pipe,P,-q.d/2-.06,(q.h+.2)/2,z,.05,q.h+.2,.05,0);
+  if(old&&!q.plain){
+    for(let k=0;k<q.fl;k++)for(let c=0;c<cols;c++)if(Math.random()<.85*dens)put(it.sill,P,-q.d/2-.06,q.pl+.7+3.5*k,-q.w/2+(c+.5)*4,.14,.06,1.02,0);
+    if((q.style===0||q.style===5)&&Math.random()<.45){const c=Math.random()*cols|0;for(let k=1;k<q.fl;k++)if(Math.random()<.7){const z=-q.w/2+(c+.5)*4,y=q.pl+3.5*k+.02;
+      put(it.slab,P,-q.d/2-.38,y,z,.76,.1,1.7,0);put(it.rail,P,-q.d/2-.74,y+.5,z,1.7,.9,1,0,-Math.PI/2);for(const e of [-1,1])put(it.rail,P,-q.d/2-.38,y+.5,z+e*.85,.74,.9,1,0,0)}}
+    if(q.style===1&&q.fl>=3&&Math.random()<.4&&cols>=2){const c=Math.random()*(cols-1)|0,z=-q.w/2+(c+1)*4;
+      for(let k=1;k<q.fl;k++){const y=q.pl+3.5*k;put(it.iron,P,-q.d/2-.55,y,z,1.1,.06,5,0);put(it.rail,P,-q.d/2-1.1,y+.5,z,5,.9,1,0,-Math.PI/2);
+        put(it.iron,P,-q.d/2-.55,y-1.75,z,.6,.06,4.6,0,0,(k%2?1:-1)*.72)}}}
+  if(q.style===3&&Math.random()<.5){for(const z of [-q.w/2+.3,q.w/2-.3])put(it.rail,P,0,q.h+1.25,z,q.d-.6,.7,1,0,0);for(const x of [-q.d/2+.3,q.d/2-.3])put(it.rail,P,x,q.h+1.25,0,q.w-.6,.7,1,0,Math.PI/2)}
+  if(Math.random()<.09*dens&&!q.plain){const z=rnd(-q.w/3,q.w/3);put(it.fpole,P,-q.d/2-.94,q.pl+4.35,z,.03,2.4,.03,0,-Math.PI/2,.9);
+    put(it.flag,P,-q.d/2-1.05,q.pl+4.15,z,1.25,.8,1,pick([0xe63946,0x1d6fb8,0x2a9d8f,0xffd21f,0x8338ec,0xfafafa]),Math.PI)}}
+/* striped awnings */
+AWN.forEach(m=>{const col='#'+m.color.getHexString(),[c,g]=canvas(16,128);for(let i=0;i<8;i++){g.fillStyle=i%2?'#f4efe4':col;g.fillRect(0,i*16,16,16)}m.map=tex(c,1);m.color.set('#ffffff');m.needsUpdate=true});
+
+/* polish: lamp posts get a collar, a base plate and a glass bowl; street trees get guards */
+{const lp=lamp;lamp=function(B,L,b,sd,s){lp(B,L,b,sd,s);const x=sd*7.45,z=-s;B.add(G.cyl,M.pole,mx(x,.68,z,.13,.08,.13));B.add(G.cyl,M.pole,mx(x,3.2,z,.11,.06,.11));B.add(G.cyl,M.pole,mx(x,.02,z,.24,.04,.24),false);
+  B.add(G.sph,M.lampHead,mx(x-sd*1.9,7.5,z,.36,.08,.16),false)}}
+{const tr=tree;tree=function(B,x,s,bare){tr(B,x,s,bare);B.add(G.torus,M.dark,mx(x,.62,-s,.34,.34,.34,0,Math.PI/2),true);for(let k=0;k<4;k++){const a=k*Math.PI/2+.78;B.add(G.cyl8,M.dark,mx(x+Math.cos(a)*.34,.39,-s+Math.sin(a)*.34,.018,.46,.018))}}}
 
 function frame(now){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;

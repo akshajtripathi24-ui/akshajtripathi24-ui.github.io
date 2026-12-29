@@ -36,6 +36,9 @@ stop at red lights, pull into named stops, open the doors and sell every rider t
   exhausts, panel seams, rivets, gutters, roof hatches and aerials, step lights and grab handles on
   the buses; manholes, drain grates, road patches, post boxes, phone boxes, newspaper stands,
   gutter litter, puddle ripples, street name signs, posters, and shop door handles and OPEN signs.
+- **More details:** adverts, stickers, CCTV and a card reader inside the bus; stop buttons that light
+  up; timetables, route plates and counting-down arrival screens at stops; drivers, plates and door
+  handles on traffic; balconies, fire escapes, drainpipes, sills, striped awnings and waving flags.
 - **Free camera** in every view (chase, driver cab, passenger seat, high): drag to look
   around, scroll or pinch to zoom, double-click or V to reset.
 - **Working mirrors** that show the road behind, **wipers** that sweep in rain and snow, and
