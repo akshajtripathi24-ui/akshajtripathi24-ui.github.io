@@ -31,6 +31,11 @@ stop at red lights, pull into named stops, open the doors and sell every rider t
   shop windows, and the street reflected in the bus. Effects Low keeps bloom and grading; Off draws
   straight to the screen. Phones start on Low, computers on High. Rooftop clutter, window units,
   flower boxes and a skyline of towers are drawn with GPU instancing.
+- **Small details.** Tyres with tread and sidewall lettering, rims with holes, wheel nuts, hub caps,
+  brake discs, mud flaps and arch trim on every bus and car; number plates, bumpers, reflectors,
+  exhausts, panel seams, rivets, gutters, roof hatches and aerials, step lights and grab handles on
+  the buses; manholes, drain grates, road patches, post boxes, phone boxes, newspaper stands,
+  gutter litter, puddle ripples, street name signs, posters, and shop door handles and OPEN signs.
 - **Free camera** in every view (chase, driver cab, passenger seat, high): drag to look
   around, scroll or pinch to zoom, double-click or V to reset.
 - **Working mirrors** that show the road behind, **wipers** that sweep in rain and snow, and
