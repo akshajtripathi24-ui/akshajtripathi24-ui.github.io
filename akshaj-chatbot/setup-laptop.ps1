@@ -46,6 +46,10 @@
         Write-Host "personal use: https://huggingface.co/stabilityai/sd-turbo/blob/main/LICENSE.md"
         $pictures = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "pictures" } else { "$(Read-Host "Add pictures? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
 
+        Write-Host "`nIt can also listen to you and read answers aloud, all on this computer. That's about 700 MB more. The voice is free for"
+        Write-Host "personal, non-commercial use."
+        $voice = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "pictures" } else { "$(Read-Host "Add voice? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
+
         if (-not $env:AKSHAJ_CHATBOT_TEST) {
         # 2. Ollama
         $ollama = Find-Ollama
@@ -159,7 +163,25 @@
             }
         }
 
-        # 8. The desktop shortcut
+        # 8. Voice
+        if ($voice) {
+            Write-Host "`nAdding voice..." -ForegroundColor Cyan
+            & $uv pip install --quiet --python $python -r (Join-Path $app "requirements-voice.txt")
+            if ($LASTEXITCODE) { throw "Voice didn't install. Check the internet, then run this again." }
+            $dir = Join-Path $folder "voice"
+            New-Item -ItemType Directory -Force $dir | Out-Null
+            foreach ($f in "en_US-lessac-medium.onnx", "en_US-lessac-medium.onnx.json") {
+                $to = Join-Path $dir $f
+                if (-not (Test-Path $to)) {
+                    Invoke-WebRequest "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/$f" -OutFile "$to.part" -UseBasicParsing
+                    Move-Item "$to.part" $to
+                }
+            }
+            & $python (Join-Path $app "get_voice.py") $dir
+            if ($LASTEXITCODE) { throw "The listening models didn't download. Check the internet, then run this again." }
+        }
+
+        # 9. The desktop shortcut
         $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "Akshaj Chatbot.lnk"))
         $link.TargetPath = $python
         $link.Arguments = "-X utf8 `"$(Join-Path $app "app.py")`""
