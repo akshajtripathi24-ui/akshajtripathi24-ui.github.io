@@ -437,7 +437,7 @@
       "highlights": "Saved chats, projects, think mode, search, research with sources, reading PDFs and Office files, running Python, charts, voice, and a Training tab where it quizzes itself on Wikipedia and remembers the facts that pass, like my Pi Self-Learning AI. Exact tools answer math and dates, so the small model doesn't have to. The brain is Qwen, an open model I didn't train: the app around it is mine.",
       "github": "https://github.com/akshajtripathi24-ui/akshaj-chatbot",
       "page": "https://akshajtripathi24-ui.github.io/akshaj-chatbot/",
-      "nextStep": "The PC version runs on my own PC now, connected to my Google account. Plain requests like \"show my GitHub repos\" use the right connector, and it holds more than one Google account. It converts documents and designs circuit boards too. Next: testing photo questions with a real vision model.",
+      "nextStep": "The PC version runs on my own PC now, connected to my Google account. Plain requests like \"show my GitHub repos\" use the right connector, and it holds more than one Google account. It converts documents and designs circuit boards too. It answers questions about photos. Next: testing more features on Windows.",
       "grewOutOf": [],
       "milestones": [
         {
