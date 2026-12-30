@@ -66,6 +66,9 @@
         Write-Host "`nIt can make 3D models too: files for 3D printers and CAD programs, with OpenSCAD and PrusaSlicer. That's about 300 MB more."
         $models3d = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "3d" } else { "$(Read-Host "Add 3D tools? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
 
+        Write-Host "`nIt can check and compile Arduino sketches for the Uno, Nano and Mega, with Arduino's own compiler. That's about 300 MB more."
+        $arduino = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "3d" } else { "$(Read-Host "Add Arduino tools? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
+
         if ($env:AKSHAJ_CHATBOT_TEST -eq "ollama") { $model.from = "qwen3.5:0.8b" }
         if (-not $env:AKSHAJ_CHATBOT_TEST -or $env:AKSHAJ_CHATBOT_TEST -eq "ollama") {
         # 2. Ollama
@@ -215,7 +218,25 @@
             if ($LASTEXITCODE) { throw "The CAD file maker didn't install. Check the internet, then run this again." }
         }
 
-        # 10. The desktop shortcut
+        # 10. Arduino tools
+        if ($arduino) {
+            Write-Host "`nAdding Arduino tools..." -ForegroundColor Cyan
+            $home_ = Join-Path $folder "programs\arduino"
+            Add-Program "https://github.com/arduino/arduino-cli/releases/download/v1.6.1/arduino-cli_1.6.1_Windows_64bit.zip" "arduino-cli.exe" $home_
+            $env:ARDUINO_DIRECTORIES_DATA = Join-Path $home_ "data"
+            $env:ARDUINO_DIRECTORIES_USER = Join-Path $home_ "user"
+            $env:ARDUINO_DIRECTORIES_DOWNLOADS = Join-Path $home_ "downloads"
+            $cli = Join-Path $home_ "arduino-cli.exe"
+            & $cli core update-index --no-color
+            if (-not $LASTEXITCODE) { & $cli core install arduino:avr --skip-post-install --no-color }
+            if ($LASTEXITCODE) { throw "The Arduino compiler didn't download. Check the internet, then run this again." }
+            & $cli lib update-index --no-color
+            & $cli lib install Servo LiquidCrystal Stepper --no-color
+            if ($LASTEXITCODE) { Write-Host "The extra Arduino libraries didn't download. Sketches that don't use them still work." -ForegroundColor Yellow }
+            Remove-Item $env:ARDUINO_DIRECTORIES_DOWNLOADS -Recurse -Force -ErrorAction SilentlyContinue
+        }
+
+        # 11. The desktop shortcut
         $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "Akshaj Chatbot.lnk"))
         $link.TargetPath = $python
         $link.Arguments = "-X utf8 `"$(Join-Path $app "app.py")`""
