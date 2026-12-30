@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Akshaj Chatbot</title>
+<meta name="description" content="A free AI chatbot that runs on your own computer. No account, and your messages never leave your browser.">
+<meta name="theme-color" content="#02050c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='14' width='48' height='40' rx='10' fill='%2306101f' stroke='%2322d3ee' stroke-width='4'/%3E%3Ccircle cx='24' cy='34' r='5' fill='%2322d3ee'/%3E%3Ccircle cx='40' cy='34' r='5' fill='%2322d3ee'/%3E%3Cpath d='M32 4v10' stroke='%2322d3ee' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="chat.css">
+</head>
+<body>
+<header class="top">
+  <a class="name" id="home" href="./"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="40" rx="10" fill="#06101f" stroke="#22d3ee" stroke-width="4"/><circle cx="24" cy="34" r="5" fill="#22d3ee"/><circle cx="40" cy="34" r="5" fill="#22d3ee"/><path d="M32 4v10" stroke="#22d3ee" stroke-width="4"/></svg><h1>Akshaj Chatbot</h1></a>
+  <span class="status" id="status" role="status"></span>
+  <button class="btn" id="new" type="button">New chat</button>
+</header>
+
+<main id="scroll">
+  <div class="thread" id="thread">
+    <section class="start" id="start">
+      <h2>An AI that runs on your own computer</h2>
+      <p id="intro">The model downloads into this browser once, then answers right here. No account, and your messages never leave this device.</p>
+      <fieldset id="models"><legend>Choose a model</legend></fieldset>
+      <button class="btn primary" id="go" type="button">Start</button>
+      <div id="loading" hidden><div class="bar"><i id="bar"></i></div><p id="loadtext"></p></div>
+      <p class="problem" id="problem" role="alert" hidden></p>
+    </section>
+    <div id="messages" aria-live="polite"></div>
+    <div class="ideas" id="ideas" hidden></div>
+  </div>
+</main>
+
+<form class="ask" id="ask">
+  <div class="box">
+    <label class="sr" for="input">Your message</label>
+    <textarea id="input" rows="1" placeholder="Start the chatbot first" disabled></textarea>
+    <button class="btn primary" id="send" type="submit" disabled>Send</button>
+  </div>
+  <p class="note">Small AI models make mistakes. Check anything important.</p>
+</form>
+<noscript>Akshaj Chatbot needs JavaScript turned on.</noscript>
+<script type="module" src="chat.js"></script>
+</body>
+</html>

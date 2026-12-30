@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "githubProfile": "https://github.com/akshajtripathi24-ui",
   "app": "https://akshajtripathi24-ui.github.io/",
   "channel": {
@@ -416,6 +416,48 @@
         },
         {
           "name": "Film the Season 1 finale",
+          "status": ""
+        }
+      ]
+    },
+    {
+      "group": "upcoming",
+      "order": 3,
+      "icon": "💬",
+      "name": "Akshaj Chatbot",
+      "status": "In progress",
+      "boards": [
+        "Windows PC"
+      ],
+      "skills": [
+        "AI",
+        "Websites & dashboards"
+      ],
+      "what": "An AI chatbot that runs on your own computer: right in your browser, or on a Windows PC with a bigger model. Free, no account, and your messages stay on your device.",
+      "highlights": "The brain is Qwen, an open model I didn't train. The app around it is mine: a chat website that downloads the model into your browser and runs it on your graphics chip or processor, and one setup command that puts a bigger model on a Windows PC, where it works without the internet.",
+      "github": "https://github.com/akshajtripathi24-ui/akshajtripathi24-ui.github.io/tree/main/akshaj-chatbot",
+      "page": "https://akshajtripathi24-ui.github.io/akshaj-chatbot/",
+      "nextStep": "The website works. Next: run the setup command on my own PC and see how fast the bigger models are.",
+      "grewOutOf": [],
+      "milestones": [
+        {
+          "name": "Choose and test the models",
+          "status": "Done"
+        },
+        {
+          "name": "Chat website",
+          "status": "Done"
+        },
+        {
+          "name": "One setup command for Windows",
+          "status": "Done"
+        },
+        {
+          "name": "Run it on my own PC",
+          "status": ""
+        },
+        {
+          "name": "Give it its own GitHub repo",
           "status": ""
         }
       ]
