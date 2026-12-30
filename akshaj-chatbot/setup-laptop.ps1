@@ -11,7 +11,7 @@
     $models = @(
         @{ pick = "1"; title = "Fast";    from = "qwen3.5:4b";  id = "akshaj-chatbot:fast";    gb = 4;  ram = 7;  about = "Qwen3.5 4B. Quickest answers." }
         @{ pick = "2"; title = "Smarter"; from = "qwen3.5:9b";  id = "akshaj-chatbot:smarter"; gb = 8;  ram = 15; about = "Qwen3.5 9B. Better answers, about half the speed." }
-        @{ pick = "3"; title = "Biggest"; from = "qwen3.5:35b"; id = "akshaj-chatbot:biggest"; gb = 22; ram = 31; about = "Qwen3.5 35B. Best answers. Close other programs first." }
+        @{ pick = "3"; title = "Biggest"; from = "qwen3.5:35b"; id = "akshaj-chatbot:biggest"; gb = 22; ram = 31; about = "Qwen3.5 35B. Best answers, but it uses most of 32 GB of memory. Try 1 first." }
     )
 
     function Find-Ollama {
@@ -66,18 +66,22 @@
         Write-Host "`nIt can make 3D models too: files for 3D printers and CAD programs, with OpenSCAD and PrusaSlicer. That's about 300 MB more."
         $models3d = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "3d" } else { "$(Read-Host "Add 3D tools? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
 
-        if (-not $env:AKSHAJ_CHATBOT_TEST) {
+        if ($env:AKSHAJ_CHATBOT_TEST -eq "ollama") { $model.from = "qwen3.5:0.8b" }
+        if (-not $env:AKSHAJ_CHATBOT_TEST -or $env:AKSHAJ_CHATBOT_TEST -eq "ollama") {
         # 2. Ollama
         $ollama = Find-Ollama
         if (-not $ollama) {
-            Write-Host "`nInstalling Ollama..." -ForegroundColor Cyan
+            Write-Host "`nDownloading Ollama. It's over 1 GB, so this can take 5 to 15 minutes..." -ForegroundColor Cyan
             $installer = Join-Path $env:TEMP "OllamaSetup.exe"
             Invoke-WebRequest "https://ollama.com/download/OllamaSetup.exe" -OutFile $installer -UseBasicParsing
             $sig = Get-AuthenticodeSignature $installer
             if ($sig.Status -ne "Valid" -or $sig.SignerCertificate.Subject -notmatch "Ollama") { throw "The Ollama installer isn't signed by Ollama, so I didn't run it." }
-            Start-Process $installer -ArgumentList "/VERYSILENT", "/NORESTART" -Wait
+            Write-Host "Installing Ollama. This takes a minute or two..." -ForegroundColor Cyan
+            # Not Start-Process -Wait: that also waits for Ollama itself, which the installer opens and which never closes.
+            $p = Start-Process $installer -ArgumentList "/VERYSILENT", "/NORESTART" -PassThru
+            if (-not $p.WaitForExit(900000)) { throw "Ollama's installer is taking too long. Restart the computer, then run this again." }
             Remove-Item $installer -ErrorAction SilentlyContinue
-            $ollama = Find-Ollama
+            for ($i = 0; $i -lt 30 -and -not ($ollama = Find-Ollama); $i++) { Start-Sleep 1 }
             if (-not $ollama) { throw "Ollama didn't install. Install it from https://ollama.com/download, then run this again." }
         }
         if (-not (Test-Ollama)) {
