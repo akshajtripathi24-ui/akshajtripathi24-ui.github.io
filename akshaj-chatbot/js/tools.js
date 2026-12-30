@@ -1,4 +1,5 @@
 // Tools that work out exact answers. Small AI models are bad at math, dates and counting letters, so these answer first.
+import { ABOUT } from "./persona.js";
 const round = (n) => Number(Number(n).toPrecision(12));
 export function show(n) {
   if (!Number.isFinite(n)) throw new Error("That has no answer.");
@@ -106,6 +107,7 @@ const NUMS = (s) => (s.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
 
 // Each rule has to match the whole message, so ordinary questions still go to the AI.
 const RULES = [
+  ["About", /^(?:hi|hello|hey)?[, ]*(?:who|what) are you(?:,? (?:and )?who (?:made|created|built) you)?$|^who (?:made|created|built|trained) you$|^what(?:'s| is) your name$|^are you (?:akshaj|a person|human|real|an? (?:ai|robot|bot))$|^what (?:ai )?model are you$/i, () => ABOUT],
   ["Clock", /^(?:what(?:'s| is) )?(?:the )?(?:time|current time)(?: is it)?(?: now| right now)?$|^what time is it(?: now| right now)?$/i, (_, now) => `It's ${now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.`],
   ["Calendar", /^(?:what(?:'s| is) )?(?:the |today'?s )?(?:date|day)(?: is it)?(?: today)?$|^what (?:day|date) is (?:it|today)(?: today)?$/i, (_, now) => `Today is ${long(now)}.`],
   ["Calendar", /^what year is it(?: now)?$/i, (_, now) => `It's ${now.getFullYear()}.`],

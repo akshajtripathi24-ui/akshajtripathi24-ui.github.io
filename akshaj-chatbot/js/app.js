@@ -108,7 +108,7 @@ function inner(n, live) {
   }
   const notes = n.think ? `<details class="notes" ${live && !n.content ? "open" : ""}><summary>${live && !n.content ? "Thinking…" : "How it thought"}</summary><div>${esc(n.think)}</div></details>` : "";
   const from = n.sources?.length ? `<ol class="sources" aria-label="Sources">${n.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a> <span class="dim">${esc(s.source)}</span></li>`).join("")}</ol>` : "";
-  const extra = [n.tool && `Worked out exactly by the ${n.tool.toLowerCase()}, not the AI.`, n.used?.length && `Read from: ${n.used.slice(0, 4).join("; ")}${n.used.length > 4 ? ` and ${n.used.length - 4} more parts` : ""}.${n.partial ? " The file is too long to read all at once, so it used the parts that match your question." : ""}`, n.end].filter(Boolean).map((t) => `<p class="meta">${esc(t)}</p>`).join("");
+  const extra = [n.tool && n.tool !== "About" && `Worked out exactly by the ${n.tool.toLowerCase()}, not the AI.`, n.used?.length && `Read from: ${n.used.slice(0, 4).join("; ")}${n.used.length > 4 ? ` and ${n.used.length - 4} more parts` : ""}.${n.partial ? " The file is too long to read all at once, so it used the parts that match your question." : ""}`, n.end].filter(Boolean).map((t) => `<p class="meta">${esc(t)}</p>`).join("");
   return `${notes}<div class="msg assistant">${render(n.content, live ? undefined : blockTools)}${live && !n.content && !n.think ? `<p class="dim">${esc(live)}</p>` : ""}</div>${from}${extra}${live ? "" : `<div class="acts">${versions(n)}${button("copy", "Copy")}${voice.canSpeak ? button("speak", "Read aloud") : ""}${button("retry", n.tool ? "Ask the AI instead" : "Try again")}${n.offer ? button("lookup", "Look it up") : ""}${n.asked ? `<a class="btn quiet" href="${esc(web.googleLink(n.asked))}" target="_blank" rel="noopener noreferrer">Search Google</a>` : ""}${button("branch", "New chat from here")}</div>`}`;
 }
 function draw() {
@@ -336,9 +336,12 @@ async function start(models) {
 // GitHub Pages can't send the headers that let a page use all the processor's cores (about 4 times faster),
 // so a small service worker adds them. It only takes effect after one reload.
 async function useAllCores() {
-  if (crossOriginIsolated || !("serviceWorker" in navigator)) return;
+  if (!("serviceWorker" in navigator)) return;
   try {
-    await navigator.serviceWorker.register("chat-sw.js"); await navigator.serviceWorker.ready;
+    const reg = await navigator.serviceWorker.register("chat-sw.js"); await reg.update().catch(() => {});   // offline: keep the one it has
+    const next = reg.installing || reg.waiting;   // a returning visitor may still have an old helper, which would block new files
+    if (next) await new Promise((ok) => { const check = () => /activated|redundant/.test(next.state) && ok(); next.addEventListener("statechange", check); check(); setTimeout(ok, 8000); });
+    await navigator.serviceWorker.ready; if (crossOriginIsolated) return;
     if (sessionStorage.getItem("akshaj-chatbot:reloaded")) return; sessionStorage.setItem("akshaj-chatbot:reloaded", "1"); location.reload(); await new Promise(() => {});
   } catch (e) { console.warn("Only one processor core can be used:", e); }
 }

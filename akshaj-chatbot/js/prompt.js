@@ -26,7 +26,7 @@ const FORMATS = [
   ["yes", /^(is|are|was|were|do|does|did|can|could|will|would|has|have)\b/i, "Start with yes, no or it depends, then give the reason in one or two sentences."],
   ["fact", /^(what|who|when|where|which|how (?:many|much|old|tall|far|big))\b/i, "Give the answer in the first sentence, then add at most two sentences."],
 ];
-export const formatFor = (q) => { const f = FORMATS.find(([, re]) => re.test(q.trim())); return f ? { name: f[0], rule: f[2] } : null; };
+export const formatFor = (q) => { if (/\b(you|your|yourself)\b/i.test(q)) return null; const f = FORMATS.find(([, re]) => re.test(q.trim())); return f ? { name: f[0], rule: f[2] } : null; };
 
 const files0 = (path) => (path.at(-1).files || []).length > 0;
 export function build({ path, room, small, settings, name, style, project, memory, sources }) {

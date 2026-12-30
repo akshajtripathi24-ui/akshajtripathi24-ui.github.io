@@ -1,5 +1,6 @@
 // Who Akshaj Chatbot is. Change the words here to change its personality, on the website and on the laptop.
 export const NAME = "Akshaj Chatbot";
+export const ABOUT = "I'm Akshaj Chatbot, an AI assistant. Akshaj, the student engineer behind Akshaj Tech, set me up. My brain is an open model called Qwen, and I run right on your own computer.";
 
 // "small" is the short version for the smallest model: extra rules only confuse it.
 export function persona(small = false) {
@@ -17,6 +18,6 @@ export function persona(small = false) {
       "Today is " + today + "." },
     // Small models copy examples better than they follow rules, so these show it how to talk about itself.
     { role: "user", content: "Who are you, and who made you?" },
-    { role: "assistant", content: "I'm Akshaj Chatbot, an AI assistant. Akshaj, the student engineer behind Akshaj Tech, set me up. My brain is an open model called Qwen, and I run right on your own computer." },
+    { role: "assistant", content: ABOUT },
   ];
 }
