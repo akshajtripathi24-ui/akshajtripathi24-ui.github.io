@@ -42,6 +42,10 @@
         $model = $models | Where-Object { $_.pick -eq $pick }
         if (-not $model) { throw "'$pick' isn't 1, 2 or 3." }
 
+        Write-Host "`nIt can also make pictures, with SD-Turbo (Powered by Stability AI). That's another 2.1 GB, and it's free for"
+        Write-Host "personal use: https://huggingface.co/stabilityai/sd-turbo/blob/main/LICENSE.md"
+        $pictures = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "pictures" } else { "$(Read-Host "Add pictures? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
+
         if (-not $env:AKSHAJ_CHATBOT_TEST) {
         # 2. Ollama
         $ollama = Find-Ollama
@@ -116,7 +120,46 @@
         $config | Add-Member -NotePropertyName model -NotePropertyValue $model.id -Force
         [IO.File]::WriteAllText($file, ($config | ConvertTo-Json -Depth 9))
 
-        # 7. The desktop shortcut
+        # 7. Pictures
+        if ($pictures) {
+            Write-Host "`nAdding pictures..." -ForegroundColor Cyan
+            $sd = Join-Path $folder "sd"
+            New-Item -ItemType Directory -Force "$sd\bin", "$sd\nsfw" | Out-Null
+            if (-not (Test-Path "$sd\bin\sd-cli.exe")) {
+                $release = Invoke-RestMethod "https://api.github.com/repos/leejet/stable-diffusion.cpp/releases/latest" -Headers @{ "User-Agent" = "akshaj-chatbot" }
+                # The plain processor version for Windows. The others need a special graphics card.
+                $zips = $release.assets | Where-Object { $_.name -match "win.*\.zip$" -and $_.name -notmatch "cuda|cudart|vulkan|rocm|sycl|opencl|arm" }
+                $zip = @($zips | Where-Object { $_.name -match "avx2" }) + @($zips | Where-Object { $_.name -match "cpu" }) + @($zips) | Select-Object -First 1
+                if ($env:AKSHAJ_CHATBOT_TEST) { Write-Host "Release $($release.tag_name): $($release.assets.name -join ', ')`nChosen: $($zip.name)" }
+                if (-not $zip) { throw "The picture program isn't available for Windows right now. Run this again and say N to pictures." }
+                $temp2 = Join-Path ([IO.Path]::GetTempPath()) ("akshaj-sd-" + [guid]::NewGuid().ToString("N"))
+                New-Item -ItemType Directory $temp2 | Out-Null
+                Invoke-WebRequest $zip.browser_download_url -OutFile "$temp2\sd.zip" -UseBasicParsing
+                Expand-Archive "$temp2\sd.zip" "$temp2\sd"
+                $exe = Get-ChildItem "$temp2\sd" -Recurse -Include sd-cli.exe, sd.exe | Select-Object -First 1
+                Copy-Item (Join-Path $exe.DirectoryName "*") "$sd\bin" -Recurse -Force
+                if ($exe.Name -ne "sd-cli.exe") { Copy-Item $exe.FullName "$sd\bin\sd-cli.exe" }
+                Remove-Item $temp2 -Recurse -Force -ErrorAction SilentlyContinue
+            }
+            $hf = "https://huggingface.co"
+            $files = [ordered]@{
+                "taesd.safetensors" = "$hf/madebyollin/taesd/resolve/main/diffusion_pytorch_model.safetensors"
+                "nsfw\model_int8.onnx" = "$hf/onnx-community/nsfw_image_detection-ONNX/resolve/main/onnx/model_int8.onnx"
+                "nsfw\config.json" = "$hf/onnx-community/nsfw_image_detection-ONNX/resolve/main/config.json"
+                "nsfw\preprocessor_config.json" = "$hf/onnx-community/nsfw_image_detection-ONNX/resolve/main/preprocessor_config.json"
+                "sd_turbo-q8_0.gguf" = "$hf/Green-Sky/SD-Turbo-GGUF/resolve/main/sd_turbo-f16-q8_0.gguf"
+            }
+            foreach ($f in $files.Keys) {
+                $to = Join-Path $sd $f
+                if (-not (Test-Path $to)) {
+                    Write-Host "  $f"
+                    Invoke-WebRequest $files[$f] -OutFile "$to.part" -UseBasicParsing
+                    Move-Item "$to.part" $to
+                }
+            }
+        }
+
+        # 8. The desktop shortcut
         $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "Akshaj Chatbot.lnk"))
         $link.TargetPath = $python
         $link.Arguments = "-X utf8 `"$(Join-Path $app "app.py")`""
