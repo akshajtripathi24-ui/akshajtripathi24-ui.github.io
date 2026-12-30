@@ -50,7 +50,7 @@
     <div class="head"><p class="label">How it works</p><h2>Two ways to run it</h2></div>
     <div class="cards">
       <div class="card"><span class="ico">🌐</span><h3>In your browser</h3><p>The page downloads a small model once (about 0.5 GB), keeps it in the browser, and runs it on your graphics chip or processor. There's also a Smarter model for good graphics chips. Works best in Chrome or Edge on a computer.</p></div>
-      <div class="card"><span class="ico">💻</span><h3>On a Windows PC</h3><p>One command installs a bigger model with Ollama and puts a shortcut on the desktop. After that it works with the internet off.</p></div>
+      <div class="card"><span class="ico">💻</span><h3>On a Windows PC</h3><p>One command installs all of my Pi Self-Learning AI with a modern look and a bigger model. It answers with the internet off, and looks facts up when it's on.</p></div>
       <div class="card"><span class="ico">🔒</span><h3>Private</h3><p>There's no server reading your chats. Your chats are saved only in your own browser. If you let it search, only the search words are sent, to sites like Wikipedia.</p></div>
       <div class="card"><span class="ico">🔁</span><h3>It trains itself</h3><p>Like my Pi Self-Learning AI, it writes its own quiz questions from Wikipedia, checks every answer against the article, and remembers the facts that pass. Its brain doesn't change: its memory grows.</p></div>
     </div>
@@ -58,7 +58,7 @@
 
   <section id="install" class="reveal">
     <div class="head"><p class="label">On your PC</p><h2>One setup command</h2>
-      <p>For Windows 10 or 11 with 8 GB of memory or more. You don't need to be an administrator. I haven't run it on my own PC yet: so far it's been tested with PowerShell on Linux, with a small model.</p></div>
+      <p>For Windows 10 or 11 with 8 GB of memory or more. You don't need to be an administrator. GitHub tests the setup on a real Windows computer after every change. I haven't run it on my own PC yet. Making pictures, voice, circuit boards and 3D models aren't in the PC version yet.</p></div>
     <div class="steps">
       <div class="step"><h3>Open PowerShell</h3><p>Click Start, type <code>PowerShell</code>, and open it.</p></div>
       <div class="step"><h3>Paste this and press Enter</h3><p>It asks which model you want, then does the rest. The download is about 4, 8 or 22 GB.</p>
@@ -80,6 +80,9 @@
       <details><summary><span class="n">08</span><span class="t">It ignored a project's instructions</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A project said to end every answer with BEEP. The small model didn't.</p><p class="fx">Small models listen best to the last thing they read, so the instructions are now repeated right beside the question.</p></div></details>
       <details><summary><span class="n">09</span><span class="t">Sign-in links by email weren't really free</span><span class="chev">▶</span></summary><div class="body"><p class="pb">I wanted to sign people in with a link sent by email, but the free plan only sends 5 of those a day.</p><p class="fx">Email sign-in uses a password and a confirmation email instead: 1,000 of those a day are free.</p></div></details>
       <details><summary><span class="n">10</span><span class="t">The new version was broken for people who used the old one</span><span class="chev">▶</span></summary><div class="body"><p class="pb">After version 2 went online, the model wouldn't start in browsers that had opened version 1. An old helper file they had saved was blocking the new model loader.</p><p class="fx">The page now updates that helper before it starts the model. I test with an old browser profile too, not only a fresh one.</p></div></details>
+      <details><summary><span class="n">11</span><span class="t">The Smarter model crashed on my computer</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The website's Smarter model stopped with "std::bad_alloc", even though my PC has 32 GB of memory. A web page can only use about 4 GB for this, and the model was one 2.1 GB file that got copied while loading.</p><p class="fx">I switched to Qwen3.5 2B. It's newer, it's a smaller download, and it's stored in pieces, so the browser doesn't have to hold it twice.</p></div></details>
+      <details><summary><span class="n">12</span><span class="t">The PC version gave empty answers</span><span class="chev">▶</span></summary><div class="body"><p class="pb">My Pi uses llama.cpp, where the model's private thinking is switched off separately. With Ollama on a PC, the thinking used up all the room, so the answer was empty and one chat was even named "Thinking Process".</p><p class="fx">The PC version has its own link to Ollama that only thinks when you ask it to.</p></div></details>
+      <details><summary><span class="n">13</span><span class="t">Python's safety box only worked on Linux</span><span class="chev">▶</span></summary><div class="body"><p class="pb">My Pi limits the memory and time of any code it runs, but Windows doesn't have those Linux limits.</p><p class="fx">On Windows it uses "job objects" to set the same limits. The tests try an endless loop and a program that grabs 900 MB, and both get stopped.</p></div></details>
     </div>
   </section>
 

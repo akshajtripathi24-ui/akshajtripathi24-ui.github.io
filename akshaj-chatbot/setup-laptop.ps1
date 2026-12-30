@@ -1,11 +1,10 @@
 # Akshaj Chatbot: the one setup command for a Windows computer. Paste this into PowerShell:
 #   irm https://akshajtripathi24-ui.github.io/akshaj-chatbot/setup-laptop.ps1 | iex
-# It installs Ollama (free, runs AI models) if you don't have it, downloads a model, and adds an "Akshaj Chatbot"
+# It installs Ollama (free, runs AI models) if you don't have it, a model, and the app (all of Pi Self-Learning AI), and adds an "Akshaj Chatbot"
 # shortcut to the desktop. It doesn't need an administrator. Run it again to update, or to add another model.
 & {
     $ErrorActionPreference = "Stop"
     $ProgressPreference = "SilentlyContinue"   # Windows PowerShell downloads are very slow while it draws a progress bar
-    $site = if ($env:AKSHAJ_CHATBOT_SITE) { $env:AKSHAJ_CHATBOT_SITE } else { "https://akshajtripathi24-ui.github.io/akshaj-chatbot" }
     $base = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { $HOME }
     $folder = Join-Path $base "AkshajChatbot"
 
@@ -38,11 +37,12 @@
             $warn = if ($ram -and $ram -lt $m.ram) { " (needs more memory than you have)" } else { "" }
             Write-Host "  $($m.pick). $($m.title): $($m.about) About a $($m.gb) GB download.$warn"
         }
-        $pick = "$(Read-Host "`nType 1, 2 or 3, then Enter (just Enter = 1)")".Trim()
+        $pick = if ($env:AKSHAJ_CHATBOT_TEST) { "1" } else { "$(Read-Host "`nType 1, 2 or 3, then Enter (just Enter = 1)")".Trim() }
         if (-not $pick) { $pick = "1" }
         $model = $models | Where-Object { $_.pick -eq $pick }
         if (-not $model) { throw "'$pick' isn't 1, 2 or 3." }
 
+        if (-not $env:AKSHAJ_CHATBOT_TEST) {
         # 2. Ollama
         $ollama = Find-Ollama
         if (-not $ollama) {
@@ -57,8 +57,7 @@
             if (-not $ollama) { throw "Ollama didn't install. Install it from https://ollama.com/download, then run this again." }
         }
         if (-not (Test-Ollama)) {
-            $hide = if ($env:OS -eq "Windows_NT") { @{ WindowStyle = "Hidden" } } else { @{} }
-            Start-Process $ollama -ArgumentList "serve" @hide
+            Start-Process $ollama -ArgumentList "serve" -WindowStyle Hidden
             for ($i = 0; $i -lt 30 -and -not (Test-Ollama); $i++) { Start-Sleep 1 }
             if (-not (Test-Ollama)) { throw "Ollama didn't start. Restart the computer, then run this again." }
         }
@@ -77,28 +76,55 @@
         & $ollama create $model.id -f $modelfile
         if ($LASTEXITCODE) { throw "Ollama couldn't create $($model.id)." }
 
-        # 4. The chat page
-        New-Item -ItemType Directory -Force (Join-Path $folder "js") | Out-Null
-        foreach ($f in (Invoke-RestMethod "$site/files.json")) {
-            Invoke-WebRequest "$site/$f" -OutFile (Join-Path $folder $f) -UseBasicParsing
-        }
-        $have = @((Invoke-RestMethod "http://localhost:11434/api/tags").models | ForEach-Object { $_.name })
-        $list = @($model) + @($models | Where-Object { $_.id -ne $model.id -and $have -contains $_.id }) |
-            ForEach-Object { [pscustomobject]@{ id = $_.id; title = $_.title; about = $_.about } }
-        Set-Content (Join-Path $folder "laptop.json") -Encoding Ascii -Value (ConvertTo-Json @($list))
+        } else { Write-Host "Skipping the model (test)." }
 
-        # 5. The desktop shortcut
-        $server = Join-Path $folder "server.ps1"
-        if ($env:OS -eq "Windows_NT") {
-            $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "Akshaj Chatbot.lnk"))
-            $link.TargetPath = "powershell.exe"
-            $link.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$server`""
-            $link.WorkingDirectory = $folder
-            $link.WindowStyle = 7   # minimized
-            $link.Save()
-            Write-Host "`nDone! Opening Akshaj Chatbot. Next time, use the shortcut on your desktop." -ForegroundColor Green
-            Start-Process $link.FullName
-        } else { Write-Host "`nDone! Start it with: pwsh $server" -ForegroundColor Green }
+        # 4. The app: all of Pi Self-Learning AI, with the Akshaj Chatbot look. Your chats and settings (brain\data) are kept.
+        Write-Host "`nInstalling the app..." -ForegroundColor Cyan
+        $temp = Join-Path ([IO.Path]::GetTempPath()) ("akshaj-chatbot-" + [guid]::NewGuid().ToString("N"))
+        New-Item -ItemType Directory -Force $temp, $folder | Out-Null
+        if ($env:AKSHAJ_CHATBOT_SOURCE) { $new = Join-Path $env:AKSHAJ_CHATBOT_SOURCE "pc" }
+        else {
+            Invoke-WebRequest "https://github.com/akshajtripathi24-ui/akshaj-chatbot/archive/refs/heads/main.zip" -OutFile "$temp\app.zip" -UseBasicParsing
+            Expand-Archive "$temp\app.zip" $temp
+            $new = Join-Path $temp "akshaj-chatbot-main\pc"
+        }
+        $app = Join-Path $folder "pc"
+        New-Item -ItemType Directory -Force $app | Out-Null
+        Copy-Item (Join-Path $new "*") $app -Recurse -Force
+
+        # 5. Python, in the app's own folder, so it can't clash with any other Python
+        $uv = Join-Path $folder "uv.exe"
+        if (-not (Test-Path $uv)) {
+            Invoke-WebRequest "https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-pc-windows-msvc.zip" -OutFile "$temp\uv.zip" -UseBasicParsing
+            Expand-Archive "$temp\uv.zip" "$temp\uv"
+            Copy-Item (Get-ChildItem "$temp\uv" -Recurse -Filter uv.exe | Select-Object -First 1).FullName $uv
+        }
+        $env:UV_PYTHON_INSTALL_DIR = Join-Path $folder "python"
+        $venv = Join-Path $folder "venv"
+        $python = Join-Path $venv "Scripts\python.exe"
+        if (-not (Test-Path $python)) {
+            & $uv venv --quiet --python 3.13 --managed-python $venv
+            if ($LASTEXITCODE) { throw "Python didn't install. Check the internet, then run this again." }
+        }
+        & $uv pip install --quiet --python $python -r (Join-Path $app "requirements.txt")
+        if ($LASTEXITCODE) { throw "Some of the app's parts didn't install. Check the internet, then run this again." }
+        Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
+
+        # 6. Tell the app which model to use, and keep its other settings
+        $file = Join-Path $app "brain\config.json"
+        $config = if (Test-Path $file) { Get-Content $file -Raw | ConvertFrom-Json } else { [pscustomobject]@{ math_paused = $true } }
+        $config | Add-Member -NotePropertyName model -NotePropertyValue $model.id -Force
+        [IO.File]::WriteAllText($file, ($config | ConvertTo-Json -Depth 9))
+
+        # 7. The desktop shortcut
+        $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "Akshaj Chatbot.lnk"))
+        $link.TargetPath = $python
+        $link.Arguments = "-X utf8 `"$(Join-Path $app "app.py")`""
+        $link.WorkingDirectory = $app
+        $link.WindowStyle = 7   # minimized
+        $link.Save()
+        Write-Host "`nDone! Next time, use the Akshaj Chatbot shortcut on your desktop." -ForegroundColor Green
+        if (-not $env:AKSHAJ_CHATBOT_TEST) { Write-Host "Opening it now. The first start can take a minute."; Start-Process $link.FullName }
     } catch {
         Write-Host "`nSetup stopped: $($_.Exception.Message)" -ForegroundColor Red
     }

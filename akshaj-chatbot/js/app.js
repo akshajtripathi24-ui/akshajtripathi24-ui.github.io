@@ -329,7 +329,7 @@ async function start(models) {
     await e.load((a, b) => { $("bar").style.width = 100 * a / b + "%"; $("loadtext").textContent = a >= b ? "Starting the model. This can take a minute…" : `Loading the model: ${gb(a)} of ${gb(b)}`; });
     engine = e; $("start").hidden = true; $("status").textContent = e.label; draw(); $("input").focus();
   } catch (x) {
-    e.close(); console.error(x); $("problem").textContent = `The model couldn't start: ${x.message.replace(/\.$/, "")}. ${m.laptop ? "Check that Ollama is running, then try again." : "Check your internet and free space, or try the latest Chrome or Edge on a computer."}`;
+    e.close(); console.error(x); if (/bad_alloc|out of memory|allocation/i.test(x.message)) x = new Error("the browser ran out of room for it. Try the Fast model, or the PC version for bigger ones"); $("problem").textContent = `The model couldn't start: ${x.message.replace(/\.$/, "")}. ${m.laptop ? "Check that Ollama is running, then try again." : "Check your internet and free space, or try the latest Chrome or Edge on a computer."}`;
     $("problem").hidden = false; $("loading").hidden = true; $("go").hidden = false; $("models").disabled = false;
   }
 }
@@ -356,6 +356,8 @@ async function init() {
   if (location.hostname === "localhost") { const r = await fetch("laptop.json").catch(() => null); if (r?.ok) { models = (await r.json()).map((m) => ({ ...m, key: m.id, laptop: true })); $("intro").textContent = "The model is on this computer and works without the internet. Your chats stay here."; $("home").href = "https://akshajtripathi24-ui.github.io/akshaj-chatbot/"; } }
   if (!models[0].laptop) await useAllCores();
   try { await oldChat(); await loadAll(); } catch (e) { console.warn(e); toast("This browser won't let chats be saved."); }
+  // The first Smarter model was too big for browsers, so give its space back.
+  try { const c = await caches.open("transformers-cache"); for (const r of await c.keys()) if (r.url.includes("/Qwen3-1.7B-ONNX/")) await c.delete(r); } catch { /* no saved models */ }
   newChat(); const gpu = await navigator.gpu?.requestAdapter().catch(() => null);
   models.forEach((m, i) => { const off = m.needsGpu && !gpu, row = document.createElement("label"); row.className = "model"; row.innerHTML = `<input type="radio" name="model" value="${esc(m.key)}" ${i ? "" : "checked"} ${off ? "disabled" : ""}><span><b>${esc(m.title)}</b><small>${esc(!gpu && m.backup ? m.backup.about : m.about)}${off ? " This browser can't use one." : ""}</small></span>`; $("models").append(row); });
   $("go").onclick = () => start(models);

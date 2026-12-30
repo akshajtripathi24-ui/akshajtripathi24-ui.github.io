@@ -4,8 +4,8 @@ export const BROWSER_MODELS = [
     about: "Qwen3.5 0.8B, on your graphics chip. About a 0.5 GB download, once.",
     backup: { id: "onnx-community/Qwen3-0.6B-ONNX", revision: "79346d370dfae34801d26993fda9ae2372900fd0",
       about: "Qwen3 0.6B, on your processor. About a 0.6 GB download, once. Answers can take a while." } },
-  { key: "smart", title: "Smarter", id: "onnx-community/Qwen3-1.7B-ONNX", revision: "3231b522c6e703b2f9b3cd8ea27426a1289a02f2", needsGpu: true,
-    about: "Qwen3 1.7B. A 1.4 to 2.1 GB download, once. Needs a good graphics chip." },
+  { key: "smart", title: "Smarter", id: "onnx-community/Qwen3.5-2B-ONNX", revision: "315216e893038beefcc6eba41ac168913dd0d879", needsGpu: true,
+    about: "Qwen3.5 2B. About a 1.5 GB download, once. Needs a graphics chip, and it's slower on a basic one." },
 ];
 
 export function browserEngine(model) {
