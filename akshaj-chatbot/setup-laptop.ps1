@@ -69,6 +69,9 @@
         Write-Host "`nIt can check and compile Arduino sketches for the Uno, Nano and Mega, with Arduino's own compiler. That's about 300 MB more."
         $arduino = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "3d" } else { "$(Read-Host "Add Arduino tools? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
 
+        Write-Host "`nIts self-training can also teach a small model of its own (a helper brain) the facts it checked. That's about 700 MB more, and 1 GB the first time it trains."
+        $trainer = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "ollama" } else { "$(Read-Host "Add helper brain training? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
+
         # Circuit boards need KiCad. It's big, so check that there's room.
         $hasKicad = [bool](Get-ChildItem "$env:ProgramFiles\KiCad\*\bin\kicad-cli.exe", "$env:LOCALAPPDATA\Programs\KiCad\*\bin\kicad-cli.exe" -ErrorAction SilentlyContinue)
         $boards = $false
@@ -264,7 +267,17 @@
             if (-not $ok) { Write-Host "KiCad didn't install, so circuit boards are left out. Everything else works. Run this again to try once more." -ForegroundColor Yellow }
         }
 
-        # 12. The desktop shortcut
+        # 12. Helper brain training: in its own Python, because these tools are big and need their own versions
+        if ($trainer) {
+            Write-Host "`nAdding helper brain training..." -ForegroundColor Cyan
+            $tools = Join-Path $folder "programs\trainer"
+            $trainPython = Join-Path $tools "Scripts\python.exe"
+            if (-not (Test-Path $trainPython)) { & $uv venv --quiet --python 3.12 --managed-python $tools }
+            & $uv pip install --quiet --python $trainPython "torch>=2.8" "transformers>=5,<6" "peft>=0.18" safetensors sentencepiece
+            if ($LASTEXITCODE) { Write-Host "The training tools didn't install, so helper brain training is left out. Everything else works. Run this again to try once more." -ForegroundColor Yellow }
+        }
+
+        # 13. The desktop shortcut
         $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "Akshaj Chatbot.lnk"))
         $link.TargetPath = $python
         $link.Arguments = "-X utf8 `"$(Join-Path $app "app.py")`""
