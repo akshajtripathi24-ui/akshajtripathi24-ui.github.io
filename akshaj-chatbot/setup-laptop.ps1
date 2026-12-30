@@ -22,6 +22,19 @@
             if (Test-Path $exe) { return $exe }
         }
     }
+    # Downloads a zipped program and puts the folder that holds $exe into $to
+    function Add-Program($url, $exe, $to) {
+        if (Test-Path (Join-Path $to $exe)) { return }
+        $t = Join-Path ([IO.Path]::GetTempPath()) ("akshaj-" + [guid]::NewGuid().ToString("N"))
+        New-Item -ItemType Directory $t | Out-Null
+        Invoke-WebRequest $url -OutFile "$t\p.zip" -UseBasicParsing
+        Expand-Archive "$t\p.zip" "$t\p"
+        $found = Get-ChildItem "$t\p" -Recurse -Filter $exe | Select-Object -First 1
+        if (-not $found) { throw "$exe wasn't in the download. Run this again and say N to that part." }
+        New-Item -ItemType Directory -Force $to | Out-Null
+        Copy-Item (Join-Path $found.DirectoryName "*") $to -Recurse -Force
+        Remove-Item $t -Recurse -Force -ErrorAction SilentlyContinue
+    }
     function Test-Ollama {
         try { Invoke-RestMethod "http://localhost:11434/api/version" -TimeoutSec 3 | Out-Null; $true } catch { $false }
     }
@@ -49,6 +62,9 @@
         Write-Host "`nIt can also listen to you and read answers aloud, all on this computer. That's about 700 MB more. The voice is free for"
         Write-Host "personal, non-commercial use."
         $voice = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "pictures" } else { "$(Read-Host "Add voice? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
+
+        Write-Host "`nIt can make 3D models too: files for 3D printers and CAD programs, with OpenSCAD and PrusaSlicer. That's about 300 MB more."
+        $models3d = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "3d" } else { "$(Read-Host "Add 3D tools? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
 
         if (-not $env:AKSHAJ_CHATBOT_TEST) {
         # 2. Ollama
@@ -181,7 +197,21 @@
             if ($LASTEXITCODE) { throw "The listening models didn't download. Check the internet, then run this again." }
         }
 
-        # 9. The desktop shortcut
+        # 9. 3D tools
+        if ($models3d) {
+            Write-Host "`nAdding 3D tools..." -ForegroundColor Cyan
+            $programs = Join-Path $folder "programs"
+            Add-Program "https://github.com/openscad/openscad/releases/download/openscad-2021.01/OpenSCAD-2021.01-x86-64.zip" "openscad.com" "$programs\openscad"
+            $release = Invoke-RestMethod "https://api.github.com/repos/prusa3d/PrusaSlicer/releases/latest" -Headers @{ "User-Agent" = "akshaj-chatbot" }
+            $zip = $release.assets | Where-Object { $_.name -match "^PrusaSlicer-[\d.]+(-win64)?\.zip$" } | Select-Object -First 1
+            if ($env:AKSHAJ_CHATBOT_TEST) { Write-Host "Slicer $($release.tag_name): $($release.assets.name -join ', ')`nChosen: $($zip.name) $([math]::Round($zip.size / 1MB)) MB" }
+            if ($zip) { Add-Program $zip.browser_download_url "prusa-slicer-console.exe" "$programs\slicer" }
+            else { Write-Host "PrusaSlicer has no Windows zip right now, so print files (G-code) are left out. Everything else in 3D works." -ForegroundColor Yellow }
+            & $uv pip install --quiet --python $python cadquery-ocp
+            if ($LASTEXITCODE) { throw "The CAD file maker didn't install. Check the internet, then run this again." }
+        }
+
+        # 10. The desktop shortcut
         $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "Akshaj Chatbot.lnk"))
         $link.TargetPath = $python
         $link.Arguments = "-X utf8 `"$(Join-Path $app "app.py")`""
