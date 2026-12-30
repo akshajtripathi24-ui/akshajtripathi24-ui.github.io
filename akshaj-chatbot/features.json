@@ -1,0 +1,292 @@
+[
+ {
+  "group": "Chats",
+  "features": [
+   {
+    "name": "Saved chats, by day",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Search your chats",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Rename, pin, archive, copy and delete chats",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Chat titles written for you",
+    "status": "yes",
+    "note": "Made from your first message"
+   },
+   {
+    "name": "Edit a message and send it again",
+    "status": "yes",
+    "note": "The old version is kept"
+   },
+   {
+    "name": "Try an answer again and compare versions",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Start a new chat from any answer",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Private chats that aren't saved",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Download a chat, print it or save it as a PDF",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Share a chat with a link",
+    "status": "no",
+    "note": "Chats never leave your device, so there's nothing online to link to"
+   },
+   {
+    "name": "Shortcuts with / and the keyboard",
+    "status": "yes",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "group": "Answers",
+  "features": [
+   {
+    "name": "Think mode",
+    "status": "yes",
+    "note": "Shows its notes"
+   },
+   {
+    "name": "Formats that fit the question",
+    "status": "yes",
+    "note": "Tables, steps, code, lists, stories and more"
+   },
+   {
+    "name": "Writing styles, and your own style",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Tables, code colors and copy buttons",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Stop an answer",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Remembers what you ask it to",
+    "status": "yes",
+    "note": "You can see and delete it all"
+   },
+   {
+    "name": "Instructions about you",
+    "status": "yes",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "group": "Search and research",
+  "features": [
+   {
+    "name": "Looks things up when it doesn't know",
+    "status": "yes",
+    "note": "It asks you first, once"
+   },
+   {
+    "name": "Search the web",
+    "status": "partly",
+    "note": "Wikipedia, Stack Overflow, GitHub, Hacker News and Crossref. Only Wikipedia for most questions"
+   },
+   {
+    "name": "Search Google",
+    "status": "partly",
+    "note": "Opens Google in a new tab. Google doesn't let free websites read its results"
+   },
+   {
+    "name": "Research mode with sources",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Links to every source",
+    "status": "yes",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "group": "Files and projects",
+  "features": [
+   {
+    "name": "Read PDF, Word, Excel, PowerPoint, text and code",
+    "status": "yes",
+    "note": "Read on your device"
+   },
+   {
+    "name": "Says which page an answer came from",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Projects with instructions and files",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Ask about photos",
+    "status": "partly",
+    "note": "Only in the Windows version"
+   },
+   {
+    "name": "Make pictures",
+    "status": "no",
+    "note": "Needs a much bigger model"
+   },
+   {
+    "name": "Connect to your email, calendar or drive",
+    "status": "no",
+    "note": "Needs a server"
+   }
+  ]
+ },
+ {
+  "group": "Make and run things",
+  "features": [
+   {
+    "name": "Preview web pages it writes",
+    "status": "yes",
+    "note": "In a locked frame with no internet"
+   },
+   {
+    "name": "Run Python and JavaScript",
+    "status": "yes",
+    "note": "Python's built-in parts, without extra packages"
+   },
+   {
+    "name": "Charts from tables and CSV files",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Edit and download what it makes",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Exact math, dates, units and more without the AI",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Work on its own in the background or use other apps",
+    "status": "no",
+    "note": "Needs a server"
+   }
+  ]
+ },
+ {
+  "group": "Voice",
+  "features": [
+   {
+    "name": "Read answers aloud",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Talk instead of typing",
+    "status": "partly",
+    "note": "Chrome and Edge. The browser may send the sound to Google or Microsoft"
+   },
+   {
+    "name": "Hands-free conversations",
+    "status": "no",
+    "note": "Not yet"
+   }
+  ]
+ },
+ {
+  "group": "Training",
+  "features": [
+   {
+    "name": "Quizzes itself on Wikipedia and checks every answer",
+    "status": "yes",
+    "note": "While the page is open"
+   },
+   {
+    "name": "Uses what it learned in your chats",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Asks its mistakes again after 1, 3, 7 and 30 days",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Your own topics",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Download what it learned as training data",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Change the model's own brain",
+    "status": "no",
+    "note": "Browsers can't do that"
+   }
+  ]
+ },
+ {
+  "group": "Accounts",
+  "features": [
+   {
+    "name": "Several accounts on one device",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Sign in with Google or email",
+    "status": "partly",
+    "note": "Built and tested, but not switched on yet"
+   },
+   {
+    "name": "Several accounts on one email",
+    "status": "partly",
+    "note": "Comes with email sign-in"
+   },
+   {
+    "name": "Chats on every device",
+    "status": "no",
+    "note": "Chats stay on your device on purpose"
+   },
+   {
+    "name": "Light and dark colors, and text size",
+    "status": "yes",
+    "note": ""
+   },
+   {
+    "name": "Back up and load your chats",
+    "status": "yes",
+    "note": ""
+   }
+  ]
+ }
+]

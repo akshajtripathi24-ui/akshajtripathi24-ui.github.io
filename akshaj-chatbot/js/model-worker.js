@@ -44,7 +44,7 @@ async function load({ id, revision, needsGpu, backup }) {
   return "processor";
 }
 
-async function chat({ messages, maxTokens }) {
+async function chat({ messages, maxTokens, think }) {
   stopper.reset();
   let tokens = 0, first = 0;
   const streamer = new TextStreamer(generator.tokenizer, {
@@ -54,7 +54,7 @@ async function chat({ messages, maxTokens }) {
   });
   await generator(messages, {
     max_new_tokens: maxTokens, do_sample: true, temperature: 0.6, top_p: 0.9, top_k: 20, repetition_penalty: 1.05,
-    streamer, stopping_criteria: stopper, tokenizer_encode_kwargs: { enable_thinking: false },
+    streamer, stopping_criteria: stopper, tokenizer_encode_kwargs: { enable_thinking: Boolean(think) },
   });
   const secs = (performance.now() - first) / 1000;
   return { speed: tokens > 1 && secs > 0 ? (tokens - 1) / secs : 0, cut: tokens >= maxTokens };

@@ -78,7 +78,8 @@
         if ($LASTEXITCODE) { throw "Ollama couldn't create $($model.id)." }
 
         # 4. The chat page
-        foreach ($f in "chat.html", "chat.css", "chat.js", "persona.js", "server.ps1") {
+        New-Item -ItemType Directory -Force (Join-Path $folder "js") | Out-Null
+        foreach ($f in (Invoke-RestMethod "$site/files.json")) {
             Invoke-WebRequest "$site/$f" -OutFile (Join-Path $folder $f) -UseBasicParsing
         }
         $have = @((Invoke-RestMethod "http://localhost:11434/api/tags").models | ForEach-Object { $_.name })

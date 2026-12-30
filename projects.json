@@ -433,11 +433,11 @@
         "AI",
         "Websites & dashboards"
       ],
-      "what": "An AI chatbot that runs on your own computer: right in your browser, or on a Windows PC with a bigger model. Free, no account, and your messages stay on your device.",
-      "highlights": "The brain is Qwen, an open model I didn't train. The app around it is mine: a chat website that downloads the model into your browser and runs it on your graphics chip or processor, and one setup command that puts a bigger model on a Windows PC, where it works without the internet.",
-      "github": "https://github.com/akshajtripathi24-ui/akshajtripathi24-ui.github.io/tree/main/akshaj-chatbot",
+      "what": "An AI chatbot that runs on your own computer: right in your browser, or on a Windows PC with a bigger model. Free, no account needed, and your chats stay on your device.",
+      "highlights": "Saved chats, projects, think mode, search, research with sources, reading PDFs and Office files, running Python, charts, voice, and a Training tab where it quizzes itself on Wikipedia and remembers the facts that pass, like my Pi Self-Learning AI. Exact tools answer math and dates, so the small model doesn't have to. The brain is Qwen, an open model I didn't train: the app around it is mine.",
+      "github": "https://github.com/akshajtripathi24-ui/akshaj-chatbot",
       "page": "https://akshajtripathi24-ui.github.io/akshaj-chatbot/",
-      "nextStep": "The website works. Next: run the setup command on my own PC and see how fast the bigger models are.",
+      "nextStep": "The website works. Next: put the real brain of my Pi Self-Learning AI behind the same screen on my PC, and switch on Google and email sign-in.",
       "grewOutOf": [],
       "milestones": [
         {
@@ -458,7 +458,7 @@
         },
         {
           "name": "Give it its own GitHub repo",
-          "status": ""
+          "status": "Done"
         }
       ]
     }

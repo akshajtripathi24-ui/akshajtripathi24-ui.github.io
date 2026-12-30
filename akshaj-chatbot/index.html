@@ -21,7 +21,7 @@
     <div class="navlinks">
       <a href="#how">How it works</a><a href="#install">On your PC</a><a href="#log">Build log</a>
     </div>
-    <a class="btn small gh" href="https://github.com/akshajtripathi24-ui/akshajtripathi24-ui.github.io/tree/main/akshaj-chatbot" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="btn small gh" href="https://github.com/akshajtripathi24-ui/akshaj-chatbot" target="_blank" rel="noopener">GitHub ↗</a>
   </div>
 </nav>
 
@@ -30,10 +30,11 @@
     <div>
       <div class="kicker"><span class="dot"></span>In progress · Runs in your browser</div>
       <h1>Akshaj <span class="grad">Chatbot</span></h1>
-      <p class="lead">An AI chatbot that runs on your own computer instead of in a big data center. It's free, there's no account, and your messages never leave your device.</p>
+      <p class="lead">An AI chatbot that runs on your own computer instead of in a big data center. Search, research, think mode, files, projects, voice, and a Training tab where it quizzes itself. It's free, and your chats stay on your device.</p>
       <div class="badges"><span class="badge">Qwen open models</span><span class="badge">Transformers.js</span><span class="badge">Ollama</span><span class="badge">JavaScript</span></div>
       <div class="btns">
         <a class="btn primary" href="chat.html">💬 Start chatting</a>
+        <a class="btn" href="features.html">Every feature</a>
         <a class="btn" href="#install">Put it on a PC</a>
       </div>
     </div>
@@ -42,7 +43,7 @@
 
   <div class="callouts">
     <div class="callout info"><b>What I made, and what I didn't.</b> The brain is Qwen, a free open model made by Alibaba. I didn't train it. Akshaj Chatbot is the app around it: the website, the personality, and the part that runs it on your computer.</div>
-    <div class="callout"><b>Small models make mistakes.</b> It can get facts and math wrong, and it can't look anything up. Check anything important.</div>
+    <div class="callout"><b>Small models make mistakes.</b> It can get facts wrong, even with search on. Check anything important.</div>
   </div>
 
   <section id="how" class="reveal" style="margin-top:72px">
@@ -50,7 +51,8 @@
     <div class="cards">
       <div class="card"><span class="ico">🌐</span><h3>In your browser</h3><p>The page downloads a small model once (about 0.5 GB), keeps it in the browser, and runs it on your graphics chip or processor. There's also a Smarter model for good graphics chips. Works best in Chrome or Edge on a computer.</p></div>
       <div class="card"><span class="ico">💻</span><h3>On a Windows PC</h3><p>One command installs a bigger model with Ollama and puts a shortcut on the desktop. After that it works with the internet off.</p></div>
-      <div class="card"><span class="ico">🔒</span><h3>Private</h3><p>There's no server reading your chats. Your last chat is saved only in your own browser, and New chat deletes it.</p></div>
+      <div class="card"><span class="ico">🔒</span><h3>Private</h3><p>There's no server reading your chats. Your chats are saved only in your own browser. If you let it search, only the search words are sent, to sites like Wikipedia.</p></div>
+      <div class="card"><span class="ico">🔁</span><h3>It trains itself</h3><p>Like my Pi Self-Learning AI, it writes its own quiz questions from Wikipedia, checks every answer against the article, and remembers the facts that pass. Its brain doesn't change: its memory grows.</p></div>
     </div>
   </section>
 
@@ -74,6 +76,9 @@
       <details><summary><span class="n">04</span><span class="t">Too many rules made it worse</span><span class="chev">▶</span></summary><div class="body"><p class="pb">Told to say "I don't know" when it wasn't sure, the smallest model answered "How many legs does a spider have?" with "I don't know. You don't know instead of guessing."</p><p class="fx">The smallest model gets a much shorter set of instructions. Now it says eight.</p></div></details>
       <details><summary><span class="n">05</span><span class="t">An update could have deleted everyone's model</span><span class="chev">▶</span></summary><div class="body"><p class="pb">The main website's offline helper deleted every saved copy it didn't recognize whenever it updated. That would include the chatbot's model, so visitors would have to download it again. I caught it before it happened.</p><p class="fx">It now only deletes its own old copies.</p></div></details>
       <details><summary><span class="n">06</span><span class="t">GitHub thought I was publishing a password</span><span class="chev">▶</span></summary><div class="body"><p class="pb">GitHub blocked the upload because it saw a "Mistral AI API key" in the AI library the site uses. It was really a 32-letter name in the library's code: Mistral3ForConditionalGeneration.</p><p class="fx">No key was leaked. Instead of overriding the check, the page now loads the library from jsDelivr, a public library host, so it isn't in the repo at all.</p></div></details>
+      <details><summary><span class="n">07</span><span class="t">It thought about apples forever</span><span class="chev">▶</span></summary><div class="body"><p class="pb">In think mode, the small model could go round in circles and never answer.</p><p class="fx">Thinking now has a limit. If it runs out, it answers normally instead.</p></div></details>
+      <details><summary><span class="n">08</span><span class="t">It ignored a project's instructions</span><span class="chev">▶</span></summary><div class="body"><p class="pb">A project said to end every answer with BEEP. The small model didn't.</p><p class="fx">Small models listen best to the last thing they read, so the instructions are now repeated right beside the question.</p></div></details>
+      <details><summary><span class="n">09</span><span class="t">Sign-in links by email weren't really free</span><span class="chev">▶</span></summary><div class="body"><p class="pb">I wanted to sign people in with a link sent by email, but the free plan only sends 5 of those a day.</p><p class="fx">Email sign-in uses a password and a confirmation email instead: 1,000 of those a day are free.</p></div></details>
     </div>
   </section>
 

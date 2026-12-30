@@ -2,7 +2,7 @@
 param([int]$Port = 8777, [switch]$NoBrowser)
 $ErrorActionPreference = "Stop"
 $url = "http://localhost:$Port/"
-$types = @{ "chat.html" = "text/html"; "chat.css" = "text/css"; "chat.js" = "text/javascript"; "persona.js" = "text/javascript"; "laptop.json" = "application/json" }
+$types = @{ ".html" = "text/html"; ".css" = "text/css"; ".js" = "text/javascript"; ".json" = "application/json"; ".svg" = "image/svg+xml" }
 
 function Test-Url($u) { try { Invoke-WebRequest $u -UseBasicParsing -TimeoutSec 3 | Out-Null; $true } catch { $false } }
 function Open-Page { if (-not $NoBrowser) { Start-Process $url } }
@@ -29,9 +29,11 @@ try {
         try {
             $name = $c.Request.Url.AbsolutePath.TrimStart("/")
             if (-not $name) { $name = "chat.html" }
-            if ($types.ContainsKey($name)) {   # only these files, nothing else on the computer
-                $bytes = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $name))
-                $c.Response.ContentType = $types[$name] + "; charset=utf-8"
+            $file = Join-Path $PSScriptRoot $name
+            # Only the app's own files, nothing else on the computer
+            if ($name -match "^(js/)?[a-z-]+(\.html|\.css|\.js|\.json|\.svg)$" -and (Test-Path $file)) {
+                $bytes = [IO.File]::ReadAllBytes($file)
+                $c.Response.ContentType = $types[[IO.Path]::GetExtension($name)] + "; charset=utf-8"
                 $c.Response.Headers["Cache-Control"] = "no-cache"
                 $c.Response.OutputStream.Write($bytes, 0, $bytes.Length)
             } else { $c.Response.StatusCode = 404 }

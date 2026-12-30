@@ -1,8 +1,8 @@
 // Akshaj Chatbot's service worker: turns on all the processor's cores, and keeps a copy of the page for when you're offline.
 // (The model itself is saved separately, in the browser's "transformers-cache".)
-const CACHE = "akshaj-chatbot-v1";
+const CACHE = "akshaj-chatbot-v2";
 const LIBRARY = "https://cdn.jsdelivr.net/npm/";   // exact versions, so a saved copy is never out of date
-const NEEDS_HEADERS = /\/(chat\.html|worker\.js)$/;
+const NEEDS_HEADERS = /\/(chat\.html|[a-z]+-worker\.js)$/;
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(
