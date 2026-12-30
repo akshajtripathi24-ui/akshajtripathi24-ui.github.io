@@ -69,6 +69,15 @@
         Write-Host "`nIt can check and compile Arduino sketches for the Uno, Nano and Mega, with Arduino's own compiler. That's about 300 MB more."
         $arduino = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "3d" } else { "$(Read-Host "Add Arduino tools? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
 
+        # Circuit boards need KiCad. It's big, so check that there's room.
+        $hasKicad = [bool](Get-ChildItem "$env:ProgramFiles\KiCad\*\bin\kicad-cli.exe", "$env:LOCALAPPDATA\Programs\KiCad\*\bin\kicad-cli.exe" -ErrorAction SilentlyContinue)
+        $boards = $false
+        if (-not $hasKicad) {
+            $free = [math]::Floor((Get-PSDrive ($env:LOCALAPPDATA.Substring(0, 1))).Free / 1GB)
+            Write-Host "`nIt can design circuit boards, with the files a factory needs to make them, using KiCad. That's a big one: about a 1.3 GB download, and 5 GB on your disk. You have $free GB free."
+            $boards = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "boards" } elseif ($free -lt 40) { "$(Read-Host "Add circuit boards? Y or N, then Enter (just Enter = N)")".Trim() -match "^[yY]" } else { "$(Read-Host "Add circuit boards? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
+        }
+
         if ($env:AKSHAJ_CHATBOT_TEST -eq "ollama") { $model.from = "qwen3.5:0.8b" }
         if (-not $env:AKSHAJ_CHATBOT_TEST -or $env:AKSHAJ_CHATBOT_TEST -eq "ollama") {
         # 2. Ollama
@@ -236,7 +245,26 @@
             Remove-Item $env:ARDUINO_DIRECTORIES_DOWNLOADS -Recurse -Force -ErrorAction SilentlyContinue
         }
 
-        # 11. The desktop shortcut
+        # 11. Circuit boards
+        if ($boards) {
+            Write-Host "`nDownloading KiCad. It's about 1.3 GB, so this can take 5 to 20 minutes..." -ForegroundColor Cyan
+            $release = Invoke-RestMethod "https://api.github.com/repos/KiCad/kicad-source-mirror/releases/latest" -Headers @{ "User-Agent" = "akshaj-chatbot" }
+            $file = $release.assets | Where-Object { $_.name -match "^kicad-[\d.]+-x86_64\.exe$" } | Select-Object -First 1
+            $exe = Join-Path ([IO.Path]::GetTempPath()) "kicad-setup.exe"
+            $ok = $false
+            if ($file) {
+                & curl.exe -fL --retry 3 --progress-bar -o $exe $file.browser_download_url
+                if (-not $LASTEXITCODE -and (Get-AuthenticodeSignature $exe).Status -eq "Valid") {
+                    Write-Host "Installing KiCad. This takes about 5 minutes..." -ForegroundColor Cyan
+                    $p = Start-Process $exe -ArgumentList "/S", "/currentuser" -PassThru
+                    $ok = $p.WaitForExit(1800000) -and (Get-ChildItem "$env:LOCALAPPDATA\Programs\KiCad\*\bin\kicad-cli.exe" -ErrorAction SilentlyContinue)
+                }
+                Remove-Item $exe -Force -ErrorAction SilentlyContinue
+            }
+            if (-not $ok) { Write-Host "KiCad didn't install, so circuit boards are left out. Everything else works. Run this again to try once more." -ForegroundColor Yellow }
+        }
+
+        # 12. The desktop shortcut
         $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "Akshaj Chatbot.lnk"))
         $link.TargetPath = $python
         $link.Arguments = "-X utf8 `"$(Join-Path $app "app.py")`""
