@@ -59,7 +59,7 @@
         Write-Host "personal use: https://huggingface.co/stabilityai/sd-turbo/blob/main/LICENSE.md"
         $pictures = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "pictures" } else { "$(Read-Host "Add pictures? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
 
-        Write-Host "`nIt can also listen to you and read answers aloud, all on this computer. That's about 700 MB more. The voice is free for"
+        Write-Host "`nIt can also listen to you and read answers aloud, all on this computer. That's about 900 MB more. The voice is free for"
         Write-Host "personal, non-commercial use."
         $voice = if ($env:AKSHAJ_CHATBOT_TEST) { $env:AKSHAJ_CHATBOT_TEST -eq "pictures" } else { "$(Read-Host "Add voice? Y or N, then Enter (just Enter = Y)")".Trim() -notmatch "^[nN]" }
 
@@ -209,6 +209,13 @@
                 $to = Join-Path $dir $f
                 if (-not (Test-Path $to)) {
                     Invoke-WebRequest "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/$f" -OutFile "$to.part" -UseBasicParsing
+                    Move-Item "$to.part" $to
+                }
+            }
+            foreach ($f in "voices-v1.0.bin", "kokoro-v1.0.fp16.onnx") {    # the natural voices (Kokoro, Apache 2.0)
+                $to = Join-Path $dir $f
+                if (-not (Test-Path $to)) {
+                    Invoke-WebRequest "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f" -OutFile "$to.part" -UseBasicParsing
                     Move-Item "$to.part" $to
                 }
             }
