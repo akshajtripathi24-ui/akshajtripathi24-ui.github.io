@@ -216,6 +216,11 @@
     "name": "Hands-free conversations",
     "status": "no",
     "note": "Not yet"
+   },
+   {
+    "name": "Hands-free conversation",
+    "status": "partly",
+    "note": "Chrome, Edge and Safari. It listens, answers aloud and listens again. Tap to interrupt"
    }
   ]
  },
@@ -286,6 +291,61 @@
     "name": "Back up and load your chats",
     "status": "yes",
     "note": ""
+   }
+  ]
+ },
+ {
+  "group": "Planner",
+  "features": [
+   {
+    "name": "Timers from a sentence",
+    "status": "yes",
+    "note": "\"Set a timer for 10 minutes\". Pause, add a minute, or cancel"
+   },
+   {
+    "name": "Reminders, once or repeating",
+    "status": "partly",
+    "note": "They ring while the page is open. A calendar file covers the rest"
+   },
+   {
+    "name": "To-do and shopping lists",
+    "status": "yes",
+    "note": "\"Add milk to my shopping list\""
+   },
+   {
+    "name": "Calendar files for reminders",
+    "status": "yes",
+    "note": "Your phone or computer reminds you, even when the page is closed"
+   },
+   {
+    "name": "Notifications",
+    "status": "yes",
+    "note": "Only after you turn them on"
+   }
+  ]
+ },
+ {
+  "group": "Skills",
+  "features": [
+   {
+    "name": "38 built-in skills",
+    "status": "yes",
+    "note": "The same ones as in the PC version: school, coding, YouTube, writing and planning"
+   },
+   {
+    "name": "Skills switch on by themselves",
+    "status": "yes",
+    "note": "The answer says which one it used"
+   },
+   {
+    "name": "Make your own skills",
+    "status": "yes",
+    "note": "On the Skills page, or \"make a skill called Haiku: always answer with a haiku\""
+   },
+   {
+    "name": "Keep a skill on for a whole chat",
+    "status": "yes",
+    "note": "Press Use, or type / and its name"
    }
   ]
  }

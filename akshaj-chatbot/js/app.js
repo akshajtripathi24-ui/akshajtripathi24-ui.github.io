@@ -4,12 +4,17 @@ import * as store from "./store.js";
 import * as T from "./chat-tree.js";
 import * as panel from "./panel.js";
 import * as voice from "./voice.js";
+import * as talk from "./talk.js";
 import * as web from "./search.js";
 import { esc, render, parse } from "./markdown.js";
 import { icon, fill } from "./icons.js";
 import { instant } from "./tools.js";
 import { read } from "./files.js";
 import * as train from "./train.js";
+import * as planner from "./planner-page.js";
+import { understand } from "./planner.js";
+import * as skills from "./skills-page.js";
+import * as K from "./skills.js";
 import { build, STYLES } from "./prompt.js";
 import { BROWSER_MODELS, browserEngine, laptopEngine } from "./engines.js";
 const $ = (id) => document.getElementById(id), local = store.local;
@@ -65,7 +70,7 @@ function side() {
   $("title").textContent = chat.private ? "Private chat" : chat.title;
 }
 const small = () => innerWidth <= 800;
-function openChat(c) { if (busy) stop(); showTraining(false); voice.hush(); chat = c; editing = null; if (small()) document.body.classList.add("no-side"); draw(); side(); bottom(); }
+function openChat(c) { if (busy) stop(); show(""); voice.hush(); chat = c; editing = null; if (small()) document.body.classList.add("no-side"); draw(); side(); bottom(); }
 const newChat = (more) => { openChat(fresh(more)); $("input").focus(); };
 async function removeChat(c) { await store.remove("chats", c.id); chats = chats.filter((x) => x !== c); if (c === chat) newChat(); else side(); }
 const exportChat = (c, type) => panel.download(c.title.replace(/[^\p{L}\p{N} -]/gu, "").trim().slice(0, 50) + "." + type, type === "md" ? T.toMarkdown(c) : JSON.stringify(c, null, 2));
@@ -108,16 +113,18 @@ function inner(n, live) {
   }
   const notes = n.think ? `<details class="notes" ${live && !n.content ? "open" : ""}><summary>${live && !n.content ? "Thinking…" : "How it thought"}</summary><div>${esc(n.think)}</div></details>` : "";
   const from = n.sources?.length ? `<ol class="sources" aria-label="Sources">${n.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a> <span class="dim">${esc(s.source)}</span></li>`).join("")}</ol>` : "";
-  const extra = [n.tool && n.tool !== "About" && `Worked out exactly by the ${n.tool.toLowerCase()}, not the AI.`, n.used?.length && `Read from: ${n.used.slice(0, 4).join("; ")}${n.used.length > 4 ? ` and ${n.used.length - 4} more parts` : ""}.${n.partial ? " The file is too long to read all at once, so it used the parts that match your question." : ""}`, n.end].filter(Boolean).map((t) => `<p class="meta">${esc(t)}</p>`).join("");
-  return `${notes}<div class="msg assistant">${render(n.content, live ? undefined : blockTools)}${live && !n.content && !n.think ? `<p class="dim">${esc(live)}</p>` : ""}</div>${from}${extra}${live ? "" : `<div class="acts">${versions(n)}${button("copy", "Copy")}${voice.canSpeak ? button("speak", "Read aloud") : ""}${button("retry", n.tool ? "Ask the AI instead" : "Try again")}${n.offer ? button("lookup", "Look it up") : ""}${n.asked ? `<a class="btn quiet" href="${esc(web.googleLink(n.asked))}" target="_blank" rel="noopener noreferrer">Search Google</a>` : ""}${button("branch", "New chat from here")}</div>`}`;
+  const extra = [n.skills?.length && `Used the ${n.skills.length > 1 ? "skills" : "skill"}: ${n.skills.join(" and ")}.`, n.tool && !["About", "Planner", "Skills"].includes(n.tool) && `Worked out exactly by the ${n.tool.toLowerCase()}, not the AI.`, n.used?.length && `Read from: ${n.used.slice(0, 4).join("; ")}${n.used.length > 4 ? ` and ${n.used.length - 4} more parts` : ""}.${n.partial ? " The file is too long to read all at once, so it used the parts that match your question." : ""}`, n.end].filter(Boolean).map((t) => `<p class="meta">${esc(t)}</p>`).join("");
+  return `${notes}<div class="msg assistant">${render(n.content, live ? undefined : blockTools)}${live && !n.content && !n.think ? `<p class="dim">${esc(live)}</p>` : ""}</div>${from}${extra}${live ? "" : `<div class="acts">${versions(n)}${button("copy", "Copy")}${voice.canSpeak ? button("speak", "Read aloud") : ""}${button("retry", n.tool ? "Ask the AI instead" : "Try again")}${n.offer ? button("lookup", "Look it up") : ""}${n.asked ? `<a class="btn quiet" href="${esc(web.googleLink(n.asked))}" target="_blank" rel="noopener noreferrer">Search Google</a>` : ""}${n.tool === "Skills" ? button("skills", "Open skills") : ""}${n.plan ? `${button("planner", "Open planner")}${n.calendar ? button("calendar", "Add to calendar") : ""}${n.alert && planner.mayAsk() ? button("allow", "Turn on notifications") : ""}` : ""}${button("branch", "New chat from here")}</div>`}`;
 }
 function draw() {
   const list = T.path(chat);
   $("messages").innerHTML = list.map((n) => `<article class="turn" data-id="${n.id}" aria-label="${n.role === "user" ? "You" : "Akshaj Chatbot"}">${inner(n)}</article>`).join("");
   $("hello").hidden = list.length > 0 || !engine; const h = new Date().getHours();
   $("greeting").textContent = chat.private ? "This chat won't be saved" : project ? project.name : `Good ${h < 12 ? "morning" : h < 18 ? "afternoon" : "evening"}${me.name ? ", " + me.name : ""}`;
+  const held = chat.skill && skills.get(chat.skill); $("skillchip").hidden = !held; $("skillchip").innerHTML = held ? `<div class="chip"><span>Skill: ${esc(held.name)}</span><button class="btn quiet" type="button">Remove</button></div>` : "";
   controls();
 }
+$("skillchip").onclick = (e) => { if (e.target.closest("button")) { chat.skill = null; if (chat.leaf) saveChat(); draw(); $("input").focus(); } };
 function controls() {
   $("send").innerHTML = icon(busy ? "stop" : "send"); $("send").dataset.state = busy ? "Stop" : "Send"; $("send").setAttribute("aria-label", busy ? "Stop" : "Send"); $("send").title = busy ? "Stop" : "Send"; $("send").disabled = !busy && !$("input").value.trim() && !files.length;
   $("think").disabled = Boolean(busy); $("research").hidden = !on("research"); $("input").placeholder = on("research") ? "What should I research?" : "Ask anything";
@@ -143,8 +150,10 @@ async function answer(parent, how = {}) {
       const mode = how.search ? "always" : settings.search, want = mode === "always" || !train.recall(facts, q).length &&  (mode === "auto" && !hasFiles && !how.research && web.needsSearch(q));
       const known = hasFiles || how.research ? [] : train.recall(facts, q);
       const mem = settings.memory ? memory.map((m) => m.text) : [], small = Boolean(engine.slow), proj = projects.find((p) => p.id === c.project);
+      const held = c.skill && skills.get(c.skill), used = how.research ? [] : [held, ...K.matching(skills.list(), q).filter((s) => s.id !== c.skill)].filter(Boolean).slice(0, small ? 1 : 2);   // a small model follows one well, not two
+      if (used.length) n.skills = used.map((s) => s.name);
       const talk = async (path, sources, think) => {
-        const made = build({ path, sources, room: engine.room, small, settings, name: me.name, style: c.style || settings.style, project: proj, memory: mem });
+        const made = build({ path, sources, room: engine.room, small, settings, name: me.name, style: c.style || settings.style, project: proj, memory: mem, skills: used });
         if (made.used.length) { n.used = made.used; n.partial = !made.all; }
         const r = await engine.chat(made.messages, { think, onText: (t) => { if (!job.stopped) { n.content += t; paint(); } }, onThink: (t) => { if (!job.stopped) { n.think = t; paint(); } } });
         if (r.speed && settings.speed) $("status").textContent = `${engine.label} · ${r.speed.toFixed(1)} tokens a second`;
@@ -197,6 +206,19 @@ async function send(text, more = [], parent = chat.leaf) {
     const m = { id: store.newId(), account: me.id, text: save[1].replace(/[.!]$/, ""), at: Date.now() }; await store.put("memory", m); memory.push(m);
     T.add(chat, u.id, { role: "assistant", content: `OK, I'll remember: ${m.text}.\n\nYou can see or delete what I remember in Settings.` }); await saveChat(); draw(); side(); bottom(); return;
   }
+  const made = !more.length && K.fromChat(text);
+  if (made) {
+    let said; try { const r = await skills.add(made); said = `${r.replaced ? "Changed" : "Made"} the skill **${r.skill.name}**. It switches on when you write "${r.skill.when}".\n\nYou can change it on the Skills page.`; } catch (e) { console.warn(e); said = "This browser won't let me save that."; }
+    T.add(chat, u.id, { role: "assistant", tool: "Skills", content: said }); chat.updated = Date.now(); await saveChat(); draw(); side(); bottom(); return;
+  }
+  const before = parent && chat.nodes[parent], plan = !more.length && !how.research && understand(text, planner.list(), { waiting: before?.waiting });
+  if (plan) {
+    try {
+      const made = await planner.apply(plan);
+      T.add(chat, u.id, { role: "assistant", tool: "Planner", plan: true, content: plan.answer + (chat.private && made.length ? "\n\nThis chat isn't saved, but this is kept in your planner." : ""), ...(plan.waiting ? { waiting: plan.waiting } : {}), ...(plan.calendar ? { calendar: made[0].id } : {}), ...(made.some((i) => i.kind !== "todo") ? { alert: true } : {}) });
+    } catch (e) { console.warn(e); T.add(chat, u.id, { role: "assistant", content: "", end: "This browser won't let me save that." }); }
+    chat.updated = Date.now(); await saveChat(); draw(); side(); bottom(); return;
+  }
   press("research", false); saveChat(); side(); await answer(u.id, how);
 }
 $("ask").onsubmit = (e) => { e.preventDefault(); if (busy) return stop(); const t = $("input").value.trim(); if (!t && !files.length) return; const f = files; files = []; chips(); $("input").value = ""; hushMic?.(); grow(); send(t, f); };
@@ -207,6 +229,7 @@ $("messages").addEventListener("click", async (e) => {
   if (act === "open") panel.open(blk.lang, blk.text); if (act === "table") panel.open("csv", blk.rows.map((r) => r.map((c) => `"${c.replace(/\*\*/g, "").replace(/"/g, '""')}"`).join(",")).join("\n"), "Table");
   if (act === "speak") { const going = voice.speak(n.content, () => b.removeAttribute("aria-pressed")); if (going) b.setAttribute("aria-pressed", "true"); else b.removeAttribute("aria-pressed"); }
   if (act === "older" || act === "newer") { T.switchTo(chat, sib[at + (act === "older" ? -1 : 1)]); draw(); saveChat(); }
+  if (act === "skills") show("skills"); if (act === "planner") show("planner"); if (act === "calendar") planner.download(n.calendar); if (act === "allow") planner.allow().then(draw);
   if (act === "retry") answer(n.parent, { model: true, think: on("think") }); if (act === "lookup") { if (await maySearch()) answer(n.parent, { model: true, search: true }); }
   if (act === "branch") { const d = fresh({ title: chat.title + " (branch)", named: true, project: chat.project }); let p = null; for (const x of T.path(chat, n.id)) { const { id, parent, children, ...rest } = x; p = T.add(d, p, rest).id; } await saveChat(d); openChat(d); toast("New chat made from here"); }
   if (act === "edit") { editing = n.id; draw(); $("editbox").focus(); } if (act === "canceledit") { editing = null; draw(); }
@@ -214,15 +237,17 @@ $("messages").addEventListener("click", async (e) => {
 });
 
 /* ---------- the message box ---------- */
-const SLASH = [["/new", "Start a new chat", () => newChat()], ["/private", "Start a chat that isn't saved", () => newChat({ private: true })], ["/project", "Make a project", () => editProject()], ["/settings", "Open settings", () => openSettings()], ["/keys", "Keyboard shortcuts", () => keys()], ["/export", "Download this chat", () => exportChat(chat, "md")],
+const SLASH = [["/new", "Start a new chat", () => newChat()], ["/private", "Start a chat that isn't saved", () => newChat({ private: true })], ["/project", "Make a project", () => editProject()], ["/settings", "Open settings", () => openSettings()], ["/planner", "Timers, reminders and to-do lists", () => show("planner")], ["/talk", "Talk hands-free", () => $("talk-open").click()], ["/skills", "Skills: instructions for one kind of job", () => show("skills")], ["/timer", "Set a timer", "Set a timer for "], ["/remind", "Set a reminder", "Remind me to "], ["/todo", "Add to your to-do list", () => { show("planner"); $("plan-what").focus(); }], ["/keys", "Keyboard shortcuts", () => keys()], ["/export", "Download this chat", () => exportChat(chat, "md")],
   ["/summarize", "Summarize some text", "Summarize this in a few bullet points:\n\n"], ["/translate", "Translate some text", "Translate this into Spanish:\n\n"], ["/grammar", "Fix spelling and grammar", "Fix the spelling and grammar in this, and change nothing else:\n\n"], ["/explain", "Explain something simply", "Explain this in simple words: "], ["/quiz", "Get quizzed on a topic", "Ask me 5 quiz questions, without the answers, about "], ["/ideas", "Brainstorm", "Give me 10 ideas for "], ["/compare", "Compare two things", "Compare these two: "], ["/plan", "Make a plan", "Give me instructions for "], ["/debug", "Find a bug in code", "Find the bug in this code and show the fixed code:\n\n"], ["/email", "Write an email", "Write an email to "], ["/story", "Write a story", "Write a short story about "], ["/flashcards", "Make study cards", "Make a table with 8 flashcards (question, answer) about "], ["/proscons", "Pros and cons", "List the pros and cons of "], ["/rewrite", "Make text clearer", "Rewrite this so it's clearer and shorter:\n\n"]];
 let slashAt = 0;
+const slashes = (v) => (/^\/[\p{L}\p{N}-]*$/u.test(v) ? [...SLASH, ...skills.list().filter((s) => s.on).map((s) => ["/" + K.slug(s), "Skill: " + s.name, () => useSkill(s)]).filter((s) => !SLASH.some((x) => x[0] === s[0]))].filter((s) => s[0].startsWith(v.toLowerCase())) : []);
+function useSkill(s) { chat.skill = s.id; if (chat.leaf) saveChat(); show(""); draw(); $("input").focus(); }
 function slash() {
-  const v = $("input").value, hits = /^\/\w*$/.test(v) ? SLASH.filter((s) => s[0].startsWith(v.toLowerCase())) : [];
+  const v = $("input").value, hits = slashes(v);
   $("slash").hidden = !hits.length; slashAt = Math.min(slashAt, Math.max(0, hits.length - 1));
   $("slash").innerHTML = hits.map((s, i) => `<button type="button" role="option" data-s="${s[0]}" aria-selected="${i === slashAt}">${s[0]}<small>${s[1]}</small></button>`).join(""); $("slash").children[slashAt]?.scrollIntoView({ block: "nearest" });
 }
-function pickSlash(name) { const s = SLASH.find((x) => x[0] === name), text = typeof s[2] === "string"; $("input").value = text ? s[2] : ""; grow(); if (text) $("input").focus(); else s[2](); }
+function pickSlash(name) { const s = slashes(name).find((x) => x[0] === name), text = typeof s[2] === "string"; $("input").value = text ? s[2] : ""; grow(); if (text) $("input").focus(); else s[2](); }
 $("slash").onclick = (e) => { const b = e.target.closest("[data-s]"); if (b) pickSlash(b.dataset.s); };
 const grow = () => { const t = $("input"); t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; slash(); controls(); };
 $("input").oninput = () => { slashAt = 0; grow(); };
@@ -237,7 +262,7 @@ async function addFiles(list) {
   for (const f of list) try { const r = await read(f); if (r.kind === "image" && !engine?.images) throw new Error("The website's models can't see pictures. The Windows version can."); files.push(r); } catch (e) { console.warn(e); toast(e.message); }
   chips();
 }
-$("plus").onclick = (e) => menu(e.currentTarget, [["Add files or pictures", () => $("file").click()], ["Research a topic", () => { press("research", true); controls(); $("input").focus(); }], ["Writing style: " + STYLES[chat.style || settings.style][0], () => dialog(`<form><h2>Writing style</h2><label><span class="sr">Style</span><select name="s">${Object.entries(STYLES).map(([k, [t]]) => `<option value="${k}" ${k === (chat.style || settings.style) ? "selected" : ""}>${t}</option>`).join("")}</select></label><div class="row"><button class="btn primary">Use it in this chat</button><button class="btn" type="button" data-close>Cancel</button></div></form>`, (f) => { chat.style = f.get("s"); if (chat.leaf) saveChat(); if (chat.style === "custom" && !settings.customStyle) setTimeout(openSettings); })], ["Shortcuts", () => { $("input").value = "/"; slashAt = 0; grow(); $("input").focus(); }], ["New project", () => editProject()]]); $("file").onchange = (e) => { addFiles([...e.target.files]); e.target.value = ""; };
+$("plus").onclick = (e) => menu(e.currentTarget, [["Add files or pictures", () => $("file").click()], ["Use a skill", () => show("skills")], ["Research a topic", () => { press("research", true); controls(); $("input").focus(); }], ["Writing style: " + STYLES[chat.style || settings.style][0], () => dialog(`<form><h2>Writing style</h2><label><span class="sr">Style</span><select name="s">${Object.entries(STYLES).map(([k, [t]]) => `<option value="${k}" ${k === (chat.style || settings.style) ? "selected" : ""}>${t}</option>`).join("")}</select></label><div class="row"><button class="btn primary">Use it in this chat</button><button class="btn" type="button" data-close>Cancel</button></div></form>`, (f) => { chat.style = f.get("s"); if (chat.leaf) saveChat(); if (chat.style === "custom" && !settings.customStyle) setTimeout(openSettings); })], ["Shortcuts", () => { $("input").value = "/"; slashAt = 0; grow(); $("input").focus(); }], ["New project", () => editProject()]]); $("file").onchange = (e) => { addFiles([...e.target.files]); e.target.value = ""; };
 document.addEventListener("dragover", (e) => e.preventDefault()); document.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
 $("input").onpaste = (e) => { const f = [...e.clipboardData.files]; if (f.length) { e.preventDefault(); addFiles(f); return; } const t = e.clipboardData.getData("text"); if (t.length > 6000) { e.preventDefault(); files.push({ name: "Pasted text.txt", kind: "text", part: "", pages: [t] }); chips(); toast("That's long, so it's attached as a file"); } };
 for (const id of ["think", "search", "research"]) $(id).onclick = () => { press(id, !on(id)); controls(); };
@@ -245,8 +270,14 @@ $("mic").hidden = !voice.canListen;
 $("mic").onclick = () => {
   if (hushMic) return hushMic();
   const begin = () => { const had = $("input").value; press("mic", true); hushMic = voice.listen({ onText: (t) => { $("input").value = (had ? had + " " : "") + t; grow(); }, onEnd: () => { hushMic = null; press("mic", false); }, onError: toast }); };
-  if (local.get("mic-ok")) begin(); else dialog(`<form><h2>Talk instead of typing</h2><p>Your browser turns speech into text. Chrome and Edge may send the sound to Google or Microsoft to do that. The answer still comes from the model on your computer.</p><div class="row"><button class="btn primary">Use the microphone</button><button class="btn" type="button" data-close>Cancel</button></div></form>`, () => { local.set("mic-ok", true); begin(); });
+  micOk(begin);
 };
+$("talk-open").hidden = !voice.canListen || !voice.canSpeak;
+$("talk-open").onclick = () => { if (busy) return; hushMic?.(); voice.hush(); micOk(talk.open); };
+function micOk(begin) {
+  if (local.get("mic-ok")) begin(); else dialog(`<form><h2>Talk instead of typing</h2><p>Your browser turns speech into text. Chrome and Edge may send the sound to Google or Microsoft to do that. The answer still comes from the model on your computer.</p><div class="row"><button class="btn primary">Use the microphone</button><button class="btn" type="button" data-close>Cancel</button></div></form>`, () => { local.set("mic-ok", true); setTimeout(begin); });
+}
+if (!$("talk-open").hidden) talk.init({ send: (t) => send(t), stop, last: () => chat.nodes[chat.leaf], closed: () => $("input").focus() });
 
 /* ---------- settings ---------- */
 function openSettings() {
@@ -266,7 +297,7 @@ function openSettings() {
   d.querySelector("#backup").onclick = async () => panel.download("akshaj-chatbot-backup.json", JSON.stringify(await store.exportAll(me.id)), "application/json");
   d.querySelector("#restore").onclick = () => d.querySelector("#bfile").click();
   d.querySelector("#bfile").onchange = async (e) => { try { const n = await store.importAll(me.id, JSON.parse(await e.target.files[0].text())); await loadAll(); side(); mem(); toast(`Loaded ${n} things`); } catch (x) { toast(x instanceof SyntaxError ? "That file isn't a backup." : x.message); } };
-  d.querySelector("#wipe").onclick = () => { d.close(); askSure("Delete all your chats?", "Every chat, project, memory and learned fact in this account is deleted from this device. This can't be undone.", "Delete everything", async () => { stop(); await store.removeAll(me.id); await loadAll(); project = null; newChat(); }); };
+  d.querySelector("#wipe").onclick = () => { d.close(); askSure("Delete all your chats?", "Every chat, project, memory, learned fact, timer, reminder, to-do and skill of yours in this account is deleted from this device. This can't be undone.", "Delete everything", async () => { stop(); await store.removeAll(me.id); await loadAll(); project = null; newChat(); }); };
 }
 const look = () => { document.documentElement.dataset.theme = settings.theme; document.documentElement.dataset.size = settings.size; };
 const keys = () => dialog(`<h2>Keyboard shortcuts</h2><ul class="plainlist">${[["Search chats", "Ctrl K"], ["New chat", "Alt N"], ["Show or hide chats", "Alt S"], ["Think on or off", "Alt T"], ["Stop answering", "Esc"], ["Edit my last message", "↑ in an empty box"], ["New line", "Shift Enter"], ["This list", "Ctrl /"]].map(([a, b]) => `<li>${a}<kbd>${b}</kbd></li>`).join("")}</ul><p><button class="btn" data-close>Close</button></p>`);
@@ -279,7 +310,7 @@ $("new").onclick = () => newChat(); $("find").oninput = side; $("me").onclick = 
 $("side-close").onclick = () => document.body.classList.add("no-side"); $("side-open").onclick = () => document.body.classList.remove("no-side");
 $("menu").onclick = (e) => menu(e.currentTarget, [["New private chat", () => newChat({ private: true })], ...(chat.private || !chat.leaf ? [] : chatMenu(chat)), chat.leaf && ["Print or save as PDF", () => print()], ["Settings", openSettings]]);
 $("title").onclick = () => { if (!chat.private && chat.leaf) chatMenu(chat)[0][1](); };
-for (const t of ["How does an ultrasonic sensor measure distance?", "Arduino vs Raspberry Pi", "Write a Python program that rolls a dice", "What is 15% of 80?"]) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = t; b.onclick = () => send(t); $("ideas").append(b); }
+for (const t of ["How does an ultrasonic sensor measure distance?", "Arduino vs Raspberry Pi", "Write a Python program that rolls a dice", "What is 15% of 80?", "Set a timer for 5 minutes"]) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = t; b.onclick = () => send(t); $("ideas").append(b); }
 
 /* ---------- training: it quizzes itself while the page is open and nobody is chatting ---------- */
 const pct = (n) => (n === null ? "–" : Math.round(n * 100) + "%"), prefs = () => ({ on: false, topics: Object.keys(train.PACKS), custom: "", ...local.get("training:" + me.id, {}) });
@@ -310,9 +341,13 @@ const coach = {
     $("train-facts").innerHTML = [...facts].sort((a, b) => b.at - a.at).slice(0, 100).map((f) => `<li><span>${esc(f.q)} <b>${esc(f.a)}</b> <a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.title)}</a></span><button class="btn quiet" data-forget="${f.id}">Forget</button></li>`).join("") || `<li class="dim">Nothing yet.</li>`;
   },
 };
-function showTraining(yes) { coach.open = yes; $("training").hidden = !yes; $("ask").hidden = yes; document.querySelector(".thread").hidden = yes; $("train-tab").setAttribute("aria-pressed", String(yes)); if (yes) { $("train-custom").value = prefs().custom; if (small()) document.body.classList.add("no-side"); coach.draw(); } }
+function show(page) {   // "" is the chat
+  for (const [name, id, tab] of [["training", "training", "train-tab"], ["planner", "planner", "plan-tab"], ["skills", "skills", "skill-tab"]]) { $(id).hidden = page !== name; $(tab).setAttribute("aria-pressed", String(page === name)); }
+  coach.open = page === "training"; $("ask").hidden = Boolean(page); document.querySelector(".thread").hidden = Boolean(page); if (!page) return;
+  scroller.scrollTop = 0; if (small()) document.body.classList.add("no-side"); if (page === "planner") planner.draw(); else if (page === "skills") skills.draw(); else { $("train-custom").value = prefs().custom; coach.draw(); }
+}
 const setPrefs = (x) => { local.set("training:" + me.id, { ...prefs(), ...x }); coach.draw(); };
-$("train-tab").onclick = () => showTraining(!coach.open); $("train-back").onclick = () => showTraining(false);
+$("train-tab").onclick = () => show(coach.open ? "" : "training"); $("plan-tab").onclick = () => show($("planner").hidden ? "planner" : ""); $("clock").onclick = () => show("planner"); $("skill-tab").onclick = () => show($("skills").hidden ? "skills" : ""); for (const id of ["train-back", "plan-back", "skill-back"]) $(id).onclick = () => { show(""); draw(); };
 $("train-on").onclick = async () => { if (prefs().on) { setPrefs({ on: false }); await coach.pause(); coach.draw(); } else if (await maySearch()) { setPrefs({ on: true }); coach.quiet = 0; coach.tick(); } };
 $("train-topics").onchange = () => setPrefs({ topics: [...$("train-topics").querySelectorAll("input:checked:not(:disabled)")].map((i) => i.value) });
 $("train-custom").onchange = (e) => setPrefs({ custom: e.target.value.trim() });
@@ -345,7 +380,7 @@ async function useAllCores() {
     if (sessionStorage.getItem("akshaj-chatbot:reloaded")) return; sessionStorage.setItem("akshaj-chatbot:reloaded", "1"); location.reload(); await new Promise(() => {});
   } catch (e) { console.warn("Only one processor core can be used:", e); }
 }
-async function loadAll() { [chats, projects, memory, facts] = await Promise.all(["chats", "projects", "memory", "facts"].map((s) => store.all(s, me.id))); }
+async function loadAll() { [chats, projects, memory, facts] = await Promise.all(["chats", "projects", "memory", "facts"].map((s) => store.all(s, me.id))); await planner.reload(); await skills.reload(); }
 async function oldChat() {   // the first version kept one chat in localStorage
   const old = local.get("chat"); if (!Array.isArray(old) || !old.length) return local.remove("chat");
   const c = T.newChat(store.newId(), "guest"); let p = null; for (const m of old) p = T.add(c, p, { role: m.role, content: m.content }).id; c.title = T.titleFrom(old[0].content); await store.put("chats", c); local.remove("chat");
@@ -355,7 +390,7 @@ async function init() {
   let models = BROWSER_MODELS;
   if (location.hostname === "localhost") { const r = await fetch("laptop.json").catch(() => null); if (r?.ok) { models = (await r.json()).map((m) => ({ ...m, key: m.id, laptop: true })); $("intro").textContent = "The model is on this computer and works without the internet. Your chats stay here."; $("home").href = "https://akshajtripathi24-ui.github.io/akshaj-chatbot/"; } }
   if (!models[0].laptop) await useAllCores();
-  try { await oldChat(); await loadAll(); } catch (e) { console.warn(e); toast("This browser won't let chats be saved."); }
+  try { await planner.init(me, { toast, dialog, download: panel.download }); await skills.init(me, { toast, dialog, askSure, use: useSkill }); await oldChat(); await loadAll(); } catch (e) { console.warn(e); toast("This browser won't let chats be saved."); }
   // The first Smarter model was too big for browsers, so give its space back.
   try { const c = await caches.open("transformers-cache"); for (const r of await c.keys()) if (r.url.includes("/Qwen3-1.7B-ONNX/")) await c.delete(r); } catch { /* no saved models */ }
   newChat(); const gpu = await navigator.gpu?.requestAdapter().catch(() => null);

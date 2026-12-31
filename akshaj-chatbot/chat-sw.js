@@ -42,3 +42,9 @@ self.addEventListener("fetch", (e) => {
     }
   })());
 });
+
+// Clicking a timer's or reminder's notification opens the chat.
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window" }).then((all) => { const c = all.find((x) => new URL(x.url).pathname.endsWith("/chat.html")); return c ? c.focus() : self.clients.openWindow("chat.html"); }));
+});
