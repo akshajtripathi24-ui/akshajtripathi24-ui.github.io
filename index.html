@@ -39,6 +39,13 @@ body {
   background-size: auto, 40px 40px, 40px 40px; background-attachment: fixed;
 }
 a { color: var(--accent); }
+/* 2027 New Year banner */
+.ny{margin:22px 0 6px;padding:18px 20px;border:1px solid var(--line2);border-radius:14px;background:linear-gradient(135deg,rgba(34,211,238,.10),rgba(251,191,36,.08));box-shadow:0 0 28px rgba(34,211,238,.12)}
+.ny h2{margin:0 0 6px;font-size:22px}
+.ny p{margin:6px 0;color:var(--text)}
+.ny ul{margin:8px 0 4px;padding-left:20px;color:var(--text)}
+.ny li{margin:3px 0}
+.ny .ny-k{font:600 12px var(--mono);letter-spacing:.25em;text-transform:uppercase;color:var(--warn)}
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
@@ -303,6 +310,19 @@ footer b { color: var(--accent); font-family: var(--disp); letter-spacing: .1em;
     <div class="counters" id="counters"></div>
     <div class="links" id="links"></div>
   </header>
+
+  <aside class="ny" aria-labelledby="nyTitle">
+    <div class="ny-k">✨ 2027</div>
+    <h2 id="nyTitle">🎉 Happy New Year!</h2>
+    <p>Thank you to everyone who watched, commented and subscribed in 2026. You made building and explaining all of this worth it. 🙏</p>
+    <p><b>Coming in 2027:</b></p>
+    <ul>
+      <li>🌊 More Robotics Decoded: how robots explore the deep ocean, then robot swarms</li>
+      <li>🔌 How Claude connectors work, and how I built my own connector to my Raspberry Pi</li>
+      <li>🛠️ New builds, new experiments, and more updates to my projects and games</li>
+    </ul>
+    <p>I hope your 2027 is full of good things. As always, keep engineering! ⚙️</p>
+  </aside>
 
   <section id="pages" aria-labelledby="pagesTitle">
     <h2 id="pagesTitle">🌐 Project pages</h2>
